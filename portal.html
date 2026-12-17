@@ -430,6 +430,9 @@
     <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--light);">
       <a href="terms.html" target="_blank">Terms &amp; EULA</a> &middot; <a href="privacy.html" target="_blank">Privacy Policy</a> &middot; AES-encrypted PDF vault
     </div>
+    <div style="margin-top:12px;text-align:center;font-size:12.5px;">
+      <a href="index.html" style="color:var(--muted);font-weight:500;">&larr; Back to home</a>
+    </div>
   </div>
 </section>
 
@@ -1057,7 +1060,7 @@
       submitBtn.textContent = 'Sign In to Portal';
       if (!opts.preserveEmail) emailInput.value = emailInput.value;
     } else if (mode === 'signup') {
-      submitBtn.textContent = 'Create Account & Open Portal';
+      submitBtn.textContent = 'Create Account';
     } else if (mode === 'forgot') {
       document.getElementById('auth-heading-title').textContent = 'Reset your password';
       document.getElementById('auth-heading-sub').textContent = 'Enter your email and we will send you a password reset link.';

@@ -666,35 +666,6 @@
       font-weight: 500;
     }
 
-    /* Portal Modal Scaffold */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(11, 27, 52, 0.55);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 18px;
-      max-width: 440px;
-      width: 100%;
-      padding: 32px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-    .modal-box h3 { font-size: 22px; margin-bottom: 8px; }
-    .modal-box p { font-size: 14.5px; color: var(--muted); margin: 0 0 20px; }
-    .oauth-btn {
-      width: 100%;
-      margin-bottom: 10px;
-      justify-content: center;
-    }
 
     /* Footer */
     footer {
@@ -756,7 +727,7 @@
       <a href="#start">For CPAs</a>
     </nav>
     <div class="nav-actions">
-      <button type="button" class="btn btn-outline btn-sm" onclick="openPortalModal()">Client Portal</button>
+      <a href="portal.html?mode=signin" class="btn btn-outline btn-sm">Client Portal</a>
       <a href="#start" class="btn btn-blue btn-sm">Get Started</a>
     </div>
   </div>
@@ -771,7 +742,7 @@
         <p>Your personalized AI bookkeeper that lives in your inbox. Forward your bank statements and receipts, we learn your formats once, reconcile every penny, and deliver QuickBooks and Excel ready books in minutes.</p>
         <div class="hero-btns">
           <a href="#pricing" class="btn btn-blue">Calculate Your Price</a>
-          <a href="portal.html" class="btn btn-outline">Open Client Portal</a>
+          <a href="portal.html?mode=signin" class="btn btn-outline">Open Client Portal</a>
         </div>
       </div>
 
@@ -1145,23 +1116,6 @@
   </section>
 </main>
 
-<div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
-  <div class="modal-box">
-    <h3>Client Portal</h3>
-    <p>Sign in with Google or your email to upload encrypted PDF statements, review flagged items, and export QuickBooks or Excel files.</p>
-    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px;">
-      <a href="portal.html?mode=signin" class="btn btn-outline" style="width:100%;justify-content:center;">Sign In</a>
-      <a href="portal.html?mode=signup" class="btn btn-outline" style="width:100%;justify-content:center;">Create Account</a>
-    </div>
-    <a href="portal.html?demo=1" class="btn btn-blue oauth-btn">Explore Sample Portal Demo &rarr;</a>
-    <div id="portal-msg" style="display:none;font-size:13.5px;color:var(--blue);margin:10px 0 14px;font-weight:500;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;">
-      <a href="#start" style="color:var(--blue);font-weight:600;" onclick="closePortalModal()">New client? Start intake &rarr;</a>
-      <button type="button" class="btn btn-sm btn-outline" onclick="closePortalModal()">Close</button>
-    </div>
-  </div>
-</div>
 
 <footer>
   <div class="wrap">
@@ -1300,23 +1254,6 @@
     btn.classList.add('active');
   }
 
-  function openPortalModal() {
-    document.getElementById('portal-msg').style.display = 'none';
-    document.getElementById('portal-modal').classList.add('open');
-  }
-  function closePortalModal() {
-    document.getElementById('portal-modal').classList.remove('open');
-  }
-  function handleOAuthStub(provider) {
-    if (CONFIG.OAUTH_BASE_URL) {
-      const redirect = `${window.location.origin}/portal.html`;
-      window.location.href = `${CONFIG.OAUTH_BASE_URL}/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirect)}`;
-      return;
-    }
-    const msg = document.getElementById('portal-msg');
-    msg.style.display = 'block';
-    msg.textContent = 'Client Portal OAuth is in final setup. Submit your intake below and we will email your private link.';
-  }
 
   async function sendForm(e) {
     e.preventDefault();
