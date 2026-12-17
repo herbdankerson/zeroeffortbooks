@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/gotrue-js@2/dist/umd/gotrue-js.min.js"></script>
   <style>
     :root {
       --navy: #0B1B34;
@@ -716,13 +715,163 @@
   const API_BASE = 'https://api.zeroeffortbooks.com';
   const LEGAL_VERSION = '2026-12-16';
 
-  const authClient = new gotrue.GoTrueClient({
-    url: AUTH_BASE,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-    storageKey: 'zeb_gotrue_v1'
-  });
+  const AUTH_STORAGE_KEY = 'zeb_gotrue_v1';
+
+  const authClient = (() => {
+    function loadStored() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+    function saveStored(session) {
+      if (session) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+      else localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+    function captureHashSession() {
+      const h = (window.location.hash || '').replace(/^#/, '');
+      if (!h || !h.includes('access_token=')) return null;
+      const params = new URLSearchParams(h);
+      const access_token = params.get('access_token');
+      if (!access_token) return null;
+      const expires_in = Number(params.get('expires_in') || 86400);
+      const session = {
+        access_token,
+        refresh_token: params.get('refresh_token') || '',
+        token_type: params.get('token_type') || 'bearer',
+        expires_in,
+        expires_at: Math.floor(Date.now() / 1000) + expires_in,
+      };
+      saveStored(session);
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+      return session;
+    }
+    function parseErr(data, fallback) {
+      if (!data) return fallback;
+      return data.error_description || data.msg || data.message || data.error || fallback;
+    }
+    function normalizeSession(d) {
+      if (!d || !d.access_token) return null;
+      const expires_in = Number(d.expires_in || 86400);
+      const expires_at = Number(d.expires_at || (Math.floor(Date.now() / 1000) + expires_in));
+      const s = {
+        access_token: d.access_token,
+        refresh_token: d.refresh_token || '',
+        token_type: d.token_type || 'bearer',
+        expires_in,
+        expires_at,
+        user: d.user || null,
+      };
+      saveStored(s);
+      return s;
+    }
+    async function postJson(path, body) {
+      const res = await fetch(`${AUTH_BASE}${path}`, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return { data: null, error: new Error(parseErr(data, `Auth error (${res.status})`)) };
+      return { data, error: null };
+    }
+    return {
+      async getSession() {
+        let session = captureHashSession() || loadStored();
+        if (!session || !session.access_token) return { data: { session: null }, error: null };
+        const now = Math.floor(Date.now() / 1000);
+        if (session.expires_at && session.expires_at < now + 60 && session.refresh_token) {
+          const { data, error } = await postJson('/token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+          if (!error && data && data.access_token) {
+            session = normalizeSession(data);
+          } else if (session.expires_at < now) {
+            saveStored(null);
+            return { data: { session: null }, error: null };
+          }
+        }
+        return { data: { session }, error: null };
+      },
+      async signUp({ email, password, options }) {
+        const meta = (options && options.data) || {};
+        const { data, error } = await postJson('/signup', { email, password, data: meta });
+        if (error) return { data: { session: null, user: null }, error };
+        const session = normalizeSession(data);
+        return { data: { session, user: (data && data.user) || (session && session.user) || null }, error: null };
+      },
+      async signInWithPassword({ email, password }) {
+        const { data, error } = await postJson('/token?grant_type=password', { email, password });
+        if (error) return { data: { session: null, user: null }, error };
+        const session = normalizeSession(data);
+        return { data: { session, user: (data && data.user) || (session && session.user) || null }, error: null };
+      },
+      async signInWithOAuth({ provider, options }) {
+        const redirectTo = (options && options.redirectTo) || (window.location.origin + window.location.pathname);
+        return {
+          data: { url: `${AUTH_BASE}/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirectTo)}` },
+          error: null
+        };
+      },
+      async getUserIdentities() {
+        const { data: sd } = await this.getSession();
+        if (!sd.session) return { data: { identities: [] }, error: new Error('Not signed in') };
+        const res = await fetch(`${AUTH_BASE}/user`, {
+          method: 'GET',
+          credentials: 'omit',
+          headers: { 'Authorization': `Bearer ${sd.session.access_token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return { data: { identities: [] }, error: new Error(parseErr(data, 'Could not load identities')) };
+        return { data: { identities: data.identities || [] }, error: null };
+      },
+      async linkIdentity({ provider, options }) {
+        const redirectTo = (options && options.redirectTo) || (window.location.origin + window.location.pathname);
+        return {
+          data: { url: `${AUTH_BASE}/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirectTo)}` },
+          error: null
+        };
+      },
+      async unlinkIdentity(target) {
+        const { data: sd } = await this.getSession();
+        if (!sd.session) return { error: new Error('Not signed in') };
+        const id = target && (target.identity_id || target.id);
+        const res = await fetch(`${AUTH_BASE}/user/identities/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          credentials: 'omit',
+          headers: { 'Authorization': `Bearer ${sd.session.access_token}` },
+        });
+        if (!res.ok) return { error: new Error('Could not unlink identity') };
+        return { error: null };
+      },
+      async updateUser({ password }) {
+        const { data: sd } = await this.getSession();
+        if (!sd.session) return { error: new Error('Not signed in') };
+        const res = await fetch(`${AUTH_BASE}/user`, {
+          method: 'PUT',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sd.session.access_token}` },
+          body: JSON.stringify({ password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          return { error: new Error(parseErr(data, 'Could not update password')) };
+        }
+        return { error: null };
+      },
+      async signOut() {
+        const s = loadStored();
+        saveStored(null);
+        if (s && s.access_token) {
+          fetch(`${AUTH_BASE}/logout`, {
+            method: 'POST',
+            credentials: 'omit',
+            headers: { 'Authorization': `Bearer ${s.access_token}` },
+          }).catch(() => {});
+        }
+        return { error: null };
+      }
+    };
+  })();
 
   let authMode = 'signin';
   let demoMode = false;
