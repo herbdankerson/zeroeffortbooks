@@ -1165,6 +1165,12 @@
           }
         });
         if (error) throw error;
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          document.getElementById('a-pass').value = '';
+          switchAuthMode('signin', { preserveEmail: true, keepAlert: true });
+          showAuthAlert('An account with this email already exists (for example, via Google sign-in). Try signing in, clicking Continue with Google, or using Forgot password?', 'ok');
+          return;
+        }
         if (!data.session) {
           pendingConfirmEmail = email;
           document.getElementById('a-pass').value = '';
