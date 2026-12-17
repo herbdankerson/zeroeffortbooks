@@ -771,7 +771,7 @@
         <p>Your personalized AI bookkeeper that lives in your inbox. Forward your bank statements and receipts, we learn your formats once, reconcile every penny, and deliver QuickBooks and Excel ready books in minutes.</p>
         <div class="hero-btns">
           <a href="#pricing" class="btn btn-blue">Calculate Your Price</a>
-          <a href="portal.html" class="btn btn-outline">Preview Client Portal</a>
+          <a href="portal.html" class="btn btn-outline">Open Client Portal</a>
         </div>
       </div>
 
@@ -1148,10 +1148,10 @@
 <div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
   <div class="modal-box">
     <h3>Client Portal</h3>
-    <p>OAuth sign-in and your live reconciliation dashboard connect automatically once your first intake is active.</p>
-    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google (Coming Soon)</button>
-    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('microsoft')">Continue with Microsoft (Coming Soon)</button>
-    <a href="portal.html" class="btn btn-blue oauth-btn">Preview Interactive Client Portal &rarr;</a>
+    <p>Sign in with Google or your email to upload encrypted PDF statements, review flagged items, and export QuickBooks or Excel files.</p>
+    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google</button>
+    <a href="portal.html" class="btn btn-outline oauth-btn">Sign In / Create Account with Email</a>
+    <a href="portal.html?demo=1" class="btn btn-blue oauth-btn">Explore Sample Portal Demo &rarr;</a>
     <div id="portal-msg" style="display:none;font-size:13.5px;color:var(--blue);margin:10px 0 14px;font-weight:500;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;">
       <a href="#start" style="color:var(--blue);font-weight:600;" onclick="closePortalModal()">New client? Start intake &rarr;</a>
@@ -1175,9 +1175,9 @@
 <script>
   // Backend integration scaffold: set these URLs when intake API, OAuth, and Stripe/Square checkout go live.
   const CONFIG = {
-    INTAKE_API_URL: null,      // e.g. 'https://api.zeroeffortbooks.com/v1/intake'
-    CHECKOUT_PROVIDER: 'stub', // 'stub' | 'stripe' | 'square'
-    OAUTH_BASE_URL: null       // e.g. 'https://app.zeroeffortbooks.com/auth'
+    INTAKE_API_URL: 'https://api.zeroeffortbooks.com/api/intake',
+    CHECKOUT_PROVIDER: 'square',
+    OAUTH_BASE_URL: 'https://auth.zeroeffortbooks.com'
   };
 
   const state = {
@@ -1301,7 +1301,8 @@
   }
   function handleOAuthStub(provider) {
     if (CONFIG.OAUTH_BASE_URL) {
-      window.location.href = `${CONFIG.OAUTH_BASE_URL}/${provider}`;
+      const redirect = `${window.location.origin}/portal.html`;
+      window.location.href = `${CONFIG.OAUTH_BASE_URL}/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirect)}`;
       return;
     }
     const msg = document.getElementById('portal-msg');
@@ -1341,7 +1342,7 @@
           return;
         }
         st.style.display = 'block';
-        st.textContent = 'Intake received. Check your email for your private upload address.';
+        st.innerHTML = 'Intake saved! <a href="portal.html" style="color:var(--blue);font-weight:700;text-decoration:underline;">Open your Client Portal now to upload statements &rarr;</a>';
         return;
       } catch (err) {
         // Fall through to email intake if API is unreachable

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client Portal Preview | ZeroEffortBooks</title>
+  <title>Client Portal | ZeroEffortBooks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
@@ -28,6 +28,7 @@
       --border: #E2E8F0;
       --border-strong: #CBD5E1;
       --shadow-sm: 0 4px 16px rgba(11, 27, 52, 0.05);
+      --shadow-md: 0 12px 32px rgba(11, 27, 52, 0.09);
     }
 
     * { box-sizing: border-box; }
@@ -42,22 +43,157 @@
     }
     h1, h2, h3, h4 { color: var(--navy); letter-spacing: -0.02em; margin: 0; }
     a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
     .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
 
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-soft); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-mist); border-color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #991B1B; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 7px; }
+    .btn-full { width: 100%; }
+
+    /* Auth View */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background: radial-gradient(circle at top right, #E6EEFF 0%, var(--bg-mist) 55%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--navy);
+      margin-bottom: 22px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-mist);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(11,27,52,0.06);
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29,91,255,0.12);
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--light);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+    .alert-err { background: var(--red-tint); color: var(--red); border: 1px solid #FECACA; }
+    .alert-ok { background: var(--teal-tint); color: var(--teal); border: 1px solid #99F6E4; }
+    .alert-info { background: var(--blue-tint); color: var(--blue); border: 1px solid #BFDBFE; }
+
+    /* App Layout */
     .app {
       display: grid;
-      grid-template-columns: 252px 1fr;
+      grid-template-columns: 264px 1fr;
       min-height: 100vh;
     }
-
-    /* Sidebar */
     aside {
       background: var(--navy);
       color: #CBD5E1;
-      padding: 24px 18px;
+      padding: 22px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
     }
     .brand {
       display: flex;
@@ -66,481 +202,1261 @@
       color: #fff;
       font-weight: 700;
       font-size: 17px;
-      padding: 0 8px 20px;
+      padding: 0 8px 18px;
       border-bottom: 1px solid rgba(255,255,255,0.1);
-      margin-bottom: 18px;
-    }
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--blue);
-      display: grid;
-      place-items: center;
+      margin-bottom: 16px;
     }
     .ws-box {
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
     }
-    .ws-box strong { display: block; color: #fff; font-size: 13.5px; }
-    .ws-box span { font-size: 12px; color: #94A3B8; }
+    .ws-box label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94A3B8;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .ws-select {
+      width: 100%;
+      background: rgba(11, 27, 52, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .ws-new-btn {
+      width: 100%;
+      background: rgba(29, 91, 255, 0.18);
+      color: #DBEAFE;
+      border: 1px solid rgba(29, 91, 255, 0.4);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ws-new-btn:hover { background: rgba(29, 91, 255, 0.32); }
 
-    .side-nav { display: grid; gap: 4px; }
-    .nav-btn {
+    .nav-item {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 10px 12px;
       border-radius: 9px;
-      border: none;
+      border: 0;
       background: transparent;
       color: #CBD5E1;
-      font-family: inherit;
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
+      margin-bottom: 4px;
       text-align: left;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .nav-btn.active { background: var(--blue); color: #fff; font-weight: 600; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-item.active { background: var(--blue); color: #fff; font-weight: 600; }
     .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
-      background: rgba(255,255,255,0.18);
-      color: #fff;
     }
-    .badge.warn { background: #F59E0B; color: #0B1B34; }
+    .badge-amber { background: var(--amber-tint); color: var(--amber); }
+    .badge-teal { background: var(--teal-tint); color: var(--teal); }
+    .badge-blue { background: var(--blue-tint); color: var(--blue); }
+    .badge-red { background: var(--red-tint); color: var(--red); }
+    .badge-slate { background: #E2E8F0; color: #334155; }
 
-    .sec-pill {
-      background: rgba(13, 148, 136, 0.16);
-      border: 1px solid rgba(13, 148, 136, 0.35);
-      border-radius: 10px;
-      padding: 12px;
+    .user-foot {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 14px;
+    }
+    .user-meta {
       font-size: 12.5px;
-      color: #99F6E4;
-      line-height: 1.45;
+      color: #94A3B8;
+      margin-bottom: 10px;
+      word-break: break-word;
     }
-    .sec-pill strong { display: block; color: #fff; margin-bottom: 3px; }
+    .user-meta strong { display: block; color: #fff; font-size: 13.5px; }
 
-    /* Main content */
-    .main {
-      display: flex;
-      flex-direction: column;
+    /* Main Content */
+    main {
+      padding: 28px 34px 48px;
+      max-width: 1220px;
+      width: 100%;
     }
-    .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 16px 32px;
+    .demo-banner {
+      background: var(--amber-tint);
+      border: 1px solid #FDE68A;
+      color: #78350F;
+      padding: 11px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
     }
-    .demo-tag {
-      background: var(--blue-tint);
-      color: var(--blue);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-    .content {
-      padding: 28px 32px 48px;
-      max-width: 1060px;
-      width: 100%;
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    /* Cards & Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 16px;
       margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 { font-size: 24px; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
     .card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+      border-radius: 13px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-sm);
     }
-    .kpi-label { font-size: 12.5px; color: var(--light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
-    .kpi-val { font-size: 26px; font-weight: 700; color: var(--navy); }
-    .kpi-sub { font-size: 12.5px; color: var(--teal); margin-top: 4px; font-weight: 500; }
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--light);
+      margin-top: 6px;
+    }
 
-    .btn {
-      display: inline-flex;
+    .section-head {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-family: inherit;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 17px; }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 14px;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
     }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-blue:hover { background: var(--blue-hover); }
-    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); }
-    .btn-outline:hover { background: var(--bg-mist); }
-    .btn-danger { background: var(--red-tint); color: var(--red); border-color: #FECACA; }
-    .btn-danger:hover { background: #FEE2E2; }
-
-    .chip {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
+    th {
+      text-align: left;
       font-size: 12px;
-      font-weight: 600;
-      background: var(--blue-tint);
-      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
-    .chip.ok { background: var(--teal-tint); color: var(--teal); }
-    .chip.warn { background: var(--amber-tint); color: var(--amber); }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .amt-pos { color: var(--teal); font-weight: 600; }
+    .amt-neg { color: var(--navy); font-weight: 600; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--light); }
-    td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
-    tr:last-child td { border-bottom: none; }
-
+    /* Dropzone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: 14px;
       padding: 36px 24px;
       text-align: center;
       background: var(--bg-mist);
+      transition: all 0.15s ease;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .dropzone:hover { border-color: var(--blue); background: var(--blue-tint); }
-
-    .review-item {
+    .dropzone.dragover {
+      border-color: var(--blue);
+      background: var(--blue-tint);
+    }
+    .dropzone h3 { font-size: 17px; margin-bottom: 6px; }
+    .dropzone p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .upload-log {
+      margin-top: 16px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upload-row {
+      display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13.5px;
+    }
+
+    /* Export Grid */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .export-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .export-card p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    .purge-card {
+      background: #FFFDFD;
+      border: 1px solid #FECACA;
+      border-radius: 13px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
       flex-wrap: wrap;
     }
-    .review-item:last-child { border-bottom: none; }
-    .pick-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pick-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
+    .purge-card p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 640px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 27, 52, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-    .pick-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+    }
 
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .app { grid-template-columns: 1fr; }
-      aside { padding: 16px; }
-      .kpi-grid { grid-template-columns: 1fr 1fr; }
-      .two-col { grid-template-columns: 1fr; }
-      .content, .topbar { padding: 20px; }
+      aside { flex-direction: column; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .export-grid { grid-template-columns: 1fr; }
+      main { padding: 20px 16px 40px; }
     }
   </style>
 </head>
 <body>
 
-<div class="app">
+<!-- AUTH GATE -->
+<section id="auth-view" class="auth-shell">
+  <div class="auth-card">
+    <a href="index.html" class="auth-brand">
+      <span class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </span>
+      ZeroEffortBooks
+    </a>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
+      <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">Create Account</button>
+    </div>
+
+    <div id="auth-alert" class="alert hidden"></div>
+
+    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+      <div id="signup-extra" class="hidden">
+        <div class="field">
+          <label for="a-name">Full Name</label>
+          <input id="a-name" type="text" placeholder="Jane Doe" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="a-biz">Business Name (Optional)</label>
+          <input id="a-biz" type="text" placeholder="Acme Services LLC" autocomplete="organization">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="a-email">Email Address</label>
+        <input id="a-email" type="email" required placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="a-pass">Password</label>
+        <input id="a-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
+      </div>
+
+      <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">Sign In to Portal</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <button type="button" class="btn btn-outline btn-full" onclick="startGoogleOAuth()">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
+      Continue with Google
+    </button>
+
+    <div style="margin-top:18px;text-align:center;font-size:13px;color:var(--muted);">
+      Just browsing? <a href="#" onclick="enterDemoMode(event)" style="color:var(--blue);font-weight:600;">Explore Sample Workspace &rarr;</a>
+    </div>
+    <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--light);">
+      TLS 1.3 in transit &middot; AES-encrypted PDF vault &middot; Instant shred on approval
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PORTAL SHELL -->
+<div id="app-view" class="app hidden">
   <aside>
     <div>
       <a href="index.html" class="brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
         </span>
         ZeroEffortBooks
       </a>
+
       <div class="ws-box">
-        <strong>Rivera Contracting LLC</strong>
-        <span>2026 Full-Year Cleanup</span>
+        <label for="job-select">Active Tax Year</label>
+        <select id="job-select" class="ws-select" onchange="selectJob(this.value)"></select>
+        <button type="button" class="ws-new-btn" onclick="openNewJobModal()">+ New Tax Year</button>
       </div>
-      <nav class="side-nav">
-        <button class="nav-btn active" onclick="showTab('overview', this)">Overview</button>
-        <button class="nav-btn" onclick="showTab('uploads', this)">Uploads &amp; Bank Feed</button>
-        <button class="nav-btn" onclick="showTab('review', this)">
-          <span>Needs Review</span>
-          <span class="badge warn" id="nav-review-badge">3</span>
+
+      <nav>
+        <button type="button" class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+          <span>Overview &amp; Documents</span>
         </button>
-        <button class="nav-btn" onclick="showTab('exports', this)">Exports &amp; Privacy</button>
+        <button type="button" class="nav-item" data-tab="uploads" onclick="switchTab('uploads')">
+          <span>Upload Statements</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="review" onclick="switchTab('review')">
+          <span>Needs Review</span>
+          <span id="nav-review-badge" class="badge badge-amber">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="exports" onclick="switchTab('exports')">
+          <span>Exports &amp; Privacy</span>
+        </button>
       </nav>
     </div>
 
-    <div class="sec-pill" id="side-sec-pill">
-      <strong>Encrypted Vault Active</strong>
-      36 statement PDFs encrypted at rest. Auto-purges as soon as you approve your final books.
+    <div class="user-foot">
+      <div class="user-meta">
+        <strong id="sidebar-name">Client</strong>
+        <span id="sidebar-email">client@example.com</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm btn-full" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);" onclick="signOut()">Sign Out</button>
     </div>
   </aside>
 
-  <div class="main">
+  <main>
+    <div id="demo-banner" class="demo-banner hidden">
+      <span><strong>Sample Demo Mode:</strong> Viewing sample 2026 books. Create a free account to upload your own encrypted bank statements.</span>
+      <button type="button" class="btn btn-navy btn-sm" onclick="exitDemoToAuth()">Sign Up / Sign In</button>
+    </div>
+
     <div class="topbar">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <h2 id="page-title" style="font-size:20px;">Overview</h2>
-        <span class="demo-tag">Interactive Portal Preview (Sample Data)</span>
+      <div>
+        <h1 id="page-title">Overview &amp; Documents</h1>
+        <p id="page-subtitle">Encrypted bookkeeping workspace with penny-exact balance verification.</p>
       </div>
-      <div style="display:flex;gap:10px;">
-        <a href="index.html#start" class="btn btn-blue">Start Your Own Books</a>
-        <a href="index.html" class="btn btn-outline">Back to Site</a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="refreshCurrentJob()">Refresh</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">+ Upload PDFs</button>
       </div>
     </div>
 
-    <div class="content">
-      <!-- OVERVIEW -->
-      <section id="tab-overview" class="panel active">
-        <div class="kpi-grid">
-          <div class="card">
-            <div class="kpi-label">Net Operating Income</div>
-            <div class="kpi-val num">$86,119.35</div>
-            <div class="kpi-sub">Schedule C ready</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Balance Tie-Out</div>
-            <div class="kpi-val num">$0.00</div>
-            <div class="kpi-sub">36 / 36 statements proved</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Needs Your Input</div>
-            <div class="kpi-val num" id="kpi-review-count">3</div>
-            <div class="kpi-sub" style="color:var(--amber);" id="kpi-review-sub">Answer here or via email</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Raw PDF Retention</div>
-            <div class="kpi-val num" id="kpi-pdf-count">36 files</div>
-            <div class="kpi-sub" id="kpi-pdf-sub">Auto-deletes on approval</div>
-          </div>
+    <!-- OVERVIEW TAB -->
+    <div id="panel-overview" class="stack">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Net Activity (Excl. Transfers)</div>
+          <div class="kpi-val num" id="kpi-net">$0.00</div>
+          <div class="kpi-sub" id="kpi-txns">0 transactions extracted</div>
         </div>
+        <div class="card">
+          <div class="kpi-label">Balance Tie-Out Variance</div>
+          <div class="kpi-val num" id="kpi-var">$0.00</div>
+          <div class="kpi-sub" id="kpi-var-sub">Two-witness balance proof</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Items Needing Review</div>
+          <div class="kpi-val num" id="kpi-review">0</div>
+          <div class="kpi-sub"><a href="#" onclick="switchTab('review');return false;" style="color:var(--blue);font-weight:600;">Open review queue &rarr;</a></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Encrypted PDF Vault</div>
+          <div class="kpi-val num" id="kpi-vault">0 files</div>
+          <div class="kpi-sub" id="kpi-vault-sub">Status: Empty</div>
+        </div>
+      </div>
 
-        <div class="card" style="margin-bottom:20px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-            <div>
-              <h3 style="font-size:17px;">Reconciled Accounts</h3>
-              <div style="font-size:13px;color:var(--muted);">Formats learned once. Every opening and closing balance verified.</div>
-            </div>
-            <button class="btn btn-blue" onclick="showTab('review', document.querySelectorAll('.nav-btn')[2])">Confirm 3 Flagged Items &rarr;</button>
-          </div>
+      <div class="card">
+        <div class="section-head">
+          <h2>Uploaded Documents</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('uploads')">Upload More Statements</button>
+        </div>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Account</th>
-                <th>Format Status</th>
-                <th>Statements</th>
-                <th>Transfers Paired</th>
-                <th class="r">Variance</th>
+                <th>Document Filename</th>
+                <th>Transactions Extracted</th>
+                <th>Uploaded</th>
+                <th>Vault Status</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Chase Business Checking (...4821)</strong></td>
-                <td><span class="chip ok">Learned</span></td>
-                <td class="num">12 / 12</td>
-                <td class="num">14 pairs</td>
-                <td class="r"><span class="chip ok">$0.00</span></td>
-              </tr>
-              <tr>
-                <td><strong>Amex Business Gold (...1009)</strong></td>
-                <td><span class="chip ok">Learned</span></td>
-                <td class="num">12 / 12</td>
-                <td class="num">12 pairs</td>
-                <td class="r"><span class="chip ok">$0.00</span></td>
-              </tr>
-              <tr>
-                <td><strong>Business Savings (...9140)</strong></td>
-                <td><span class="chip ok">Learned</span></td>
-                <td class="num">12 / 12</td>
-                <td class="num">2 pairs</td>
-                <td class="r"><span class="chip ok">$0.00</span></td>
-              </tr>
+            <tbody id="files-tbody">
+              <tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet. Click "Upload PDFs" to get started.</td></tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-      <!-- UPLOADS & BANK FEED -->
-      <section id="tab-uploads" class="panel">
-        <div class="two-col">
-          <div class="card">
-            <h3 style="font-size:17px;margin-bottom:6px;">Encrypted PDF &amp; Receipt Upload</h3>
-            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">Prefer not to email statements? Drop digital bank PDFs or legible receipt photos straight into your encrypted vault. No bank login needed.</p>
-            <div class="dropzone" onclick="simulateUpload()">
-              <strong style="color:var(--navy);display:block;margin-bottom:4px;">Drop PDFs or receipts here (click to test)</strong>
-              <span style="font-size:13px;color:var(--muted);">TLS 1.3 encrypted upload &middot; Auto-purged after approval</span>
-            </div>
-            <div id="upload-log" style="margin-top:14px;font-size:13.5px;color:var(--teal);font-weight:500;"></div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <h3 style="font-size:17px;">Optional Direct Bank Feed</h3>
-              <span class="chip">2027 Autopilot</span>
-            </div>
-            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">For ongoing monthly or quarterly books, you can optionally link read-only bank feeds (via Plaid/OAuth) so you never have to download a PDF again.</p>
-            <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-mist);margin-bottom:14px;font-size:13.5px;">
-              <strong>Read-only access only</strong><br>
-              <span style="color:var(--muted);">We never see your bank password or move funds. Disconnect anytime with one click.</span>
-            </div>
-            <button class="btn btn-outline" style="width:100%;" onclick="document.getElementById('plaid-msg').textContent='Read-only bank linking connects during 2027 autopilot setup (PDF upload always stays available).'">Connect Bank Account (Optional)</button>
-            <div id="plaid-msg" style="margin-top:10px;font-size:13px;color:var(--blue);font-weight:500;"></div>
-          </div>
+      <div class="card">
+        <div class="section-head">
+          <h2>Detected Accounts &amp; Extraction Lanes</h2>
         </div>
-      </section>
-
-      <!-- NEEDS REVIEW -->
-      <section id="tab-review" class="panel">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-            <div>
-              <h3 style="font-size:17px;">Confirm Flagged Transactions</h3>
-              <div style="font-size:13.5px;color:var(--muted);">Synced with your email check-in. Answer right here or just reply to your inbox. Your rules are remembered permanently.</div>
-            </div>
-            <span class="chip warn" id="review-status-chip">3 remaining</span>
-          </div>
-
-          <div class="review-item" data-done="0">
-            <div>
-              <strong>AMAZON MKTPL*2K91A</strong>
-              <div style="font-size:13px;color:var(--muted);">Mar 14, 2026 &middot; Amex Gold &middot; <strong class="num">$184.22</strong></div>
-            </div>
-            <div class="pick-group">
-              <button class="pick-btn" onclick="resolveItem(this)">Supplies</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Office</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
-            </div>
-          </div>
-
-          <div class="review-item" data-done="0">
-            <div>
-              <strong>ZELLE TO M. RIVERA</strong>
-              <div style="font-size:13px;color:var(--muted);">Apr 02, 2026 &middot; Chase Checking &middot; <strong class="num">$650.00</strong></div>
-            </div>
-            <div class="pick-group">
-              <button class="pick-btn" onclick="resolveItem(this)">Contractor (1099)</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Owner Draw</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
-            </div>
-          </div>
-
-          <div class="review-item" data-done="0">
-            <div>
-              <strong>COSTCO WHSE #0354</strong>
-              <div style="font-size:13px;color:var(--muted);">May 19, 2026 &middot; Chase Checking &middot; <strong class="num">$312.40</strong></div>
-            </div>
-            <div class="pick-group">
-              <button class="pick-btn" onclick="resolveItem(this)">Supplies</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Meals (50%)</button>
-              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
-            </div>
-          </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bank / Institution</th>
+                <th>Account</th>
+                <th>Extraction Lane</th>
+                <th>Variance</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-tbody">
+              <tr><td colspan="4" style="color:var(--muted);">Upload your first PDF statement to detect accounts automatically.</td></tr>
+            </tbody>
+          </table>
         </div>
-      </section>
-
-      <!-- EXPORTS & PRIVACY -->
-      <section id="tab-exports" class="panel">
-        <div class="two-col">
-          <div class="card">
-            <h3 style="font-size:17px;margin-bottom:6px;">Tax-Ready Exports</h3>
-            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">Download clean, reconciled files ready for your CPA, TurboTax, FreeTaxUSA, or QuickBooks.</p>
-            <div style="display:grid;gap:10px;">
-              <button class="btn btn-blue" onclick="fakeDownload('2026_Tax_Ready_Workbook.xlsx')">Download Excel Workbook (.xlsx)</button>
-              <button class="btn btn-outline" onclick="fakeDownload('2026_QuickBooks_Import.qbo')">Download QuickBooks Import (.qbo)</button>
-              <button class="btn btn-outline" onclick="fakeDownload('2026_Reconciled_Ledger.csv')">Download Reconciled Ledger (.csv)</button>
-            </div>
-            <div id="dl-msg" style="margin-top:12px;font-size:13px;color:var(--teal);font-weight:500;"></div>
-          </div>
-
-          <div class="card">
-            <h3 style="font-size:17px;margin-bottom:6px;">Approve &amp; Purge Raw PDFs</h3>
-            <p style="font-size:13.5px;color:var(--muted);margin:0 0 16px;">Once you accept your final books, we permanently shred all raw statement PDFs and receipt images from our encrypted storage.</p>
-            <div style="padding:14px;border-radius:10px;background:var(--bg-mist);border:1px solid var(--border);margin-bottom:16px;font-size:13.5px;" id="purge-status">
-              <strong>Current Vault:</strong> 36 encrypted PDFs pending final approval.
-            </div>
-            <button class="btn btn-danger" style="width:100%;" id="purge-btn" onclick="purgeFiles()">Approve Books &amp; Delete All Raw PDFs Now</button>
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
+
+    <!-- UPLOADS TAB -->
+    <div id="panel-uploads" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>Upload Bank &amp; Credit Card Statements (PDF)</h2>
+          <span class="badge badge-teal">AES-Encrypted on Arrival</span>
+        </div>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+          <h3>Drop PDF bank statements here, or click to browse</h3>
+          <p>Recognized digital bank formats process in seconds with zero LLM calls. Scanned or new formats escalate automatically to our OCR and format-learning engine.</p>
+          <input id="file-input" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <button type="button" class="btn btn-blue" onclick="event.stopPropagation();document.getElementById('file-input').click()">Choose PDF Statements</button>
+        </div>
+        <div id="upload-log" class="upload-log"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Prefer Email Forwarding?</h2>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          Send statements directly from your registered email address to <strong>hello@zeroeffortbooks.com</strong>. Once processed, they appear right here in your portal alongside your uploaded documents.
+        </p>
+      </div>
+    </div>
+
+    <!-- NEEDS REVIEW TAB -->
+    <div id="panel-review" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Transaction Review &amp; Category Rules</h2>
+            <button type="button" id="filter-review-btn" class="btn btn-navy btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
+            <button type="button" id="filter-all-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(false)">All Transactions</button>
+          </div>
+          <input id="txn-search" type="search" placeholder="Filter vendor or description..." oninput="renderTransactions()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:230px;">
+        </div>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+          Confirming a vendor once automatically updates matching transactions in this tax year and saves a permanent rule for future statements.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description / Source</th>
+                <th>Amount</th>
+                <th>Schedule C Category</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="txns-tbody">
+              <tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORTS & PRIVACY TAB -->
+    <div id="panel-exports" class="stack hidden">
+      <div class="export-grid">
+        <div class="export-card">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span>
+            <h3>Excel Tax-Ready Pack (.xlsx)</h3>
+            <p>Full categorized ledger, Schedule C summary totals, and transfer audit trail formatted for your CPA or tax prep.</p>
+          </div>
+          <button type="button" class="btn btn-blue btn-full" onclick="downloadExport('xlsx')">Download Excel (.xlsx)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <span class="badge badge-teal" style="margin-bottom:10px;">QuickBooks</span>
+            <h3>QuickBooks Web Connect (.qbo)</h3>
+            <p>Standard OFX/QBO bank import file ready to drop straight into QuickBooks Online or Desktop.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('qbo')">Download QuickBooks (.qbo)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <span class="badge badge-slate" style="margin-bottom:10px;">Universal</span>
+            <h3>Clean CSV Ledger (.csv)</h3>
+            <p>Flat UTF-8 CSV with dates, normalized vendors, amounts, transfer flags, and confirmed Schedule C categories.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('csv')">Download CSV (.csv)</button>
+        </div>
+      </div>
+
+      <div class="purge-card">
+        <div>
+          <h3>Approve Books &amp; Shred Raw PDFs</h3>
+          <p id="purge-desc">
+            Your uploaded PDF statements are stored encrypted with AES-128 Fernet in an isolated per-job vault. Once you verify your numbers and download your exports, click below to cryptographically overwrite and permanently delete all raw PDFs for this tax year.
+          </p>
+        </div>
+        <button type="button" id="purge-btn" class="btn btn-danger" onclick="purgeVault()">Approve &amp; Delete All Raw PDFs</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- NEW TAX YEAR MODAL -->
+<div class="modal-backdrop" id="new-job-modal" onclick="if(event.target===this) closeNewJobModal()">
+  <div class="modal-box">
+    <h3 style="margin-bottom:14px;">Create Tax Year Workspace</h3>
+    <form onsubmit="createNewJob(event)">
+      <div class="field">
+        <label for="nj-year">Tax Year</label>
+        <select id="nj-year">
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nj-cadence">Cadence</label>
+        <select id="nj-cadence">
+          <option value="annual" selected>Full Year (Annual)</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeNewJobModal()">Cancel</button>
+        <button type="submit" class="btn btn-blue btn-sm">Create Workspace</button>
+      </div>
+    </form>
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-  function showTab(name, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    const titles = {
-      overview: 'Overview',
-      uploads: 'Uploads & Bank Feed',
-      review: 'Needs Review',
-      exports: 'Exports & Privacy'
-    };
-    document.getElementById('page-title').textContent = titles[name];
+  const AUTH_BASE = 'https://auth.zeroeffortbooks.com';
+  const API_BASE = 'https://api.zeroeffortbooks.com';
+  const STORAGE_KEY = 'zeb_session_v1';
+
+  let authMode = 'signin';
+  let demoMode = false;
+  let session = null;
+  let clientProfile = null;
+  let jobsList = [];
+  let currentJobId = null;
+  let currentJobData = null;
+  let currentTxns = [];
+  let onlyReview = true;
+
+  const DEFAULT_CATEGORIES = [
+    'Gross Receipts / Sales',
+    'Advertising & Marketing',
+    'Bank & Merchant Fees',
+    'Contract Labor',
+    'Insurance',
+    'Legal & Professional Services',
+    'Meals (50%)',
+    'Office Expenses & Software',
+    'Rent or Lease',
+    'Repairs & Maintenance',
+    'Supplies & Materials',
+    'Travel',
+    'Utilities & Telecom',
+    'Vehicle & Fuel',
+    'Owner Draw / Personal',
+    'Inter-Account Transfer',
+    'Uncategorized'
+  ];
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3600);
   }
 
-  function resolveItem(btn) {
-    const row = btn.closest('.review-item');
-    row.querySelectorAll('.pick-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    row.dataset.done = '1';
+  function showAuthAlert(msg, type = 'err') {
+    const el = document.getElementById('auth-alert');
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
 
-    const remaining = document.querySelectorAll('.review-item[data-done="0"]').length;
-    document.getElementById('kpi-review-count').textContent = remaining;
-    const badge = document.getElementById('nav-review-badge');
-    const chip = document.getElementById('review-status-chip');
-    if (remaining === 0) {
-      badge.textContent = '0';
-      badge.classList.remove('warn');
-      chip.textContent = 'All confirmed · Ready to export';
-      chip.className = 'chip ok';
-      document.getElementById('kpi-review-sub').textContent = 'All items categorized';
-      document.getElementById('kpi-review-sub').style.color = 'var(--teal)';
-    } else {
-      badge.textContent = remaining;
-      chip.textContent = `${remaining} remaining`;
+  function clearAuthAlert() {
+    document.getElementById('auth-alert').classList.add('hidden');
+  }
+
+  function fmtMoney(cents) {
+    const n = (Number(cents || 0) / 100);
+    const sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function saveSession(s) {
+    session = s;
+    if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    else localStorage.removeItem(STORAGE_KEY);
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    clearAuthAlert();
+    document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
+    document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+    document.getElementById('signup-extra').classList.toggle('hidden', mode !== 'signup');
+    document.getElementById('auth-submit-btn').textContent = mode === 'signup' ? 'Create Account & Open Portal' : 'Sign In to Portal';
+  }
+
+  function startGoogleOAuth() {
+    const redirect = window.location.origin + window.location.pathname;
+    window.location.href = `${AUTH_BASE}/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    clearAuthAlert();
+    const btn = document.getElementById('auth-submit-btn');
+    const email = document.getElementById('a-email').value.trim().toLowerCase();
+    const password = document.getElementById('a-pass').value;
+    btn.disabled = true;
+
+    try {
+      let res, data;
+      if (authMode === 'signup') {
+        const full_name = document.getElementById('a-name').value.trim();
+        const business_name = document.getElementById('a-biz').value.trim();
+        res = await fetch(`${AUTH_BASE}/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            password,
+            data: { full_name: full_name || email.split('@')[0], business_name: business_name || null }
+          })
+        });
+        data = await res.json();
+        if (!res.ok) throw new Error(data.msg || data.error_description || data.error || 'Could not create account');
+        if (!data.access_token) {
+          showAuthAlert('Account created! Please check your email to confirm, then sign in.', 'ok');
+          switchAuthMode('signin');
+          return;
+        }
+      } else {
+        res = await fetch(`${AUTH_BASE}/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || data.error || 'Invalid email or password');
+      }
+
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        user: data.user || { email }
+      });
+      demoMode = false;
+      await bootPortal();
+    } catch (err) {
+      showAuthAlert(err.message || 'Authentication failed');
+    } finally {
+      btn.disabled = false;
     }
   }
 
-  let uploadCount = 0;
-  function simulateUpload() {
-    uploadCount++;
-    document.getElementById('upload-log').textContent =
-      `Sample upload #${uploadCount} encrypted and queued for extraction (demo mode).`;
+  async function refreshAccessToken() {
+    if (!session || !session.refresh_token) return false;
+    try {
+      const res = await fetch(`${AUTH_BASE}/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data.access_token) return false;
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || session.refresh_token,
+        user: data.user || session.user
+      });
+      return true;
+    } catch { return false; }
   }
 
-  function fakeDownload(fname) {
-    document.getElementById('dl-msg').textContent = `Demo preview: ${fname} ready in live client portal.`;
+  async function apiFetch(path, opts = {}, retry = true) {
+    const headers = Object.assign({}, opts.headers || {});
+    if (session && session.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+    const res = await fetch(`${API_BASE}${path}`, Object.assign({}, opts, { headers }));
+    if (res.status === 401 && retry && await refreshAccessToken()) {
+      return apiFetch(path, opts, false);
+    }
+    if (res.status === 401) {
+      signOut();
+      throw new Error('Session expired. Please sign in again.');
+    }
+    return res;
   }
 
-  function purgeFiles() {
-    document.getElementById('purge-status').innerHTML =
-      '<strong style="color:var(--teal);">Vault Purged:</strong> 0 raw PDFs retained. Reconciled summary archived for your account.';
-    document.getElementById('purge-btn').disabled = true;
-    document.getElementById('purge-btn').textContent = 'Raw PDFs Permanently Deleted';
-    document.getElementById('kpi-pdf-count').textContent = '0 files';
-    document.getElementById('kpi-pdf-sub').textContent = 'Purged after approval';
-    document.getElementById('side-sec-pill').innerHTML =
-      '<strong>Vault Purged</strong>0 raw PDFs retained. Only your approved summary remains.';
+  async function bootPortal() {
+    document.getElementById('auth-view').classList.add('hidden');
+    document.getElementById('app-view').classList.remove('hidden');
+    document.getElementById('demo-banner').classList.toggle('hidden', !demoMode);
+
+    if (demoMode) {
+      loadDemoWorkspace();
+      return;
+    }
+
+    try {
+      const res = await apiFetch('/api/me');
+      if (!res.ok) throw new Error('Failed to load workspace');
+      const data = await res.json();
+      clientProfile = data.client;
+      jobsList = data.jobs || [];
+
+      document.getElementById('sidebar-name').textContent = clientProfile.business_name || clientProfile.full_name || 'Client';
+      document.getElementById('sidebar-email').textContent = clientProfile.email || '';
+
+      renderJobSelector();
+      if (jobsList.length > 0) {
+        currentJobId = jobsList[0].id;
+        document.getElementById('job-select').value = currentJobId;
+        await refreshCurrentJob();
+      }
+    } catch (err) {
+      toast(err.message || 'Could not reach backend API');
+    }
   }
+
+  function renderJobSelector() {
+    const sel = document.getElementById('job-select');
+    sel.innerHTML = jobsList.map(j => {
+      const label = `${j.tax_year} ${j.cadence === 'annual' ? 'Full Year' : j.cadence}`;
+      return `<option value="${escHtml(j.id)}">${escHtml(label)}</option>`;
+    }).join('');
+  }
+
+  async function selectJob(jobId) {
+    currentJobId = jobId;
+    await refreshCurrentJob();
+  }
+
+  async function refreshCurrentJob() {
+    if (demoMode) {
+      renderOverview();
+      renderTransactions();
+      return;
+    }
+    if (!currentJobId) return;
+    try {
+      const [jobRes, txRes] = await Promise.all([
+        apiFetch(`/api/jobs/${currentJobId}`),
+        apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`)
+      ]);
+      if (!jobRes.ok) throw new Error('Could not load job details');
+      currentJobData = await jobRes.json();
+      const txPayload = txRes.ok ? await txRes.json() : { transactions: [] };
+      currentTxns = txPayload.transactions || [];
+      renderOverview();
+      renderTransactions();
+    } catch (err) {
+      toast(err.message || 'Error refreshing workspace');
+    }
+  }
+
+  function renderOverview() {
+    if (!currentJobData) return;
+    const { job, accounts, summary, files } = currentJobData;
+    const reviewCount = Number(summary.needs_review_count || 0);
+    const totalTxns = Number(summary.total_txns || 0);
+    const rawCount = Number(job.raw_file_count || 0);
+
+    document.getElementById('kpi-net').textContent = fmtMoney(summary.net_cents || 0);
+    document.getElementById('kpi-txns').textContent = `${totalTxns} transactions extracted`;
+
+    const varCents = Number(job.variance_cents || 0);
+    const varEl = document.getElementById('kpi-var');
+    varEl.textContent = fmtMoney(varCents);
+    varEl.style.color = varCents === 0 ? 'var(--teal)' : 'var(--amber)';
+    document.getElementById('kpi-var-sub').textContent = varCents === 0 ? 'Reconciled to the penny' : 'Review flagged statement balance';
+
+    document.getElementById('kpi-review').textContent = String(reviewCount);
+    const badge = document.getElementById('nav-review-badge');
+    badge.textContent = String(reviewCount);
+    badge.className = `badge ${reviewCount > 0 ? 'badge-amber' : 'badge-teal'}`;
+
+    document.getElementById('kpi-vault').textContent = `${rawCount} file${rawCount === 1 ? '' : 's'}`;
+    const vStatus = job.vault_status || (rawCount > 0 ? 'encrypted' : 'empty');
+    document.getElementById('kpi-vault-sub').textContent = `Status: ${vStatus.charAt(0).toUpperCase() + vStatus.slice(1)}`;
+
+    const ftb = document.getElementById('files-tbody');
+    if (!files || files.length === 0) {
+      ftb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet. Click "+ Upload PDFs" to upload your first bank statement.</td></tr>';
+    } else {
+      const vaultPill = vStatus === 'purged'
+        ? '<span class="badge badge-teal">Shredded on Approval</span>'
+        : '<span class="badge badge-blue">AES-Encrypted in Vault</span>';
+      ftb.innerHTML = files.map(f => {
+        const dt = f.uploaded_at ? new Date(f.uploaded_at).toLocaleString() : 'Just now';
+        return `<tr>
+          <td><strong>${escHtml(f.source_file)}</strong></td>
+          <td class="num">${escHtml(f.rows_count)}</td>
+          <td style="color:var(--muted);">${escHtml(dt)}</td>
+          <td>${vaultPill}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const atb = document.getElementById('accounts-tbody');
+    if (!accounts || accounts.length === 0) {
+      atb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No accounts detected yet.</td></tr>';
+    } else {
+      atb.innerHTML = accounts.map(a => {
+        const v = Number(a.variance_cents || 0);
+        const vBadge = v === 0
+          ? '<span class="badge badge-teal">$0.00 Verified</span>'
+          : `<span class="badge badge-amber">${fmtMoney(v)}</span>`;
+        const lane = (a.extraction_lane || 'standard').replace(/_/g, ' ');
+        return `<tr>
+          <td><strong>${escHtml(a.bank_name || 'Bank Account')}</strong></td>
+          <td class="num">${escHtml(a.account_mask || '****')}</td>
+          <td><span class="badge badge-slate">${escHtml(lane)}</span></td>
+          <td>${vBadge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const purgeBtn = document.getElementById('purge-btn');
+    if (vStatus === 'purged') {
+      purgeBtn.disabled = true;
+      purgeBtn.textContent = 'All Raw PDFs Permanently Shredded';
+    } else {
+      purgeBtn.disabled = false;
+      purgeBtn.textContent = `Approve & Delete All Raw PDFs (${rawCount})`;
+    }
+  }
+
+  async function setTxnFilter(reviewOnly) {
+    onlyReview = reviewOnly;
+    document.getElementById('filter-review-btn').className = `btn btn-sm ${onlyReview ? 'btn-navy' : 'btn-outline'}`;
+    document.getElementById('filter-all-btn').className = `btn btn-sm ${!onlyReview ? 'btn-navy' : 'btn-outline'}`;
+    if (!demoMode && currentJobId) {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`);
+      if (res.ok) {
+        const payload = await res.json();
+        currentTxns = payload.transactions || [];
+      }
+    }
+    renderTransactions();
+  }
+
+  function renderTransactions() {
+    const tb = document.getElementById('txns-tbody');
+    const q = (document.getElementById('txn-search').value || '').trim().toLowerCase();
+    const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length)
+      ? currentJobData.categories : DEFAULT_CATEGORIES;
+
+    let rows = currentTxns.slice();
+    if (demoMode && onlyReview) rows = rows.filter(t => t.needs_review);
+    if (q) {
+      rows = rows.filter(t =>
+        (t.description || '').toLowerCase().includes(q) ||
+        (t.vendor_norm || '').toLowerCase().includes(q) ||
+        (t.schedule_c_category || '').toLowerCase().includes(q)
+      );
+    }
+
+    if (rows.length === 0) {
+      tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">${onlyReview ? 'All flagged items are confirmed! Switch to "All Transactions" to inspect the full ledger.' : 'No matching transactions found.'}</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = rows.map(t => {
+      const amt = Number(t.amount_cents || 0);
+      const amtClass = amt >= 0 ? 'amt-pos' : 'amt-neg';
+      const curCat = t.schedule_c_category || 'Uncategorized';
+      const catOpts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c =>
+        `<option value="${escHtml(c)}" ${c === curCat ? 'selected' : ''}>${escHtml(c)}</option>`
+      ).join('');
+      const badge = t.is_transfer
+        ? '<span class="badge badge-blue">Transfer</span>'
+        : (t.confirmed_by_client ? '<span class="badge badge-teal">Confirmed</span>' : (t.needs_review ? '<span class="badge badge-amber">Review</span>' : '<span class="badge badge-slate">Auto</span>'));
+
+      return `<tr>
+        <td class="num" style="white-space:nowrap;">${escHtml(t.txn_date)}</td>
+        <td>
+          <div style="font-weight:600;color:var(--navy);">${escHtml(t.description)}</div>
+          <div style="font-size:12px;color:var(--light);">${escHtml(t.vendor_norm || '')} ${t.source_file ? '&middot; ' + escHtml(t.source_file) : ''} ${badge}</div>
+        </td>
+        <td class="num ${amtClass}" style="white-space:nowrap;">${fmtMoney(amt)}</td>
+        <td>
+          <select id="cat-${escHtml(t.id)}" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:13px;max-width:220px;">
+            ${catOpts}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="btn btn-blue btn-sm" onclick="confirmTxn('${escHtml(t.id)}')">Confirm</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function confirmTxn(txnId) {
+    const sel = document.getElementById(`cat-${txnId}`);
+    const category = sel ? sel.value : 'Uncategorized';
+
+    if (demoMode) {
+      const target = currentTxns.find(t => t.id === txnId);
+      if (target) {
+        currentTxns.forEach(t => {
+          if (t.vendor_norm === target.vendor_norm) {
+            t.schedule_c_category = category;
+            t.needs_review = false;
+            t.confirmed_by_client = true;
+          }
+        });
+        currentJobData.summary.needs_review_count = currentTxns.filter(t => t.needs_review).length;
+        renderOverview();
+        renderTransactions();
+        toast(`Demo rule saved for ${target.vendor_norm} -> ${category}`);
+      }
+      return;
+    }
+
+    try {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transaction_id: txnId, category })
+      });
+      if (!res.ok) throw new Error('Could not save category');
+      const data = await res.json();
+      toast(`Saved rule: ${data.vendor_rule_saved} -> ${data.category}`);
+      await refreshCurrentJob();
+    } catch (err) {
+      toast(err.message || 'Failed to confirm transaction');
+    }
+  }
+
+  const dz = document.getElementById('dropzone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFilesSelected(e.dataTransfer.files);
+    }
+  });
+
+  async function handleFilesSelected(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (demoMode) {
+      toast('Sign up for a free account to upload real encrypted PDFs.');
+      return;
+    }
+    const log = document.getElementById('upload-log');
+    for (const file of files) {
+      const row = document.createElement('div');
+      row.className = 'upload-row';
+      row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12px;color:var(--muted);">Encrypting &amp; running extraction engine...</div></div><span class="badge badge-blue">Processing</span>`;
+      log.prepend(row);
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await apiFetch(`/api/jobs/${currentJobId}/upload`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+        const varText = Number(data.variance_cents || 0) === 0 ? '$0.00 variance' : `${fmtMoney(data.variance_cents)} variance`;
+        row.innerHTML = `<div>
+          <strong>${escHtml(data.filename)}</strong>
+          <div style="font-size:12.5px;color:var(--muted);">
+            ${escHtml(data.bank_name)} (${escHtml(data.account_mask)}) &middot; ${escHtml(data.rows_extracted)} rows &middot; ${escHtml(varText)} &middot; lane: ${escHtml(data.lane)}
+          </div>
+        </div><span class="badge badge-teal">Done</span>`;
+      } catch (err) {
+        row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12.5px;color:var(--red);">${escHtml(err.message)}</div></div><span class="badge badge-red">Error</span>`;
+      }
+    }
+    document.getElementById('file-input').value = '';
+    await refreshCurrentJob();
+    toast('Statement processing complete. Documents updated.');
+  }
+
+  async function downloadExport(fmt) {
+    if (demoMode) {
+      toast('Sign in to export live Excel, QuickBooks, and CSV files.');
+      return;
+    }
+    try {
+      toast(`Generating ${fmt.toUpperCase()} export...`);
+      const res = await apiFetch(`/api/jobs/${currentJobId}/export/${fmt}`);
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const yr = currentJobData && currentJobData.job ? currentJobData.job.tax_year : 'books';
+      a.href = url;
+      a.download = `ZeroEffortBooks_${yr}.${fmt}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast(err.message || 'Could not download export');
+    }
+  }
+
+  async function purgeVault() {
+    if (demoMode) {
+      toast('Demo mode: no real PDFs stored.');
+      return;
+    }
+    if (!confirm('Approve your reconciled books and permanently shred all encrypted raw PDF statements for this tax year? This cannot be undone.')) {
+      return;
+    }
+    try {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/purge`, { method: 'POST' });
+      if (!res.ok) throw new Error('Purge failed');
+      const data = await res.json();
+      toast(`Vault purged: ${data.files_shredded} encrypted PDF(s) permanently shredded.`);
+      await refreshCurrentJob();
+    } catch (err) {
+      toast(err.message || 'Could not purge vault');
+    }
+  }
+
+  function switchTab(tab) {
+    ['overview', 'uploads', 'review', 'exports'].forEach(t => {
+      document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      const btn = document.querySelector(`.nav-item[data-tab="${t}"]`);
+      if (btn) btn.classList.toggle('active', t === tab);
+    });
+    const titles = {
+      overview: ['Overview & Documents', 'Encrypted bookkeeping workspace with penny-exact balance verification.'],
+      uploads: ['Upload Statements', 'Drop PDF bank or credit card statements for instant extraction and reconciliation.'],
+      review: ['Needs Review', 'Confirm flagged vendors once so future statements categorize automatically.'],
+      exports: ['Exports & Privacy', 'Download CPA-ready packs and shred raw PDFs immediately upon approval.']
+    };
+    document.getElementById('page-title').textContent = titles[tab][0];
+    document.getElementById('page-subtitle').textContent = titles[tab][1];
+  }
+
+  function openNewJobModal() {
+    if (demoMode) { toast('Sign in to create new tax-year workspaces.'); return; }
+    document.getElementById('new-job-modal').classList.add('open');
+  }
+  function closeNewJobModal() {
+    document.getElementById('new-job-modal').classList.remove('open');
+  }
+  async function createNewJob(e) {
+    e.preventDefault();
+    const tax_year = Number(document.getElementById('nj-year').value);
+    const cadence = document.getElementById('nj-cadence').value;
+    try {
+      const res = await apiFetch('/api/me/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tax_year, cadence })
+      });
+      if (!res.ok) throw new Error('Could not create workspace');
+      const data = await res.json();
+      jobsList.unshift(data.job);
+      renderJobSelector();
+      currentJobId = data.job.id;
+      document.getElementById('job-select').value = currentJobId;
+      closeNewJobModal();
+      await refreshCurrentJob();
+      toast(`Created ${tax_year} workspace`);
+    } catch (err) {
+      toast(err.message || 'Failed to create workspace');
+    }
+  }
+
+  function signOut() {
+    saveSession(null);
+    demoMode = false;
+    clientProfile = null;
+    jobsList = [];
+    currentJobId = null;
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('auth-view').classList.remove('hidden');
+  }
+
+  function enterDemoMode(e) {
+    if (e) e.preventDefault();
+    demoMode = true;
+    bootPortal();
+  }
+
+  function exitDemoToAuth() {
+    demoMode = false;
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('auth-view').classList.remove('hidden');
+    switchAuthMode('signup');
+  }
+
+  function loadDemoWorkspace() {
+    document.getElementById('sidebar-name').textContent = 'Sample Services LLC';
+    document.getElementById('sidebar-email').textContent = 'demo@zeroeffortbooks.com';
+    jobsList = [{ id: 'demo-2026', tax_year: 2026, cadence: 'annual', status: 'ready_for_review', vault_status: 'encrypted', raw_file_count: 2, variance_cents: 0 }];
+    renderJobSelector();
+    currentJobId = 'demo-2026';
+    currentJobData = {
+      job: jobsList[0],
+      accounts: [
+        { bank_name: 'Chase Business Checking', account_mask: '4821', extraction_lane: 'learned_format_zero_llm', variance_cents: 0 },
+        { bank_name: 'Bank of America Business', account_mask: '9014', extraction_lane: 'local_pdf_text', variance_cents: 0 }
+      ],
+      summary: { net_cents: 4285000, total_txns: 142, needs_review_count: 2 },
+      files: [
+        { source_file: 'Chase_Checking_2026_Q1.pdf', rows_count: 84, uploaded_at: new Date().toISOString() },
+        { source_file: 'BofA_Business_2026_Q1.pdf', rows_count: 58, uploaded_at: new Date().toISOString() }
+      ],
+      categories: DEFAULT_CATEGORIES
+    };
+    currentTxns = [
+      { id: 'd1', txn_date: '2026-03-14', description: 'THE HOME DEPOT #0241 SARASOTA FL', vendor_norm: 'THE HOME DEPOT', amount_cents: -41825, is_transfer: false, schedule_c_category: 'Supplies & Materials', needs_review: true, confirmed_by_client: false, source_file: 'Chase_Checking_2026_Q1.pdf' },
+      { id: 'd2', txn_date: '2026-03-19', description: 'AMAZON MKTPL*8A21K90 SEATTLE WA', vendor_norm: 'AMAZON', amount_cents: -12940, is_transfer: false, schedule_c_category: 'Office Expenses & Software', needs_review: true, confirmed_by_client: false, source_file: 'BofA_Business_2026_Q1.pdf' },
+      { id: 'd3', txn_date: '2026-03-22', description: 'STRIPE PAYOUT INV-4410', vendor_norm: 'STRIPE', amount_cents: 325000, is_transfer: false, schedule_c_category: 'Gross Receipts / Sales', needs_review: false, confirmed_by_client: true, source_file: 'Chase_Checking_2026_Q1.pdf' }
+    ];
+    renderOverview();
+    renderTransactions();
+  }
+
+  (function init() {
+    if (window.location.hash && window.location.hash.includes('access_token=')) {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const access_token = params.get('access_token');
+      const refresh_token = params.get('refresh_token');
+      if (access_token) {
+        saveSession({ access_token, refresh_token, user: null });
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        bootPortal();
+        return;
+      }
+    }
+    const existing = loadSession();
+    if (existing && existing.access_token) {
+      session = existing;
+      bootPortal();
+    } else if (new URLSearchParams(window.location.search).get('demo') === '1') {
+      enterDemoMode();
+    }
+  })();
 </script>
 </body>
 </html>
