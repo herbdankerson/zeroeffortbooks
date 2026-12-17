@@ -624,6 +624,7 @@
                 <option value="email">Email-First (Reply to review questions by email)</option>
                 <option value="portal">Portal-First (Handle everything inside Client Portal)</option>
               </select>
+              <div style="font-size:12px;color:var(--light);margin-top:4px;">Auth emails (confirmation &amp; password reset) send from hello@zeroeffortbooks.com. Automated review alerts &amp; in-app notifications are coming soon.</div>
             </div>
             <div class="field">
               <label for="p-tab">Default Landing Tab</label>
@@ -669,8 +670,8 @@
       </div>
 
       <div class="card">
-        <div class="section-head"><h2>Connected Bank Feeds &amp; Cloud Folders</h2><span class="badge badge-slate">Encrypted Tokens</span></div>
-        <div id="sources-list"><p style="color:var(--muted);font-size:14px;margin:0;">No external bank feeds or cloud folders connected yet. Direct Plaid/Teller and Google Drive/Dropbox connections will appear here with one-click disconnect.</p></div>
+        <div class="section-head"><h2>Connected Bank Feeds &amp; Cloud Folders</h2><span class="badge badge-slate">Coming soon</span></div>
+        <div id="sources-list"><p style="color:var(--muted);font-size:14px;margin:0;">Direct Google Drive, Dropbox, and Plaid/Teller bank connections are coming soon. For now, upload bank statement PDFs in <strong>Upload Statements</strong>. Any connected source will appear here with one-click disconnect.</p></div>
       </div>
 
       <div class="card">
@@ -882,11 +883,19 @@
         return { data: { identities: data.identities || [] }, error: null };
       },
       async linkIdentity({ provider, options }) {
+        const { data: sd } = await this.getSession();
+        if (!sd.session) return { data: null, error: new Error('Please sign in first to link another login method.') };
         const redirectTo = (options && options.redirectTo) || (window.location.origin + window.location.pathname);
-        return {
-          data: { url: `${AUTH_BASE}/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirectTo)}` },
-          error: null
-        };
+        const res = await fetch(`${AUTH_BASE}/user/identities/authorize?provider=${encodeURIComponent(provider)}&skip_http_redirect=true&redirect_to=${encodeURIComponent(redirectTo)}`, {
+          method: 'GET',
+          credentials: 'omit',
+          headers: { 'Authorization': `Bearer ${sd.session.access_token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) {
+          return { data: null, error: new Error(parseErr(data, `Could not start ${provider} linking (${res.status})`)) };
+        }
+        return { data: { url: data.url }, error: null };
       },
       async unlinkIdentity(target) {
         const { data: sd } = await this.getSession();
@@ -1323,9 +1332,15 @@
   }
 
   async function unlinkProvider(identityId) {
+    const { data, error: idErr } = await authClient.getUserIdentities();
+    if (idErr) { toast(idErr.message); return; }
+    const allIds = (data && data.identities) || [];
+    if (allIds.length <= 1) {
+      toast('You must keep at least one login method on your account.');
+      return;
+    }
     if (!confirm('Unlink this login method from your account?')) return;
-    const { data } = await authClient.getUserIdentities();
-    const target = (data.identities || []).find(i => i.identity_id === identityId);
+    const target = allIds.find(i => i.identity_id === identityId);
     if (!target) return;
     const { error } = await authClient.unlinkIdentity(target);
     if (error) toast(error.message);
@@ -1433,6 +1448,7 @@
       if (!res.ok) throw new Error('Could not delete account');
       closeDeleteModal();
       await signOut();
+      toast('Account permanently deleted.');
       showAuthAlert('Your account, data, and encrypted PDFs have been permanently deleted.', 'ok');
     } catch (err) { toast(err.message); }
   }
