@@ -558,11 +558,14 @@
           <h2>Upload Bank &amp; Credit Card Statements (PDF)</h2>
           <span class="badge badge-teal">AES-Encrypted on Arrival</span>
         </div>
-        <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+        <div id="uploads-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
+          <strong>Free Preview Account:</strong> Live statement processing requires an active paid plan covering the statement dates. Explore the sample workspace or check <strong>Account &amp; Data &rarr; Plan &amp; Package</strong> to view your coverage.
+        </div>
+        <div id="dropzone" class="dropzone" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">
           <h3>Drop PDF bank statements here, or click to browse</h3>
           <p>Recognized digital bank formats process in seconds with zero LLM calls. Scanned or new formats escalate automatically to our OCR and format-learning engine.</p>
           <input id="file-input" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleFilesSelected(this.files)">
-          <button type="button" class="btn btn-blue" onclick="event.stopPropagation();document.getElementById('file-input').click()">Choose PDF Statements</button>
+          <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDF Statements</button>
         </div>
         <div id="upload-log" class="upload-log"></div>
       </div>
@@ -576,12 +579,13 @@
             <h2>Transaction Review &amp; Category Rules</h2>
             <button type="button" id="filter-review-btn" class="btn btn-navy btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
             <button type="button" id="filter-all-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(false)">All Transactions</button>
+            <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
           </div>
           <input id="txn-search" type="search" placeholder="Filter vendor or description..." oninput="renderTransactions()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:230px;">
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Description / Source</th><th>Amount</th><th>Schedule C Category</th><th>Action</th></tr></thead>
+            <thead><tr><th>Source Line / OCR</th><th>Date &amp; Description</th><th>Amount</th><th>Category / Status</th><th>Review</th></tr></thead>
             <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
           </table>
         </div>
@@ -590,6 +594,9 @@
 
     <!-- EXPORTS & VAULT TAB -->
     <div id="panel-exports" class="stack hidden">
+      <div id="exports-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
+        <strong>Free Preview Account:</strong> Excel, QuickBooks, and CSV exports require an active paid plan. You can preview sample exports in the Demo Workspace.
+      </div>
       <div class="export-grid">
         <div class="export-card">
           <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p></div>
@@ -618,6 +625,35 @@
 
     <!-- ACCOUNT & DATA TAB -->
     <div id="panel-account" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>Plan &amp; Package</h2>
+          <span id="plan-badge" class="badge badge-slate">Free Preview</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px;">
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Current Tier</div>
+            <div id="plan-tier-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">Free Preview</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Subscription Status</div>
+            <div id="plan-status-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">none</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Covered Statement Dates</div>
+            <div id="plan-window-val" style="font-size:14.5px;font-weight:600;color:var(--navy);margin-top:4px;">None (Preview only)</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Statements Used</div>
+            <div id="plan-usage-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">0 / 0</div>
+          </div>
+        </div>
+        <div id="plan-upgrade-callout" style="font-size:13.5px;color:var(--muted);background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span>Live PDF uploads, OCR line review, and QuickBooks/Excel exports require an active paid plan covering your statement dates. <strong>Square Checkout coming soon.</strong></span>
+          <a href="index.html#pricing" class="btn btn-blue btn-sm">View Plans</a>
+        </div>
+      </div>
+
       <div class="two-col">
         <div class="card">
           <div class="section-head"><h2>Profile &amp; Portal Preferences</h2><span class="badge badge-blue">Stored in Postgres</span></div>
@@ -752,6 +788,17 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="declineLegalGate()">Sign Out</button>
       <button type="button" id="gate-agree-btn" class="btn btn-blue btn-sm" onclick="acceptLegalGate()">I Agree &amp; Continue</button>
     </div>
+  </div>
+</div>
+
+<!-- FULL SOURCE PAGE PREVIEW MODAL -->
+<div class="modal-backdrop" id="ocr-page-modal" style="z-index:190;" onclick="if(event.target===this) closeOcrPageModal()">
+  <div class="modal-box" style="max-width:860px;width:95vw;max-height:92vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;" id="ocr-page-title">Source Statement Page</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeOcrPageModal()">Close</button>
+    </div>
+    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page...</div>
   </div>
 </div>
 
@@ -980,6 +1027,8 @@
   let demoMode = false;
   let activeSession = null;
   let clientProfile = null;
+  let clientEntitlement = { plan_tier: 'free', subscription_status: 'none', active: false, coverage_start: null, coverage_end: null, monthly_statement_limit: 0, statements_used: 0 };
+  const cropBlobCache = {};
   let jobsList = [];
   let connectedSources = [];
   let currentJobId = null;
@@ -1274,6 +1323,7 @@
       if (!res.ok) throw new Error('Failed to load workspace');
       const data = await res.json();
       clientProfile = data.client;
+      clientEntitlement = data.entitlement || { plan_tier: clientProfile.plan_tier || 'free', subscription_status: clientProfile.subscription_status || 'none', active: false, coverage_start: clientProfile.coverage_start, coverage_end: clientProfile.coverage_end, monthly_statement_limit: clientProfile.monthly_statement_limit || 0, statements_used: clientProfile.statements_used || 0 };
       jobsList = data.jobs || [];
       connectedSources = data.connected_sources || [];
 
@@ -1301,6 +1351,7 @@
       // Restore Postgres-backed user preferences
       const prefs = clientProfile.preferences || {};
       onlyReview = (prefs.txn_filter_mode || 'review') === 'review';
+      renderPlanStatus();
       populateAccountTab();
       renderJobSelector();
 
@@ -1736,6 +1787,116 @@
     renderTransactions();
   }
 
+
+  function renderPlanStatus() {
+    if (demoMode) {
+      document.getElementById('uploads-paywall-banner')?.classList.add('hidden');
+      document.getElementById('exports-paywall-banner')?.classList.add('hidden');
+      return;
+    }
+    const ent = clientEntitlement || { plan_tier: 'free', subscription_status: 'none', active: false };
+    const active = !!ent.active;
+    const tierLabel = ent.plan_tier === 'free' ? 'Free Preview' : (ent.plan_tier.charAt(0).toUpperCase() + ent.plan_tier.slice(1) + ' Plan');
+    const badge = document.getElementById('plan-badge');
+    if (badge) {
+      badge.textContent = active ? `${tierLabel} (Active)` : 'Free Preview';
+      badge.className = 'badge ' + (active ? 'badge-teal' : 'badge-slate');
+    }
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('plan-tier-val', tierLabel);
+    setTxt('plan-status-val', ent.subscription_status || 'none');
+    setTxt('plan-window-val', (ent.coverage_start || ent.coverage_end) ? `${ent.coverage_start || 'open'} to ${ent.coverage_end || 'open'}` : (active ? 'Open' : 'None (Preview only)'));
+    setTxt('plan-usage-val', `${ent.statements_used || 0} / ${ent.monthly_statement_limit > 0 ? ent.monthly_statement_limit : (active ? '∞' : '0')}`);
+
+    document.getElementById('uploads-paywall-banner')?.classList.toggle('hidden', active);
+    document.getElementById('exports-paywall-banner')?.classList.toggle('hidden', active);
+    const upBtn = document.getElementById('upload-choose-btn');
+    if (upBtn) { upBtn.disabled = !active; upBtn.style.opacity = active ? '1' : '0.55'; }
+    document.querySelectorAll('#panel-exports .export-card button').forEach(b => {
+      b.disabled = !active;
+      b.style.opacity = active ? '1' : '0.55';
+    });
+    const callout = document.getElementById('plan-upgrade-callout');
+    if (callout && active) {
+      callout.innerHTML = `<span style="color:#0F766E;font-weight:600;">Your ${escHtml(tierLabel)} is active. Statements dated within your coverage window can be uploaded, reviewed, and exported.</span>`;
+    }
+  }
+
+  function requireActivePlan(action) {
+    if (demoMode) return true;
+    if (clientEntitlement && clientEntitlement.active) return true;
+    toast(`Active paid plan required to ${action} live statements. Check Account & Data → Plan & Package.`);
+    return false;
+  }
+
+  async function loadCropImg(txnId) {
+    const imgEl = document.getElementById(`crop-img-${txnId}`);
+    if (!imgEl || demoMode) return;
+    if (cropBlobCache[txnId]) { imgEl.src = cropBlobCache[txnId]; imgEl.style.display = 'block'; return; }
+    try {
+      const res = await apiFetch(`/api/transactions/${txnId}/crop`);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      cropBlobCache[txnId] = url;
+      imgEl.src = url;
+      imgEl.style.display = 'block';
+    } catch {}
+  }
+
+  async function openOcrPageModal(txnId, pageNum) {
+    if (demoMode) { toast('Sample demo mode — no raw PDF attached.'); return; }
+    document.getElementById('ocr-page-title').textContent = `Source Statement Page ${pageNum || 1}`;
+    const body = document.getElementById('ocr-page-body');
+    body.innerHTML = '<p style="color:var(--muted);">Rendering page from encrypted vault...</p>';
+    document.getElementById('ocr-page-modal').classList.add('open');
+    try {
+      const res = await apiFetch(`/api/transactions/${txnId}/page`);
+      if (!res.ok) { body.innerHTML = '<p style="color:var(--red);">Could not load source PDF page (it may have been purged).</p>'; return; }
+      const url = URL.createObjectURL(await res.blob());
+      body.innerHTML = `<img src="${url}" alt="Source PDF page" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:6px;">`;
+    } catch {
+      body.innerHTML = '<p style="color:var(--red);">Failed to fetch source PDF page.</p>';
+    }
+  }
+  function closeOcrPageModal() { document.getElementById('ocr-page-modal').classList.remove('open'); }
+
+  async function saveOcrReview(txnId, status) {
+    if (demoMode) { toast(`Demo OCR marked ${status}.`); return; }
+    const dEl = document.getElementById(`ocr-date-${txnId}`);
+    const descEl = document.getElementById(`ocr-desc-${txnId}`);
+    const amtEl = document.getElementById(`ocr-amt-${txnId}`);
+    const catEl = document.getElementById(`cat-${txnId}`);
+    const payload = { ocr_status: status };
+    if (dEl && dEl.value) payload.txn_date = dEl.value;
+    if (descEl && descEl.value) payload.description = descEl.value;
+    if (amtEl && amtEl.value !== '') payload.amount_cents = Math.round(Number(amtEl.value) * 100);
+    if (catEl && catEl.value) payload.schedule_c_category = catEl.value;
+    const res = await apiFetch(`/api/transactions/${txnId}/ocr`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      toast(status === 'approved' ? 'OCR line approved.' : (status === 'flagged' ? 'Line flagged for review.' : 'Saved edits.'));
+      await refreshCurrentJob();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast(err.detail || 'Could not save OCR review.');
+    }
+  }
+
+  async function approveAllOcr() {
+    if (demoMode) { toast('Demo mode — nothing to approve.'); return; }
+    if (!currentJobId) return;
+    const res = await apiFetch(`/api/jobs/${currentJobId}/ocr/approve-all`, { method: 'POST' });
+    if (res.ok) {
+      const d = await res.json();
+      toast(`Approved ${d.approved_count} OCR line(s).`);
+      await refreshCurrentJob();
+    } else {
+      toast('Could not bulk approve OCR lines.');
+    }
+  }
+
   function renderTransactions() {
     const tb = document.getElementById('txns-tbody');
     const q = (document.getElementById('txn-search').value || '').trim().toLowerCase();
@@ -1747,14 +1908,37 @@
     tb.innerHTML = rows.map(t => {
       const curCat = t.schedule_c_category || 'Uncategorized';
       const opts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c => `<option value="${escHtml(c)}" ${c===curCat?'selected':''}>${escHtml(c)}</option>`).join('');
+      const st = t.ocr_status || 'pending_review';
+      const stBadge = st === 'approved' ? '<span class="badge badge-teal">Approved</span>' : (st === 'flagged' ? '<span class="badge" style="background:#FEE2E2;color:#991B1B;">Flagged</span>' : '<span class="badge badge-slate">Pending</span>');
+      const amtVal = (Number(t.amount_cents || 0) / 100).toFixed(2);
+      const cropHtml = t.crop_path
+        ? `<img id="crop-img-${escHtml(t.id)}" alt="Source line crop" style="display:none;max-width:260px;height:auto;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;background:#fff;">`
+        : `<div style="font-size:11.5px;color:var(--light);margin-bottom:4px;">${demoMode ? 'Sample row (live uploads auto-crop PDF lines)' : 'No line crop'}</div>`;
+      const pageBtn = (!demoMode && t.source_file)
+        ? `<button type="button" class="btn btn-outline btn-sm" style="font-size:11.5px;padding:3px 8px;" onclick="openOcrPageModal('${escHtml(t.id)}', ${Number(t.source_page||1)})">Full Page p.${Number(t.source_page||1)}</button>`
+        : '';
       return `<tr>
-        <td class="num" style="white-space:nowrap;">${escHtml(t.txn_date)}</td>
-        <td><div style="font-weight:600;color:var(--navy);">${escHtml(t.description)}</div><div style="font-size:12px;color:var(--light);">${escHtml(t.vendor_norm||'')}</div></td>
-        <td class="num ${Number(t.amount_cents)>=0?'amt-pos':'amt-neg'}" style="white-space:nowrap;">${fmtMoney(t.amount_cents)}</td>
-        <td><select id="cat-${escHtml(t.id)}" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:13px;max-width:220px;">${opts}</select></td>
-        <td><button type="button" class="btn btn-blue btn-sm" onclick="confirmTxn('${escHtml(t.id)}')">Confirm</button></td>
+        <td style="min-width:220px;vertical-align:top;">${cropHtml}<div>${pageBtn}</div></td>
+        <td style="min-width:210px;vertical-align:top;">
+          <input id="ocr-date-${escHtml(t.id)}" type="date" value="${escHtml(String(t.txn_date||'').slice(0,10))}" style="padding:4px 6px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;margin-bottom:4px;">
+          <input id="ocr-desc-${escHtml(t.id)}" type="text" value="${escHtml(t.description||'')}" style="width:100%;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;">
+        </td>
+        <td style="vertical-align:top;white-space:nowrap;">
+          <input id="ocr-amt-${escHtml(t.id)}" type="number" step="0.01" value="${amtVal}" style="width:100px;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;font-family:var(--mono,monospace);">
+        </td>
+        <td style="vertical-align:top;">
+          <select id="cat-${escHtml(t.id)}" style="padding:6px 8px;border:1px solid var(--border-strong);border-radius:7px;font-size:12.5px;max-width:200px;margin-bottom:6px;display:block;">${opts}</select>
+          ${stBadge}
+        </td>
+        <td style="vertical-align:top;white-space:nowrap;">
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button type="button" class="btn btn-blue btn-sm" onclick="saveOcrReview('${escHtml(t.id)}','approved')">Approve</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="saveOcrReview('${escHtml(t.id)}','flagged')">Flag</button>
+          </div>
+        </td>
       </tr>`;
     }).join('');
+    rows.forEach(t => { if (t.crop_path && !demoMode) loadCropImg(t.id); });
   }
 
   async function confirmTxn(txnId) {
@@ -1773,6 +1957,7 @@
 
   async function handleFilesSelected(fileList) {
     if (demoMode) { toast('Sign up to upload real encrypted PDFs.'); return; }
+    if (!requireActivePlan('upload')) return;
     const log = document.getElementById('upload-log');
     for (const file of Array.from(fileList || [])) {
       const row = document.createElement('div');
