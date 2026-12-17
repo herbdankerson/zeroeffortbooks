@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/gotrue-js@2/dist/umd/gotrue-js.min.js"></script>
   <style>
     :root {
       --navy: #0B1B34;
@@ -47,7 +48,6 @@
     .num { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -73,7 +73,6 @@
     .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 7px; }
     .btn-full { width: 100%; }
 
-    /* Auth View */
     .auth-shell {
       min-height: 100vh;
       display: grid;
@@ -83,7 +82,7 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -154,6 +153,17 @@
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(29,91,255,0.12);
     }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 16px;
+    }
+    .check-row input { width: auto; margin-top: 3px; }
+    .check-row a { color: var(--blue); font-weight: 600; text-decoration: underline; }
+
     .divider {
       display: flex;
       align-items: center;
@@ -163,29 +173,12 @@
       font-size: 12.5px;
       font-weight: 500;
     }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .alert {
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13.5px;
-      margin-bottom: 14px;
-      font-weight: 500;
-    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .alert { padding: 10px 12px; border-radius: 9px; font-size: 13.5px; margin-bottom: 14px; font-weight: 500; }
     .alert-err { background: var(--red-tint); color: var(--red); border: 1px solid #FECACA; }
     .alert-ok { background: var(--teal-tint); color: var(--teal); border: 1px solid #99F6E4; }
-    .alert-info { background: var(--blue-tint); color: var(--blue); border: 1px solid #BFDBFE; }
 
-    /* App Layout */
-    .app {
-      display: grid;
-      grid-template-columns: 264px 1fr;
-      min-height: 100vh;
-    }
+    .app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
     aside {
       background: var(--navy);
       color: #CBD5E1;
@@ -264,39 +257,18 @@
     }
     .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .nav-item.active { background: var(--blue); color: #fff; font-weight: 600; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
+    .badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .badge-amber { background: var(--amber-tint); color: var(--amber); }
     .badge-teal { background: var(--teal-tint); color: var(--teal); }
     .badge-blue { background: var(--blue-tint); color: var(--blue); }
     .badge-red { background: var(--red-tint); color: var(--red); }
     .badge-slate { background: #E2E8F0; color: #334155; }
 
-    .user-foot {
-      border-top: 1px solid rgba(255,255,255,0.1);
-      padding-top: 14px;
-    }
-    .user-meta {
-      font-size: 12.5px;
-      color: #94A3B8;
-      margin-bottom: 10px;
-      word-break: break-word;
-    }
+    .user-foot { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; }
+    .user-meta { font-size: 12.5px; color: #94A3B8; margin-bottom: 10px; word-break: break-word; }
     .user-meta strong { display: block; color: #fff; font-size: 13.5px; }
 
-    /* Main Content */
-    main {
-      padding: 28px 34px 48px;
-      max-width: 1220px;
-      width: 100%;
-    }
+    main { padding: 28px 34px 48px; max-width: 1220px; width: 100%; }
     .demo-banner {
       background: var(--amber-tint);
       border: 1px solid #FDE68A;
@@ -311,196 +283,59 @@
       font-size: 13.5px;
       font-weight: 500;
     }
-    .topbar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
     .topbar h1 { font-size: 24px; }
     .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    .kpi-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .kpi-val {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--navy);
-      line-height: 1.2;
-    }
-    .kpi-sub {
-      font-size: 12.5px;
-      color: var(--light);
-      margin-top: 6px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .kpi-sub { font-size: 12.5px; color: var(--light); margin-top: 6px; }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .section-head h2 { font-size: 17px; }
     .stack { display: flex; flex-direction: column; gap: 18px; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th {
-      text-align: left;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    td {
-      padding: 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: 0; }
     .amt-pos { color: var(--teal); font-weight: 600; }
     .amt-neg { color: var(--navy); font-weight: 600; }
 
-    /* Dropzone */
-    .dropzone {
-      border: 2px dashed var(--border-strong);
-      border-radius: 14px;
-      padding: 36px 24px;
-      text-align: center;
-      background: var(--bg-mist);
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-    .dropzone.dragover {
-      border-color: var(--blue);
-      background: var(--blue-tint);
-    }
+    .dropzone { border: 2px dashed var(--border-strong); border-radius: 14px; padding: 36px 24px; text-align: center; background: var(--bg-mist); transition: all 0.15s ease; cursor: pointer; }
+    .dropzone.dragover { border-color: var(--blue); background: var(--blue-tint); }
     .dropzone h3 { font-size: 17px; margin-bottom: 6px; }
     .dropzone p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-    .upload-log {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .upload-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 13.5px;
-    }
+    .upload-log { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .upload-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; }
 
-    /* Export Grid */
-    .export-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .export-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
+    .export-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .export-card { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
     .export-card p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
 
-    .purge-card {
-      background: #FFFDFD;
-      border: 1px solid #FECACA;
-      border-radius: 13px;
-      padding: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .purge-card p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 640px; }
+    .danger-card { background: #FFFDFD; border: 1px solid #FECACA; border-radius: 13px; padding: 22px; }
+    .danger-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid #FEE2E2; }
+    .danger-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .danger-row p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 600px; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 27, 52, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
+    .id-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+    .id-row:last-child { margin-bottom: 0; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(11, 27, 52, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 14px;
-      padding: 24px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: var(--shadow-md);
-    }
+    .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; box-shadow: var(--shadow-md); }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: var(--shadow-md);
-      z-index: 60;
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
-    }
+    .toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-md); z-index: 60; opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 960px) {
       .app { grid-template-columns: 1fr; }
-      aside { flex-direction: column; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .export-grid { grid-template-columns: 1fr; }
+      .export-grid, .two-col { grid-template-columns: 1fr; }
       main { padding: 20px 16px 40px; }
     }
   </style>
@@ -545,6 +380,11 @@
         <input id="a-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
       </div>
 
+      <label id="legal-check-wrap" class="check-row hidden">
+        <input id="a-legal" type="checkbox">
+        <span>I agree to the <a href="terms.html" target="_blank">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+      </label>
+
       <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">Sign In to Portal</button>
     </form>
 
@@ -559,7 +399,7 @@
       Just browsing? <a href="#" onclick="enterDemoMode(event)" style="color:var(--blue);font-weight:600;">Explore Sample Workspace &rarr;</a>
     </div>
     <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--light);">
-      TLS 1.3 in transit &middot; AES-encrypted PDF vault &middot; Instant shred on approval
+      <a href="terms.html" target="_blank">Terms &amp; EULA</a> &middot; <a href="privacy.html" target="_blank">Privacy Policy</a> &middot; AES-encrypted PDF vault
     </div>
   </div>
 </section>
@@ -593,7 +433,10 @@
           <span id="nav-review-badge" class="badge badge-amber">0</span>
         </button>
         <button type="button" class="nav-item" data-tab="exports" onclick="switchTab('exports')">
-          <span>Exports &amp; Privacy</span>
+          <span>Exports &amp; Vault</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="account" onclick="switchTab('account')">
+          <span>Account &amp; Data</span>
         </button>
       </nav>
     </div>
@@ -656,38 +499,18 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Document Filename</th>
-                <th>Transactions Extracted</th>
-                <th>Uploaded</th>
-                <th>Vault Status</th>
-              </tr>
-            </thead>
-            <tbody id="files-tbody">
-              <tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet. Click "Upload PDFs" to get started.</td></tr>
-            </tbody>
+            <thead><tr><th>Document Filename</th><th>Transactions Extracted</th><th>Uploaded</th><th>Vault Status</th></tr></thead>
+            <tbody id="files-tbody"><tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet.</td></tr></tbody>
           </table>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-head">
-          <h2>Detected Accounts &amp; Extraction Lanes</h2>
-        </div>
+        <div class="section-head"><h2>Detected Accounts &amp; Extraction Lanes</h2></div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Bank / Institution</th>
-                <th>Account</th>
-                <th>Extraction Lane</th>
-                <th>Variance</th>
-              </tr>
-            </thead>
-            <tbody id="accounts-tbody">
-              <tr><td colspan="4" style="color:var(--muted);">Upload your first PDF statement to detect accounts automatically.</td></tr>
-            </tbody>
+            <thead><tr><th>Bank / Institution</th><th>Account</th><th>Extraction Lane</th><th>Variance</th></tr></thead>
+            <tbody id="accounts-tbody"><tr><td colspan="4" style="color:var(--muted);">Upload your first PDF statement to detect accounts automatically.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -708,15 +531,6 @@
         </div>
         <div id="upload-log" class="upload-log"></div>
       </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2>Prefer Email Forwarding?</h2>
-        </div>
-        <p style="margin:0;color:var(--muted);font-size:14px;">
-          Send statements directly from your registered email address to <strong>hello@zeroeffortbooks.com</strong>. Once processed, they appear right here in your portal alongside your uploaded documents.
-        </p>
-      </div>
     </div>
 
     <!-- NEEDS REVIEW TAB -->
@@ -730,67 +544,138 @@
           </div>
           <input id="txn-search" type="search" placeholder="Filter vendor or description..." oninput="renderTransactions()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:230px;">
         </div>
-        <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
-          Confirming a vendor once automatically updates matching transactions in this tax year and saves a permanent rule for future statements.
-        </p>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Description / Source</th>
-                <th>Amount</th>
-                <th>Schedule C Category</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="txns-tbody">
-              <tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr>
-            </tbody>
+            <thead><tr><th>Date</th><th>Description / Source</th><th>Amount</th><th>Schedule C Category</th><th>Action</th></tr></thead>
+            <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- EXPORTS & PRIVACY TAB -->
+    <!-- EXPORTS & VAULT TAB -->
     <div id="panel-exports" class="stack hidden">
       <div class="export-grid">
         <div class="export-card">
-          <div>
-            <span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span>
-            <h3>Excel Tax-Ready Pack (.xlsx)</h3>
-            <p>Full categorized ledger, Schedule C summary totals, and transfer audit trail formatted for your CPA or tax prep.</p>
-          </div>
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p></div>
           <button type="button" class="btn btn-blue btn-full" onclick="downloadExport('xlsx')">Download Excel (.xlsx)</button>
         </div>
-
         <div class="export-card">
-          <div>
-            <span class="badge badge-teal" style="margin-bottom:10px;">QuickBooks</span>
-            <h3>QuickBooks Web Connect (.qbo)</h3>
-            <p>Standard OFX/QBO bank import file ready to drop straight into QuickBooks Online or Desktop.</p>
-          </div>
+          <div><span class="badge badge-teal" style="margin-bottom:10px;">QuickBooks</span><h3>QuickBooks Web Connect (.qbo)</h3><p>Standard OFX/QBO bank import file ready for QuickBooks Online or Desktop.</p></div>
           <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('qbo')">Download QuickBooks (.qbo)</button>
         </div>
-
         <div class="export-card">
-          <div>
-            <span class="badge badge-slate" style="margin-bottom:10px;">Universal</span>
-            <h3>Clean CSV Ledger (.csv)</h3>
-            <p>Flat UTF-8 CSV with dates, normalized vendors, amounts, transfer flags, and confirmed Schedule C categories.</p>
-          </div>
+          <div><span class="badge badge-slate" style="margin-bottom:10px;">Universal</span><h3>Clean CSV Ledger (.csv)</h3><p>Flat UTF-8 CSV with dates, normalized vendors, amounts, and categories.</p></div>
           <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('csv')">Download CSV (.csv)</button>
         </div>
       </div>
 
-      <div class="purge-card">
-        <div>
-          <h3>Approve Books &amp; Shred Raw PDFs</h3>
-          <p id="purge-desc">
-            Your uploaded PDF statements are stored encrypted with AES-128 Fernet in an isolated per-job vault. Once you verify your numbers and download your exports, click below to cryptographically overwrite and permanently delete all raw PDFs for this tax year.
-          </p>
+      <div class="danger-card">
+        <div class="danger-row">
+          <div>
+            <h3>Approve Tax Year &amp; Shred Raw PDFs</h3>
+            <p>Cryptographically overwrite and permanently delete all encrypted raw PDFs stored for the currently selected tax year.</p>
+          </div>
+          <button type="button" id="purge-btn" class="btn btn-danger" onclick="purgeVault()">Approve &amp; Shred PDFs</button>
         </div>
-        <button type="button" id="purge-btn" class="btn btn-danger" onclick="purgeVault()">Approve &amp; Delete All Raw PDFs</button>
+      </div>
+    </div>
+
+    <!-- ACCOUNT & DATA TAB -->
+    <div id="panel-account" class="stack hidden">
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><h2>Profile &amp; Portal Preferences</h2><span class="badge badge-blue">Stored in Postgres</span></div>
+          <form onsubmit="saveProfileAndPrefs(event)">
+            <div class="field"><label for="p-name">Full Name</label><input id="p-name" type="text"></div>
+            <div class="field"><label for="p-biz">Business Name</label><input id="p-biz" type="text"></div>
+            <div class="field">
+              <label for="p-notify">Preferred Communication Channel</label>
+              <select id="p-notify">
+                <option value="email">Email-First (Reply to review questions by email)</option>
+                <option value="portal">Portal-First (Handle everything inside Client Portal)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-tab">Default Landing Tab</label>
+              <select id="p-tab">
+                <option value="overview">Overview &amp; Documents</option>
+                <option value="uploads">Upload Statements</option>
+                <option value="review">Needs Review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-export">Default Export Format</label>
+              <select id="p-export">
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="qbo">QuickBooks (.qbo)</option>
+                <option value="csv">CSV (.csv)</option>
+              </select>
+            </div>
+            <label class="check-row">
+              <input id="p-autopurge" type="checkbox">
+              <span>Automatically remind/shred raw PDFs as soon as books are approved</span>
+            </label>
+            <button type="submit" class="btn btn-blue">Save Profile &amp; Preferences</button>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="section-head"><h2>Linked Login Methods</h2></div>
+            <div id="identities-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">Loading linked providers...</p></div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="link-google-btn" class="btn btn-outline btn-sm" onclick="linkGoogleAccount()">+ Link Google Account</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head"><h2>Set or Update Password</h2></div>
+            <form onsubmit="updatePassword(event)">
+              <div class="field"><label for="p-newpass">New Password (min 6 chars)</label><input id="p-newpass" type="password" minlength="6" required placeholder="Enter new password"></div>
+              <button type="submit" class="btn btn-outline btn-sm">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>Connected Bank Feeds &amp; Cloud Folders</h2><span class="badge badge-slate">Encrypted Tokens</span></div>
+        <div id="sources-list"><p style="color:var(--muted);font-size:14px;margin:0;">No external bank feeds or cloud folders connected yet. Direct Plaid/Teller and Google Drive/Dropbox connections will appear here with one-click disconnect.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>Legal Agreements Accepted</h2></div>
+        <div id="legal-status" style="font-size:14px;color:var(--muted);">Loading acceptance record...</div>
+        <div style="margin-top:12px;display:flex;gap:14px;font-size:13.5px;">
+          <a href="terms.html" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Terms of Service &amp; EULA</a>
+          <a href="privacy.html" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Privacy Policy</a>
+        </div>
+      </div>
+
+      <div class="danger-card">
+        <div class="section-head"><h2 style="color:var(--red);">Data Portability &amp; Danger Zone</h2></div>
+        <div class="danger-row">
+          <div>
+            <strong>Export All My Data (.json)</strong>
+            <p>Download a complete machine-readable copy of your profile, preferences, vendor rules, jobs, and transactions.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAllData()">Download Full Data Export</button>
+        </div>
+        <div class="danger-row">
+          <div>
+            <strong>Shred All Raw PDFs Across All Tax Years</strong>
+            <p>Cryptographically overwrite and permanently delete every raw PDF file across every workspace in your account.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="border-color:#FCA5A5;color:var(--red);" onclick="purgeAllVaults()">Shred All PDFs</button>
+        </div>
+        <div class="danger-row">
+          <div>
+            <strong>Delete Account Permanently</strong>
+            <p>Shreds all raw PDFs on disk, deletes your profile, rules, jobs, and transactions from PostgreSQL, and removes your GoTrue login identity.</p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal()">Delete My Account</button>
+        </div>
       </div>
     </div>
   </main>
@@ -801,24 +686,8 @@
   <div class="modal-box">
     <h3 style="margin-bottom:14px;">Create Tax Year Workspace</h3>
     <form onsubmit="createNewJob(event)">
-      <div class="field">
-        <label for="nj-year">Tax Year</label>
-        <select id="nj-year">
-          <option value="2026" selected>2026</option>
-          <option value="2025">2025</option>
-          <option value="2024">2024</option>
-          <option value="2023">2023</option>
-          <option value="2027">2027</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="nj-cadence">Cadence</label>
-        <select id="nj-cadence">
-          <option value="annual" selected>Full Year (Annual)</option>
-          <option value="quarterly">Quarterly</option>
-          <option value="monthly">Monthly</option>
-        </select>
-      </div>
+      <div class="field"><label for="nj-year">Tax Year</label><select id="nj-year"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2027">2027</option></select></div>
+      <div class="field"><label for="nj-cadence">Cadence</label><select id="nj-cadence"><option value="annual" selected>Full Year (Annual)</option><option value="quarterly">Quarterly</option><option value="monthly">Monthly</option></select></div>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeNewJobModal()">Cancel</button>
         <button type="submit" class="btn btn-blue btn-sm">Create Workspace</button>
@@ -827,41 +696,50 @@
   </div>
 </div>
 
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-backdrop" id="delete-modal" onclick="if(event.target===this) closeDeleteModal()">
+  <div class="modal-box">
+    <h3 style="color:var(--red);margin-bottom:8px;">Permanently Delete Account</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 14px;">This will shred all encrypted PDFs, erase all PostgreSQL records, and remove your login immediately. Type <strong>DELETE</strong> to confirm.</p>
+    <div class="field"><input id="del-confirm-input" type="text" placeholder="Type DELETE"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Cancel</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteAccount()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
   const AUTH_BASE = 'https://auth.zeroeffortbooks.com';
   const API_BASE = 'https://api.zeroeffortbooks.com';
-  const STORAGE_KEY = 'zeb_session_v1';
+  const LEGAL_VERSION = '2026-12-16';
+
+  const authClient = new gotrue.GoTrueClient({
+    url: AUTH_BASE,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: true,
+    storageKey: 'zeb_gotrue_v1'
+  });
 
   let authMode = 'signin';
   let demoMode = false;
-  let session = null;
+  let activeSession = null;
   let clientProfile = null;
   let jobsList = [];
+  let connectedSources = [];
   let currentJobId = null;
   let currentJobData = null;
   let currentTxns = [];
   let onlyReview = true;
 
   const DEFAULT_CATEGORIES = [
-    'Gross Receipts / Sales',
-    'Advertising & Marketing',
-    'Bank & Merchant Fees',
-    'Contract Labor',
-    'Insurance',
-    'Legal & Professional Services',
-    'Meals (50%)',
-    'Office Expenses & Software',
-    'Rent or Lease',
-    'Repairs & Maintenance',
-    'Supplies & Materials',
-    'Travel',
-    'Utilities & Telecom',
-    'Vehicle & Fuel',
-    'Owner Draw / Personal',
-    'Inter-Account Transfer',
-    'Uncategorized'
+    'Gross Receipts / Sales','Advertising & Marketing','Bank & Merchant Fees','Contract Labor',
+    'Insurance','Legal & Professional Services','Meals (50%)','Office Expenses & Software',
+    'Rent or Lease','Repairs & Maintenance','Supplies & Materials','Travel',
+    'Utilities & Telecom','Vehicle & Fuel','Owner Draw / Personal','Inter-Account Transfer','Uncategorized'
   ];
 
   function toast(msg) {
@@ -871,39 +749,19 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.remove('show'), 3600);
   }
-
   function showAuthAlert(msg, type = 'err') {
     const el = document.getElementById('auth-alert');
     el.className = `alert alert-${type}`;
     el.textContent = msg;
     el.classList.remove('hidden');
   }
-
-  function clearAuthAlert() {
-    document.getElementById('auth-alert').classList.add('hidden');
-  }
-
+  function clearAuthAlert() { document.getElementById('auth-alert').classList.add('hidden'); }
   function fmtMoney(cents) {
     const n = (Number(cents || 0) / 100);
-    const sign = n < 0 ? '-' : '';
-    return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-  }
-
-  function saveSession(s) {
-    session = s;
-    if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-    else localStorage.removeItem(STORAGE_KEY);
-  }
-
-  function loadSession() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
   }
 
   function switchAuthMode(mode) {
@@ -912,12 +770,15 @@
     document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
     document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
     document.getElementById('signup-extra').classList.toggle('hidden', mode !== 'signup');
+    document.getElementById('legal-check-wrap').classList.toggle('hidden', mode !== 'signup');
     document.getElementById('auth-submit-btn').textContent = mode === 'signup' ? 'Create Account & Open Portal' : 'Sign In to Portal';
   }
 
-  function startGoogleOAuth() {
+  async function startGoogleOAuth() {
     const redirect = window.location.origin + window.location.pathname;
-    window.location.href = `${AUTH_BASE}/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
+    const { data, error } = await authClient.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
+    if (error) showAuthAlert(error.message);
+    else if (data && data.url) window.location.href = data.url;
   }
 
   async function handleAuthSubmit(e) {
@@ -926,44 +787,41 @@
     const btn = document.getElementById('auth-submit-btn');
     const email = document.getElementById('a-email').value.trim().toLowerCase();
     const password = document.getElementById('a-pass').value;
-    btn.disabled = true;
 
+    if (authMode === 'signup' && !document.getElementById('a-legal').checked) {
+      showAuthAlert('Please accept the Terms of Service & Privacy Policy to create an account.');
+      return;
+    }
+    btn.disabled = true;
     try {
-      let res, data;
       if (authMode === 'signup') {
-        const full_name = document.getElementById('a-name').value.trim();
-        const business_name = document.getElementById('a-biz').value.trim();
-        res = await fetch(`${AUTH_BASE}/signup`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email,
-            password,
-            data: { full_name: full_name || email.split('@')[0], business_name: business_name || null }
-          })
+        const full_name = document.getElementById('a-name').value.trim() || email.split('@')[0];
+        const business_name = document.getElementById('a-biz').value.trim() || null;
+        const { data, error } = await authClient.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name,
+              business_name,
+              terms_version: LEGAL_VERSION,
+              privacy_version: LEGAL_VERSION,
+              legal_accepted_at: new Date().toISOString()
+            }
+          }
         });
-        data = await res.json();
-        if (!res.ok) throw new Error(data.msg || data.error_description || data.error || 'Could not create account');
-        if (!data.access_token) {
+        if (error) throw error;
+        if (!data.session) {
           showAuthAlert('Account created! Please check your email to confirm, then sign in.', 'ok');
           switchAuthMode('signin');
           return;
         }
+        activeSession = data.session;
       } else {
-        res = await fetch(`${AUTH_BASE}/token?grant_type=password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        data = await res.json();
-        if (!res.ok) throw new Error(data.error_description || data.msg || data.error || 'Invalid email or password');
+        const { data, error } = await authClient.signInWithPassword({ email, password });
+        if (error) throw error;
+        activeSession = data.session;
       }
-
-      saveSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-        user: data.user || { email }
-      });
       demoMode = false;
       await bootPortal();
     } catch (err) {
@@ -973,35 +831,15 @@
     }
   }
 
-  async function refreshAccessToken() {
-    if (!session || !session.refresh_token) return false;
-    try {
-      const res = await fetch(`${AUTH_BASE}/token?grant_type=refresh_token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: session.refresh_token })
-      });
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (!data.access_token) return false;
-      saveSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token || session.refresh_token,
-        user: data.user || session.user
-      });
-      return true;
-    } catch { return false; }
-  }
-
-  async function apiFetch(path, opts = {}, retry = true) {
-    const headers = Object.assign({}, opts.headers || {});
-    if (session && session.access_token) {
-      headers['Authorization'] = `Bearer ${session.access_token}`;
+  async function apiFetch(path, opts = {}) {
+    const { data } = await authClient.getSession();
+    activeSession = data.session;
+    if (!activeSession || !activeSession.access_token) {
+      signOut();
+      throw new Error('Session expired. Please sign in again.');
     }
+    const headers = Object.assign({}, opts.headers || {}, { Authorization: `Bearer ${activeSession.access_token}` });
     const res = await fetch(`${API_BASE}${path}`, Object.assign({}, opts, { headers }));
-    if (res.status === 401 && retry && await refreshAccessToken()) {
-      return apiFetch(path, opts, false);
-    }
     if (res.status === 401) {
       signOut();
       throw new Error('Session expired. Please sign in again.');
@@ -1013,11 +851,7 @@
     document.getElementById('auth-view').classList.add('hidden');
     document.getElementById('app-view').classList.remove('hidden');
     document.getElementById('demo-banner').classList.toggle('hidden', !demoMode);
-
-    if (demoMode) {
-      loadDemoWorkspace();
-      return;
-    }
+    if (demoMode) { loadDemoWorkspace(); return; }
 
     try {
       const res = await apiFetch('/api/me');
@@ -1025,127 +859,272 @@
       const data = await res.json();
       clientProfile = data.client;
       jobsList = data.jobs || [];
+      connectedSources = data.connected_sources || [];
 
       document.getElementById('sidebar-name').textContent = clientProfile.business_name || clientProfile.full_name || 'Client';
       document.getElementById('sidebar-email').textContent = clientProfile.email || '';
 
+      // Restore Postgres-backed user preferences
+      const prefs = clientProfile.preferences || {};
+      onlyReview = (prefs.txn_filter_mode || 'review') === 'review';
+      populateAccountTab();
       renderJobSelector();
+
       if (jobsList.length > 0) {
-        currentJobId = jobsList[0].id;
+        const prefJob = jobsList.find(j => Number(j.tax_year) === Number(prefs.default_tax_year));
+        currentJobId = prefJob ? prefJob.id : jobsList[0].id;
         document.getElementById('job-select').value = currentJobId;
         await refreshCurrentJob();
       }
+      if (prefs.default_tab && ['overview','uploads','review','exports','account'].includes(prefs.default_tab)) {
+        switchTab(prefs.default_tab);
+      }
+      await loadIdentities();
     } catch (err) {
       toast(err.message || 'Could not reach backend API');
     }
   }
 
-  function renderJobSelector() {
-    const sel = document.getElementById('job-select');
-    sel.innerHTML = jobsList.map(j => {
-      const label = `${j.tax_year} ${j.cadence === 'annual' ? 'Full Year' : j.cadence}`;
-      return `<option value="${escHtml(j.id)}">${escHtml(label)}</option>`;
-    }).join('');
+  function populateAccountTab() {
+    if (!clientProfile) return;
+    const prefs = clientProfile.preferences || {};
+    document.getElementById('p-name').value = clientProfile.full_name || '';
+    document.getElementById('p-biz').value = clientProfile.business_name || '';
+    document.getElementById('p-notify').value = prefs.notification_channel || 'email';
+    document.getElementById('p-tab').value = prefs.default_tab || 'overview';
+    document.getElementById('p-export').value = prefs.default_export_format || 'xlsx';
+    document.getElementById('p-autopurge').checked = prefs.auto_purge_on_approval !== false;
+
+    const legal = clientProfile.legal_acceptance || {};
+    const legalEl = document.getElementById('legal-status');
+    if (legal.terms_version) {
+      legalEl.innerHTML = `<span class="badge badge-teal">Accepted</span> Terms &amp; Privacy <strong>v${escHtml(legal.terms_version)}</strong> on ${escHtml(legal.accepted_at ? new Date(legal.accepted_at).toLocaleString() : 'signup')}.`;
+    } else {
+      legalEl.innerHTML = `No recorded version yet. <button type="button" class="btn btn-blue btn-sm" style="margin-left:8px;" onclick="acceptCurrentLegal()">Accept v${LEGAL_VERSION} Now</button>`;
+    }
+
+    const srcEl = document.getElementById('sources-list');
+    if (!connectedSources.length) {
+      srcEl.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0;">No external bank feeds or cloud folders connected yet.</p>';
+    } else {
+      srcEl.innerHTML = connectedSources.map(s => `
+        <div class="id-row">
+          <div><strong>${escHtml(s.provider)}</strong> <span style="color:var(--muted);font-size:13px;">${escHtml(s.account_label || '')}</span></div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="disconnectSource('${escHtml(s.id)}')">Disconnect</button>
+        </div>
+      `).join('');
+    }
   }
 
-  async function selectJob(jobId) {
-    currentJobId = jobId;
-    await refreshCurrentJob();
+  async function loadIdentities() {
+    if (demoMode) return;
+    const el = document.getElementById('identities-list');
+    try {
+      const { data, error } = await authClient.getUserIdentities();
+      if (error) throw error;
+      const ids = (data && data.identities) || [];
+      const hasGoogle = ids.some(i => i.provider === 'google');
+      document.getElementById('link-google-btn').classList.toggle('hidden', hasGoogle);
+
+      if (!ids.length) {
+        el.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0;">Email login active.</p>';
+        return;
+      }
+      el.innerHTML = ids.map(i => {
+        const canUnlink = ids.length > 1;
+        return `<div class="id-row">
+          <div>
+            <strong style="text-transform:capitalize;">${escHtml(i.provider)}</strong>
+            <div style="font-size:12.5px;color:var(--muted);">${escHtml((i.identity_data && i.identity_data.email) || clientProfile.email || '')}</div>
+          </div>
+          ${canUnlink
+            ? `<button type="button" class="btn btn-outline btn-sm" onclick="unlinkProvider('${escHtml(i.identity_id)}')">Unlink</button>`
+            : '<span class="badge badge-slate">Primary</span>'}
+        </div>`;
+      }).join('');
+    } catch {
+      el.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0;">Signed in via GoTrue.</p>';
+    }
   }
+
+  async function linkGoogleAccount() {
+    if (demoMode) { toast('Sign in to link accounts.'); return; }
+    const redirect = window.location.origin + window.location.pathname;
+    const { data, error } = await authClient.linkIdentity({ provider: 'google', options: { redirectTo: redirect } });
+    if (error) toast(error.message);
+    else if (data && data.url) window.location.href = data.url;
+  }
+
+  async function unlinkProvider(identityId) {
+    if (!confirm('Unlink this login method from your account?')) return;
+    const { data } = await authClient.getUserIdentities();
+    const target = (data.identities || []).find(i => i.identity_id === identityId);
+    if (!target) return;
+    const { error } = await authClient.unlinkIdentity(target);
+    if (error) toast(error.message);
+    else { toast('Login method unlinked.'); await loadIdentities(); }
+  }
+
+  async function updatePassword(e) {
+    e.preventDefault();
+    if (demoMode) { toast('Demo mode.'); return; }
+    const pw = document.getElementById('p-newpass').value;
+    const { error } = await authClient.updateUser({ password: pw });
+    if (error) toast(error.message);
+    else { document.getElementById('p-newpass').value = ''; toast('Password updated.'); }
+  }
+
+  async function saveProfileAndPrefs(e) {
+    e.preventDefault();
+    if (demoMode) { toast('Sign in to save preferences.'); return; }
+    try {
+      const res = await apiFetch('/api/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('p-name').value.trim(),
+          business_name: document.getElementById('p-biz').value.trim(),
+          preferences: {
+            notification_channel: document.getElementById('p-notify').value,
+            default_tab: document.getElementById('p-tab').value,
+            default_export_format: document.getElementById('p-export').value,
+            auto_purge_on_approval: document.getElementById('p-autopurge').checked,
+            txn_filter_mode: onlyReview ? 'review' : 'all'
+          }
+        })
+      });
+      if (!res.ok) throw new Error('Could not save preferences');
+      const data = await res.json();
+      clientProfile = data.client;
+      document.getElementById('sidebar-name').textContent = clientProfile.business_name || clientProfile.full_name || 'Client';
+      toast('Profile & preferences saved to Postgres.');
+    } catch (err) { toast(err.message); }
+  }
+
+  async function acceptCurrentLegal() {
+    const res = await apiFetch('/api/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION })
+    });
+    if (res.ok) {
+      clientProfile = (await res.json()).client;
+      populateAccountTab();
+      toast(`Accepted Terms & Privacy v${LEGAL_VERSION}.`);
+    }
+  }
+
+  async function disconnectSource(id) {
+    if (!confirm('Disconnect this external source?')) return;
+    const res = await apiFetch(`/api/me/connected-sources/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      connectedSources = connectedSources.filter(s => s.id !== id);
+      populateAccountTab();
+      toast('Source disconnected.');
+    }
+  }
+
+  async function exportAllData() {
+    if (demoMode) { toast('Sign in to export your data.'); return; }
+    const res = await apiFetch('/api/me/export-data');
+    if (!res.ok) { toast('Export failed'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ZeroEffortBooks_MyData.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function purgeAllVaults() {
+    if (demoMode) { toast('Demo mode.'); return; }
+    if (!confirm('Shred ALL encrypted raw PDFs across ALL tax years? This cannot be undone.')) return;
+    const res = await apiFetch('/api/me/purge-all', { method: 'POST' });
+    if (res.ok) {
+      const d = await res.json();
+      toast(`Shredded ${d.files_shredded} encrypted PDF(s) across all tax years.`);
+      await refreshCurrentJob();
+    }
+  }
+
+  function openDeleteModal() {
+    if (demoMode) { toast('Demo mode.'); return; }
+    document.getElementById('del-confirm-input').value = '';
+    document.getElementById('delete-modal').classList.add('open');
+  }
+  function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('open'); }
+
+  async function confirmDeleteAccount() {
+    const val = document.getElementById('del-confirm-input').value.trim();
+    if (val.toUpperCase() !== 'DELETE') { toast('Type DELETE to confirm.'); return; }
+    try {
+      const res = await apiFetch('/api/me', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: 'DELETE' })
+      });
+      if (!res.ok) throw new Error('Could not delete account');
+      closeDeleteModal();
+      await signOut();
+      showAuthAlert('Your account, data, and encrypted PDFs have been permanently deleted.', 'ok');
+    } catch (err) { toast(err.message); }
+  }
+
+  function renderJobSelector() {
+    document.getElementById('job-select').innerHTML = jobsList.map(j =>
+      `<option value="${escHtml(j.id)}">${escHtml(j.tax_year)} ${escHtml(j.cadence === 'annual' ? 'Full Year' : j.cadence)}</option>`
+    ).join('');
+  }
+  async function selectJob(jobId) { currentJobId = jobId; await refreshCurrentJob(); }
 
   async function refreshCurrentJob() {
-    if (demoMode) {
-      renderOverview();
-      renderTransactions();
-      return;
-    }
+    if (demoMode) { renderOverview(); renderTransactions(); return; }
     if (!currentJobId) return;
-    try {
-      const [jobRes, txRes] = await Promise.all([
-        apiFetch(`/api/jobs/${currentJobId}`),
-        apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`)
-      ]);
-      if (!jobRes.ok) throw new Error('Could not load job details');
-      currentJobData = await jobRes.json();
-      const txPayload = txRes.ok ? await txRes.json() : { transactions: [] };
-      currentTxns = txPayload.transactions || [];
-      renderOverview();
-      renderTransactions();
-    } catch (err) {
-      toast(err.message || 'Error refreshing workspace');
-    }
+    const [jobRes, txRes] = await Promise.all([
+      apiFetch(`/api/jobs/${currentJobId}`),
+      apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`)
+    ]);
+    if (jobRes.ok) currentJobData = await jobRes.json();
+    if (txRes.ok) currentTxns = (await txRes.json()).transactions || [];
+    renderOverview();
+    renderTransactions();
   }
 
   function renderOverview() {
     if (!currentJobData) return;
     const { job, accounts, summary, files } = currentJobData;
     const reviewCount = Number(summary.needs_review_count || 0);
-    const totalTxns = Number(summary.total_txns || 0);
     const rawCount = Number(job.raw_file_count || 0);
-
     document.getElementById('kpi-net').textContent = fmtMoney(summary.net_cents || 0);
-    document.getElementById('kpi-txns').textContent = `${totalTxns} transactions extracted`;
-
+    document.getElementById('kpi-txns').textContent = `${summary.total_txns || 0} transactions extracted`;
     const varCents = Number(job.variance_cents || 0);
     const varEl = document.getElementById('kpi-var');
     varEl.textContent = fmtMoney(varCents);
     varEl.style.color = varCents === 0 ? 'var(--teal)' : 'var(--amber)';
-    document.getElementById('kpi-var-sub').textContent = varCents === 0 ? 'Reconciled to the penny' : 'Review flagged statement balance';
-
     document.getElementById('kpi-review').textContent = String(reviewCount);
     const badge = document.getElementById('nav-review-badge');
     badge.textContent = String(reviewCount);
     badge.className = `badge ${reviewCount > 0 ? 'badge-amber' : 'badge-teal'}`;
-
     document.getElementById('kpi-vault').textContent = `${rawCount} file${rawCount === 1 ? '' : 's'}`;
     const vStatus = job.vault_status || (rawCount > 0 ? 'encrypted' : 'empty');
     document.getElementById('kpi-vault-sub').textContent = `Status: ${vStatus.charAt(0).toUpperCase() + vStatus.slice(1)}`;
 
     const ftb = document.getElementById('files-tbody');
-    if (!files || files.length === 0) {
-      ftb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet. Click "+ Upload PDFs" to upload your first bank statement.</td></tr>';
+    if (!files || !files.length) {
+      ftb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet.</td></tr>';
     } else {
-      const vaultPill = vStatus === 'purged'
-        ? '<span class="badge badge-teal">Shredded on Approval</span>'
-        : '<span class="badge badge-blue">AES-Encrypted in Vault</span>';
-      ftb.innerHTML = files.map(f => {
-        const dt = f.uploaded_at ? new Date(f.uploaded_at).toLocaleString() : 'Just now';
-        return `<tr>
-          <td><strong>${escHtml(f.source_file)}</strong></td>
-          <td class="num">${escHtml(f.rows_count)}</td>
-          <td style="color:var(--muted);">${escHtml(dt)}</td>
-          <td>${vaultPill}</td>
-        </tr>`;
-      }).join('');
+      const pill = vStatus === 'purged' ? '<span class="badge badge-teal">Shredded</span>' : '<span class="badge badge-blue">AES-Encrypted</span>';
+      ftb.innerHTML = files.map(f => `<tr><td><strong>${escHtml(f.source_file)}</strong></td><td class="num">${escHtml(f.rows_count)}</td><td style="color:var(--muted);">${escHtml(f.uploaded_at ? new Date(f.uploaded_at).toLocaleString() : 'Just now')}</td><td>${pill}</td></tr>`).join('');
     }
-
     const atb = document.getElementById('accounts-tbody');
-    if (!accounts || accounts.length === 0) {
+    if (!accounts || !accounts.length) {
       atb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No accounts detected yet.</td></tr>';
     } else {
-      atb.innerHTML = accounts.map(a => {
-        const v = Number(a.variance_cents || 0);
-        const vBadge = v === 0
-          ? '<span class="badge badge-teal">$0.00 Verified</span>'
-          : `<span class="badge badge-amber">${fmtMoney(v)}</span>`;
-        const lane = (a.extraction_lane || 'standard').replace(/_/g, ' ');
-        return `<tr>
-          <td><strong>${escHtml(a.bank_name || 'Bank Account')}</strong></td>
-          <td class="num">${escHtml(a.account_mask || '****')}</td>
-          <td><span class="badge badge-slate">${escHtml(lane)}</span></td>
-          <td>${vBadge}</td>
-        </tr>`;
-      }).join('');
+      atb.innerHTML = accounts.map(a => `<tr><td><strong>${escHtml(a.bank_name)}</strong></td><td class="num">${escHtml(a.account_mask || '****')}</td><td><span class="badge badge-slate">${escHtml((a.extraction_lane || 'standard').replace(/_/g, ' '))}</span></td><td>${Number(a.variance_cents||0)===0 ? '<span class="badge badge-teal">$0.00 Verified</span>' : `<span class="badge badge-amber">${fmtMoney(a.variance_cents)}</span>`}</td></tr>`).join('');
     }
-
     const purgeBtn = document.getElementById('purge-btn');
-    if (vStatus === 'purged') {
-      purgeBtn.disabled = true;
-      purgeBtn.textContent = 'All Raw PDFs Permanently Shredded';
-    } else {
-      purgeBtn.disabled = false;
-      purgeBtn.textContent = `Approve & Delete All Raw PDFs (${rawCount})`;
-    }
+    purgeBtn.disabled = vStatus === 'purged';
+    purgeBtn.textContent = vStatus === 'purged' ? 'Raw PDFs Permanently Shredded' : `Approve & Shred PDFs (${rawCount})`;
   }
 
   async function setTxnFilter(reviewOnly) {
@@ -1154,10 +1133,7 @@
     document.getElementById('filter-all-btn').className = `btn btn-sm ${!onlyReview ? 'btn-navy' : 'btn-outline'}`;
     if (!demoMode && currentJobId) {
       const res = await apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`);
-      if (res.ok) {
-        const payload = await res.json();
-        currentTxns = payload.transactions || [];
-      }
+      if (res.ok) currentTxns = (await res.json()).transactions || [];
     }
     renderTransactions();
   }
@@ -1165,297 +1141,141 @@
   function renderTransactions() {
     const tb = document.getElementById('txns-tbody');
     const q = (document.getElementById('txn-search').value || '').trim().toLowerCase();
-    const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length)
-      ? currentJobData.categories : DEFAULT_CATEGORIES;
-
+    const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length) ? currentJobData.categories : DEFAULT_CATEGORIES;
     let rows = currentTxns.slice();
     if (demoMode && onlyReview) rows = rows.filter(t => t.needs_review);
-    if (q) {
-      rows = rows.filter(t =>
-        (t.description || '').toLowerCase().includes(q) ||
-        (t.vendor_norm || '').toLowerCase().includes(q) ||
-        (t.schedule_c_category || '').toLowerCase().includes(q)
-      );
-    }
-
-    if (rows.length === 0) {
-      tb.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">${onlyReview ? 'All flagged items are confirmed! Switch to "All Transactions" to inspect the full ledger.' : 'No matching transactions found.'}</td></tr>`;
-      return;
-    }
-
+    if (q) rows = rows.filter(t => (t.description||'').toLowerCase().includes(q) || (t.vendor_norm||'').toLowerCase().includes(q));
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr>'; return; }
     tb.innerHTML = rows.map(t => {
-      const amt = Number(t.amount_cents || 0);
-      const amtClass = amt >= 0 ? 'amt-pos' : 'amt-neg';
       const curCat = t.schedule_c_category || 'Uncategorized';
-      const catOpts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c =>
-        `<option value="${escHtml(c)}" ${c === curCat ? 'selected' : ''}>${escHtml(c)}</option>`
-      ).join('');
-      const badge = t.is_transfer
-        ? '<span class="badge badge-blue">Transfer</span>'
-        : (t.confirmed_by_client ? '<span class="badge badge-teal">Confirmed</span>' : (t.needs_review ? '<span class="badge badge-amber">Review</span>' : '<span class="badge badge-slate">Auto</span>'));
-
+      const opts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c => `<option value="${escHtml(c)}" ${c===curCat?'selected':''}>${escHtml(c)}</option>`).join('');
       return `<tr>
         <td class="num" style="white-space:nowrap;">${escHtml(t.txn_date)}</td>
-        <td>
-          <div style="font-weight:600;color:var(--navy);">${escHtml(t.description)}</div>
-          <div style="font-size:12px;color:var(--light);">${escHtml(t.vendor_norm || '')} ${t.source_file ? '&middot; ' + escHtml(t.source_file) : ''} ${badge}</div>
-        </td>
-        <td class="num ${amtClass}" style="white-space:nowrap;">${fmtMoney(amt)}</td>
-        <td>
-          <select id="cat-${escHtml(t.id)}" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:13px;max-width:220px;">
-            ${catOpts}
-          </select>
-        </td>
-        <td>
-          <button type="button" class="btn btn-blue btn-sm" onclick="confirmTxn('${escHtml(t.id)}')">Confirm</button>
-        </td>
+        <td><div style="font-weight:600;color:var(--navy);">${escHtml(t.description)}</div><div style="font-size:12px;color:var(--light);">${escHtml(t.vendor_norm||'')}</div></td>
+        <td class="num ${Number(t.amount_cents)>=0?'amt-pos':'amt-neg'}" style="white-space:nowrap;">${fmtMoney(t.amount_cents)}</td>
+        <td><select id="cat-${escHtml(t.id)}" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:13px;max-width:220px;">${opts}</select></td>
+        <td><button type="button" class="btn btn-blue btn-sm" onclick="confirmTxn('${escHtml(t.id)}')">Confirm</button></td>
       </tr>`;
     }).join('');
   }
 
   async function confirmTxn(txnId) {
-    const sel = document.getElementById(`cat-${txnId}`);
-    const category = sel ? sel.value : 'Uncategorized';
-
-    if (demoMode) {
-      const target = currentTxns.find(t => t.id === txnId);
-      if (target) {
-        currentTxns.forEach(t => {
-          if (t.vendor_norm === target.vendor_norm) {
-            t.schedule_c_category = category;
-            t.needs_review = false;
-            t.confirmed_by_client = true;
-          }
-        });
-        currentJobData.summary.needs_review_count = currentTxns.filter(t => t.needs_review).length;
-        renderOverview();
-        renderTransactions();
-        toast(`Demo rule saved for ${target.vendor_norm} -> ${category}`);
-      }
-      return;
-    }
-
-    try {
-      const res = await apiFetch(`/api/jobs/${currentJobId}/confirm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transaction_id: txnId, category })
-      });
-      if (!res.ok) throw new Error('Could not save category');
-      const data = await res.json();
-      toast(`Saved rule: ${data.vendor_rule_saved} -> ${data.category}`);
-      await refreshCurrentJob();
-    } catch (err) {
-      toast(err.message || 'Failed to confirm transaction');
-    }
+    const category = document.getElementById(`cat-${txnId}`).value;
+    if (demoMode) { toast('Demo mode rule saved.'); return; }
+    const res = await apiFetch(`/api/jobs/${currentJobId}/confirm`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transaction_id: txnId, category })
+    });
+    if (res.ok) { const d = await res.json(); toast(`Saved rule: ${d.vendor_rule_saved} -> ${d.category}`); await refreshCurrentJob(); }
   }
 
   const dz = document.getElementById('dropzone');
-  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
-  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
-  dz.addEventListener('drop', e => {
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      handleFilesSelected(e.dataTransfer.files);
-    }
-  });
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) handleFilesSelected(e.dataTransfer.files); });
 
   async function handleFilesSelected(fileList) {
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
-    if (demoMode) {
-      toast('Sign up for a free account to upload real encrypted PDFs.');
-      return;
-    }
+    if (demoMode) { toast('Sign up to upload real encrypted PDFs.'); return; }
     const log = document.getElementById('upload-log');
-    for (const file of files) {
+    for (const file of Array.from(fileList || [])) {
       const row = document.createElement('div');
       row.className = 'upload-row';
       row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12px;color:var(--muted);">Encrypting &amp; running extraction engine...</div></div><span class="badge badge-blue">Processing</span>`;
       log.prepend(row);
-
       try {
-        const fd = new FormData();
-        fd.append('file', file);
+        const fd = new FormData(); fd.append('file', file);
         const res = await apiFetch(`/api/jobs/${currentJobId}/upload`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Upload failed');
-
-        const varText = Number(data.variance_cents || 0) === 0 ? '$0.00 variance' : `${fmtMoney(data.variance_cents)} variance`;
-        row.innerHTML = `<div>
-          <strong>${escHtml(data.filename)}</strong>
-          <div style="font-size:12.5px;color:var(--muted);">
-            ${escHtml(data.bank_name)} (${escHtml(data.account_mask)}) &middot; ${escHtml(data.rows_extracted)} rows &middot; ${escHtml(varText)} &middot; lane: ${escHtml(data.lane)}
-          </div>
-        </div><span class="badge badge-teal">Done</span>`;
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Upload failed');
+        row.innerHTML = `<div><strong>${escHtml(d.filename)}</strong><div style="font-size:12.5px;color:var(--muted);">${escHtml(d.bank_name)} (${escHtml(d.account_mask)}) &middot; ${escHtml(d.rows_extracted)} rows &middot; lane: ${escHtml(d.lane)}</div></div><span class="badge badge-teal">Done</span>`;
       } catch (err) {
         row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12.5px;color:var(--red);">${escHtml(err.message)}</div></div><span class="badge badge-red">Error</span>`;
       }
     }
     document.getElementById('file-input').value = '';
     await refreshCurrentJob();
-    toast('Statement processing complete. Documents updated.');
   }
 
   async function downloadExport(fmt) {
-    if (demoMode) {
-      toast('Sign in to export live Excel, QuickBooks, and CSV files.');
-      return;
-    }
-    try {
-      toast(`Generating ${fmt.toUpperCase()} export...`);
-      const res = await apiFetch(`/api/jobs/${currentJobId}/export/${fmt}`);
-      if (!res.ok) throw new Error('Export failed');
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const yr = currentJobData && currentJobData.job ? currentJobData.job.tax_year : 'books';
-      a.href = url;
-      a.download = `ZeroEffortBooks_${yr}.${fmt}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      toast(err.message || 'Could not download export');
-    }
+    if (demoMode) { toast('Sign in to export files.'); return; }
+    const res = await apiFetch(`/api/jobs/${currentJobId}/export/${fmt}`);
+    if (!res.ok) { toast('Export failed'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `ZeroEffortBooks_${currentJobData.job.tax_year}.${fmt}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
   }
 
   async function purgeVault() {
-    if (demoMode) {
-      toast('Demo mode: no real PDFs stored.');
-      return;
-    }
-    if (!confirm('Approve your reconciled books and permanently shred all encrypted raw PDF statements for this tax year? This cannot be undone.')) {
-      return;
-    }
-    try {
-      const res = await apiFetch(`/api/jobs/${currentJobId}/purge`, { method: 'POST' });
-      if (!res.ok) throw new Error('Purge failed');
-      const data = await res.json();
-      toast(`Vault purged: ${data.files_shredded} encrypted PDF(s) permanently shredded.`);
-      await refreshCurrentJob();
-    } catch (err) {
-      toast(err.message || 'Could not purge vault');
-    }
+    if (demoMode) { toast('Demo mode.'); return; }
+    if (!confirm('Approve books and shred all raw PDFs for this tax year?')) return;
+    const res = await apiFetch(`/api/jobs/${currentJobId}/purge`, { method: 'POST' });
+    if (res.ok) { const d = await res.json(); toast(`Shredded ${d.files_shredded} PDF(s).`); await refreshCurrentJob(); }
   }
 
   function switchTab(tab) {
-    ['overview', 'uploads', 'review', 'exports'].forEach(t => {
+    ['overview','uploads','review','exports','account'].forEach(t => {
       document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
       const btn = document.querySelector(`.nav-item[data-tab="${t}"]`);
       if (btn) btn.classList.toggle('active', t === tab);
     });
     const titles = {
       overview: ['Overview & Documents', 'Encrypted bookkeeping workspace with penny-exact balance verification.'],
-      uploads: ['Upload Statements', 'Drop PDF bank or credit card statements for instant extraction and reconciliation.'],
+      uploads: ['Upload Statements', 'Drop PDF statements for instant extraction and reconciliation.'],
       review: ['Needs Review', 'Confirm flagged vendors once so future statements categorize automatically.'],
-      exports: ['Exports & Privacy', 'Download CPA-ready packs and shred raw PDFs immediately upon approval.']
+      exports: ['Exports & Vault', 'Download CPA-ready packs and shred raw PDFs upon approval.'],
+      account: ['Account & Data', 'Manage your profile, Postgres preferences, linked logins, legal agreements, and data deletion.']
     };
     document.getElementById('page-title').textContent = titles[tab][0];
     document.getElementById('page-subtitle').textContent = titles[tab][1];
   }
 
-  function openNewJobModal() {
-    if (demoMode) { toast('Sign in to create new tax-year workspaces.'); return; }
-    document.getElementById('new-job-modal').classList.add('open');
-  }
-  function closeNewJobModal() {
-    document.getElementById('new-job-modal').classList.remove('open');
-  }
+  function openNewJobModal() { if (!demoMode) document.getElementById('new-job-modal').classList.add('open'); }
+  function closeNewJobModal() { document.getElementById('new-job-modal').classList.remove('open'); }
   async function createNewJob(e) {
     e.preventDefault();
-    const tax_year = Number(document.getElementById('nj-year').value);
-    const cadence = document.getElementById('nj-cadence').value;
-    try {
-      const res = await apiFetch('/api/me/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tax_year, cadence })
-      });
-      if (!res.ok) throw new Error('Could not create workspace');
-      const data = await res.json();
-      jobsList.unshift(data.job);
-      renderJobSelector();
-      currentJobId = data.job.id;
+    const res = await apiFetch('/api/me/jobs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tax_year: Number(document.getElementById('nj-year').value), cadence: document.getElementById('nj-cadence').value })
+    });
+    if (res.ok) {
+      const j = (await res.json()).job;
+      jobsList.unshift(j); renderJobSelector(); currentJobId = j.id;
       document.getElementById('job-select').value = currentJobId;
-      closeNewJobModal();
-      await refreshCurrentJob();
-      toast(`Created ${tax_year} workspace`);
-    } catch (err) {
-      toast(err.message || 'Failed to create workspace');
+      closeNewJobModal(); await refreshCurrentJob();
     }
   }
 
-  function signOut() {
-    saveSession(null);
-    demoMode = false;
-    clientProfile = null;
-    jobsList = [];
-    currentJobId = null;
+  async function signOut() {
+    await authClient.signOut();
+    activeSession = null; demoMode = false; clientProfile = null;
     document.getElementById('app-view').classList.add('hidden');
     document.getElementById('auth-view').classList.remove('hidden');
   }
-
-  function enterDemoMode(e) {
-    if (e) e.preventDefault();
-    demoMode = true;
-    bootPortal();
-  }
-
-  function exitDemoToAuth() {
-    demoMode = false;
-    document.getElementById('app-view').classList.add('hidden');
-    document.getElementById('auth-view').classList.remove('hidden');
-    switchAuthMode('signup');
-  }
+  function enterDemoMode(e) { if (e) e.preventDefault(); demoMode = true; bootPortal(); }
+  function exitDemoToAuth() { demoMode = false; document.getElementById('app-view').classList.add('hidden'); document.getElementById('auth-view').classList.remove('hidden'); switchAuthMode('signup'); }
 
   function loadDemoWorkspace() {
     document.getElementById('sidebar-name').textContent = 'Sample Services LLC';
     document.getElementById('sidebar-email').textContent = 'demo@zeroeffortbooks.com';
-    jobsList = [{ id: 'demo-2026', tax_year: 2026, cadence: 'annual', status: 'ready_for_review', vault_status: 'encrypted', raw_file_count: 2, variance_cents: 0 }];
+    jobsList = [{ id: 'demo-2026', tax_year: 2026, cadence: 'annual', vault_status: 'encrypted', raw_file_count: 2, variance_cents: 0 }];
     renderJobSelector();
-    currentJobId = 'demo-2026';
     currentJobData = {
       job: jobsList[0],
-      accounts: [
-        { bank_name: 'Chase Business Checking', account_mask: '4821', extraction_lane: 'learned_format_zero_llm', variance_cents: 0 },
-        { bank_name: 'Bank of America Business', account_mask: '9014', extraction_lane: 'local_pdf_text', variance_cents: 0 }
-      ],
-      summary: { net_cents: 4285000, total_txns: 142, needs_review_count: 2 },
-      files: [
-        { source_file: 'Chase_Checking_2026_Q1.pdf', rows_count: 84, uploaded_at: new Date().toISOString() },
-        { source_file: 'BofA_Business_2026_Q1.pdf', rows_count: 58, uploaded_at: new Date().toISOString() }
-      ],
+      accounts: [{ bank_name: 'Chase Business Checking', account_mask: '4821', extraction_lane: 'learned_format_zero_llm', variance_cents: 0 }],
+      summary: { net_cents: 4285000, total_txns: 84, needs_review_count: 1 },
+      files: [{ source_file: 'Chase_Checking_2026_Q1.pdf', rows_count: 84, uploaded_at: new Date().toISOString() }],
       categories: DEFAULT_CATEGORIES
     };
-    currentTxns = [
-      { id: 'd1', txn_date: '2026-03-14', description: 'THE HOME DEPOT #0241 SARASOTA FL', vendor_norm: 'THE HOME DEPOT', amount_cents: -41825, is_transfer: false, schedule_c_category: 'Supplies & Materials', needs_review: true, confirmed_by_client: false, source_file: 'Chase_Checking_2026_Q1.pdf' },
-      { id: 'd2', txn_date: '2026-03-19', description: 'AMAZON MKTPL*8A21K90 SEATTLE WA', vendor_norm: 'AMAZON', amount_cents: -12940, is_transfer: false, schedule_c_category: 'Office Expenses & Software', needs_review: true, confirmed_by_client: false, source_file: 'BofA_Business_2026_Q1.pdf' },
-      { id: 'd3', txn_date: '2026-03-22', description: 'STRIPE PAYOUT INV-4410', vendor_norm: 'STRIPE', amount_cents: 325000, is_transfer: false, schedule_c_category: 'Gross Receipts / Sales', needs_review: false, confirmed_by_client: true, source_file: 'Chase_Checking_2026_Q1.pdf' }
-    ];
-    renderOverview();
-    renderTransactions();
+    currentTxns = [{ id: 'd1', txn_date: '2026-03-14', description: 'THE HOME DEPOT #0241 SARASOTA FL', vendor_norm: 'THE HOME DEPOT', amount_cents: -41825, schedule_c_category: 'Supplies & Materials', needs_review: true }];
+    renderOverview(); renderTransactions();
   }
 
-  (function init() {
-    if (window.location.hash && window.location.hash.includes('access_token=')) {
-      const params = new URLSearchParams(window.location.hash.slice(1));
-      const access_token = params.get('access_token');
-      const refresh_token = params.get('refresh_token');
-      if (access_token) {
-        saveSession({ access_token, refresh_token, user: null });
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        bootPortal();
-        return;
-      }
-    }
-    const existing = loadSession();
-    if (existing && existing.access_token) {
-      session = existing;
-      bootPortal();
-    } else if (new URLSearchParams(window.location.search).get('demo') === '1') {
-      enterDemoMode();
-    }
+  (async function init() {
+    const { data } = await authClient.getSession();
+    if (data && data.session) { activeSession = data.session; await bootPortal(); }
+    else if (new URLSearchParams(window.location.search).get('demo') === '1') { enterDemoMode(); }
   })();
 </script>
 </body>
