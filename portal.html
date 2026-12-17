@@ -844,7 +844,7 @@
         const { data, error } = await postJson(`/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { email, password, data: meta });
         if (error) return { data: { session: null, user: null }, error };
         const session = normalizeSession(data);
-        return { data: { session, user: (data && data.user) || (session && session.user) || null }, error: null };
+        return { data: { session, user: (data && data.user) || (session && session.user) || (data && data.id ? data : null) }, error: null };
       },
       async resetPasswordForEmail(email, redirectTo) {
         const r = redirectTo || (window.location.origin + window.location.pathname);
@@ -1002,6 +1002,7 @@
     const backBtn = document.getElementById('auth-back-signin');
 
     if (mode === 'check_inbox') {
+      clearAuthAlert();
       tabs.classList.add('hidden');
       heading.classList.add('hidden');
       form.classList.add('hidden');
