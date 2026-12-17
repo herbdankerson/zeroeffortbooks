@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZeroEffortBooks | Automated Bookkeeping Cleanup &amp; Tax-Ready Books</title>
-  <meta name="description" content="Send your bank statements and receipts. Get reconciled, QuickBooks and Excel ready books in 72 hours. Flat-rate annual cleanups from $250 and autopilot bookkeeping from $29/mo.">
+  <title>ZeroEffortBooks | Bookkeeping With Zero Upkeep</title>
+  <meta name="description" content="Your personalized AI bookkeeper over email. We learn your bank formats once, reconcile every penny, and deliver QuickBooks and Excel ready books the same day. No software or AI subscription required.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
@@ -94,12 +94,17 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 30px;
       font-size: 15px;
       font-weight: 500;
       color: var(--muted);
     }
     .nav-links a:hover { color: var(--navy); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     .btn {
       display: inline-flex;
@@ -136,7 +141,7 @@
       text-align: center;
     }
     .hero-copy {
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto 56px;
     }
     .hero-eyebrow {
@@ -148,7 +153,7 @@
       margin-bottom: 16px;
     }
     .hero h1 {
-      font-size: clamp(38px, 5.2vw, 58px);
+      font-size: clamp(40px, 5.4vw, 60px);
       font-weight: 700;
       margin-bottom: 20px;
     }
@@ -156,7 +161,7 @@
       font-size: 19px;
       color: var(--muted);
       margin: 0 auto 32px;
-      max-width: 630px;
+      max-width: 660px;
       line-height: 1.6;
     }
     .hero-btns {
@@ -181,6 +186,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
       padding: 16px 24px;
       background: var(--bg-mist);
       border-bottom: 1px solid var(--border);
@@ -239,13 +246,48 @@
       font-weight: 600;
       background: var(--blue-tint);
       color: var(--blue);
+      white-space: nowrap;
     }
     .chip.ok {
       background: var(--teal-tint);
       color: var(--teal);
     }
 
-    /* Alternating 50/50 Feature Rows (Suralink style) */
+    /* 4-Step Process Strip */
+    .process-sec {
+      padding: 80px 0;
+      background: var(--bg-mist);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+      margin-top: 44px;
+    }
+    .step-item {
+      position: relative;
+    }
+    .step-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+    .step-item h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .step-item p {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Alternating 50/50 Feature Rows */
     .features {
       padding: 96px 0;
     }
@@ -289,6 +331,17 @@
       padding: 20px;
       box-shadow: var(--shadow-sm);
     }
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .vis-header strong { color: var(--navy); }
     .vis-row {
       display: flex;
       justify-content: space-between;
@@ -302,7 +355,7 @@
     .vis-row:first-child { padding-top: 0; }
     .vis-sub { font-size: 12.5px; color: var(--light); }
 
-    .pick-group { display: flex; gap: 6px; }
+    .pick-group { display: flex; gap: 6px; flex-shrink: 0; }
     .pick-btn {
       padding: 5px 11px;
       border-radius: 999px;
@@ -329,7 +382,7 @@
     }
     .center-head {
       text-align: center;
-      max-width: 640px;
+      max-width: 660px;
       margin: 0 auto 48px;
     }
     .center-head h2 {
@@ -492,7 +545,7 @@
       line-height: 1.5;
     }
 
-    /* FAQ Accordion (Suralink style) */
+    /* FAQ Accordion */
     .faq-sec {
       padding: 96px 0;
     }
@@ -524,7 +577,7 @@
       font-weight: 400;
       line-height: 1;
     }
-    details.faq[open] summary::after { content: "−"; }
+    details.faq[open] summary::after { content: "\2212"; }
     details.faq p {
       margin: 12px 0 0;
       color: var(--muted);
@@ -532,7 +585,7 @@
       max-width: 680px;
     }
 
-    /* Contact / Intake */
+    /* Contact / Intake Scaffold */
     .contact-sec {
       padding: 96px 0;
       background: var(--bg-mist);
@@ -588,12 +641,59 @@
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.12);
     }
+    .pay-stub {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-mist);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .pay-stub strong { color: var(--navy); display: block; margin-bottom: 2px; }
     #status {
       display: none;
       margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--teal-tint);
       font-size: 14px;
       color: var(--teal);
       font-weight: 500;
+    }
+
+    /* Portal Modal Scaffold */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(11, 27, 52, 0.55);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .modal-box h3 { font-size: 22px; margin-bottom: 8px; }
+    .modal-box p { font-size: 14.5px; color: var(--muted); margin: 0 0 20px; }
+    .oauth-btn {
+      width: 100%;
+      margin-bottom: 10px;
+      justify-content: center;
     }
 
     /* Footer */
@@ -620,17 +720,21 @@
       margin: 0;
     }
 
+    @media (max-width: 960px) {
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+    }
     @media (max-width: 900px) {
       .feat-row, .calc, .contact-grid { grid-template-columns: 1fr; gap: 36px; }
       .feat-row.reverse .feat-text { order: 1; }
       .feat-row.reverse .feat-visual { order: 2; }
       .nav-links { display: none; }
       .hero { padding: 60px 0 56px; }
-      .features, .pricing-sec, .faq-sec, .contact-sec { padding: 64px 0; }
+      .process-sec, .features, .pricing-sec, .faq-sec, .contact-sec { padding: 64px 0; }
     }
     @media (max-width: 560px) {
-      .f-row { grid-template-columns: 1fr; }
+      .process-grid, .f-row { grid-template-columns: 1fr; }
       .calc-left, .calc-right, .contact-card { padding: 24px; }
+      .nav-actions .btn-outline { display: none; }
     }
   </style>
 </head>
@@ -645,12 +749,16 @@
       ZeroEffortBooks
     </a>
     <nav class="nav-links">
-      <a href="#features">How It Works</a>
+      <a href="#how">How It Works</a>
+      <a href="#features">What You Get</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#start">For CPAs</a>
     </nav>
-    <a href="#start" class="btn btn-blue btn-sm">Get Started</a>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="openPortalModal()">Client Portal</button>
+      <a href="#start" class="btn btn-blue btn-sm">Get Started</a>
+    </div>
   </div>
 </header>
 
@@ -658,12 +766,12 @@
   <section class="hero">
     <div class="wrap">
       <div class="hero-copy">
-        <div class="hero-eyebrow">72-Hour Turnaround &middot; QuickBooks &amp; Excel Ready</div>
-        <h1>Tax-Ready Books Without the Bookkeeper Price Tag.</h1>
-        <p>Send your bank statements and legible receipts. We reconcile every account, match inter-account transfers, and deliver clean, categorized financials ready for any tax form in 72 hours.</p>
+        <div class="hero-eyebrow">Same-Day Turnaround &middot; No Software or AI Subscription &middot; Works Over Email</div>
+        <h1>Bookkeeping With Zero Upkeep.</h1>
+        <p>Your personalized AI bookkeeper that lives in your inbox. Forward your bank statements and receipts, we learn your formats once, reconcile every penny, and deliver QuickBooks and Excel ready books the same day.</p>
         <div class="hero-btns">
           <a href="#pricing" class="btn btn-blue">Calculate Your Price</a>
-          <a href="#features" class="btn btn-outline">See How It Works</a>
+          <a href="#how" class="btn btn-outline">See How It Works</a>
         </div>
       </div>
 
@@ -726,27 +834,58 @@
     </div>
   </section>
 
+  <section id="how" class="process-sec">
+    <div class="wrap">
+      <div class="center-head" style="margin-bottom:0;">
+        <h2>We learn your format once, then automate your world.</h2>
+        <p>No accounting app to learn, no bank passwords to share, and no monthly bookkeeping meetings.</p>
+      </div>
+      <div class="process-grid">
+        <div class="step-item">
+          <div class="step-num">01 / FORWARD</div>
+          <h3>Email your statements &amp; receipts</h3>
+          <p>Drop your bank PDFs and legible receipts into an email or private intake folder. No QuickBooks, Xero, or AI subscription needed.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02 / LEARN ONCE</div>
+          <h3>Every penny proved automatically</h3>
+          <p>We map your bank layouts once, verify every statement's opening and closing balance to $0.00 variance, and pair transfers across accounts.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03 / REPLY ONCE</div>
+          <h3>Chat over email on edge cases</h3>
+          <p>Your bookkeeper emails you only the few unclear charges. Reply in plain English and your vendor rules are saved for every future period.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">04 / DELIVER</div>
+          <h3>Same-day tax-ready pack</h3>
+          <p>Receive a clean Excel workbook (.xlsx), CSV, and QuickBooks import (.qbo) ready for Schedule C, 1065, or 1120-S the same day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="features" class="features">
     <div class="wrap">
       <div class="feat-row">
         <div class="feat-text">
-          <div class="feat-kicker">Mathematical Accuracy</div>
+          <div class="feat-kicker">Learned Once, Automated Forever</div>
           <h2>Every statement tied out to the penny.</h2>
-          <p>Most cheap cleanups eyeball CSVs and miss rows. Our extraction pipeline verifies every single monthly statement against its printed opening and closing balance before a file ever reaches you.</p>
-          <p>Whether you send clean digital bank PDFs or scanned statements, you get a complete, collated report in Excel and QuickBooks format with zero missing transactions.</p>
+          <p>Most cheap cleanups eyeball CSVs and miss rows. Once we learn your bank and card statement formats, our extraction pipeline verifies every monthly statement against its printed opening and closing balance automatically.</p>
+          <p>Nothing ships with a missing row or a math mismatch. Clean digital PDFs process in hours, with same-day delivery across all accounts.</p>
         </div>
         <div class="feat-visual">
           <div class="vis-card">
             <div class="vis-row">
-              <div><strong>Chase Business Checking</strong><div class="vis-sub">12 statements &middot; Jan to Dec 2026</div></div>
+              <div><strong>Chase Business Checking</strong><div class="vis-sub">Format learned &middot; 12 statements verified</div></div>
               <span class="chip ok">$0.00 diff</span>
             </div>
             <div class="vis-row">
-              <div><strong>Amex Business Gold</strong><div class="vis-sub">12 statements &middot; Jan to Dec 2026</div></div>
+              <div><strong>Amex Business Gold</strong><div class="vis-sub">Format learned &middot; 12 statements verified</div></div>
               <span class="chip ok">$0.00 diff</span>
             </div>
             <div class="vis-row">
-              <div><strong>Business Savings</strong><div class="vis-sub">12 statements &middot; Jan to Dec 2026</div></div>
+              <div><strong>Business Savings</strong><div class="vis-sub">Format learned &middot; 12 statements verified</div></div>
               <span class="chip ok">$0.00 diff</span>
             </div>
           </div>
@@ -755,38 +894,17 @@
 
       <div class="feat-row reverse">
         <div class="feat-text">
-          <div class="feat-kicker">Cross-Account Reconciliation</div>
-          <h2>Inter-account transfers matched automatically.</h2>
-          <p>Paying your Amex from Chase checking isn't a business expense, and moving cash to savings isn't income. We pair transfers across all of your accounts and net them to $0.00 so your tax numbers stay accurate.</p>
-          <p>No duplicate expenses, no inflated revenue, and no QuickBooks subscription required on your end.</p>
+          <div class="feat-kicker">Email-Native AI Bookkeeper</div>
+          <h2>Zero upkeep. It chats with you over email.</h2>
+          <p>Forget logging into another dashboard every week or paying for AI tools on the side. Your personalized bookkeeper categorizes routine vendors automatically and sends one short email when a charge needs a quick call.</p>
+          <p>Reply with what it was, or click to confirm, and your custom rules stay locked in for next month, next quarter, and next tax year.</p>
         </div>
         <div class="feat-visual">
           <div class="vis-card">
-            <div class="vis-row">
-              <div><strong>Chase Checking &rarr; Amex Payment</strong><div class="vis-sub">Mar 15 &middot; -$2,450.00 / +$2,450.00</div></div>
-              <span class="chip">Matched</span>
+            <div class="vis-header">
+              <span>From: <strong>hello@zeroeffortbooks.com</strong></span>
+              <span class="chip">3 items to confirm</span>
             </div>
-            <div class="vis-row">
-              <div><strong>Chase Checking &rarr; Savings</strong><div class="vis-sub">Apr 01 &middot; -$1,500.00 / +$1,500.00</div></div>
-              <span class="chip">Matched</span>
-            </div>
-            <div class="vis-row">
-              <div><strong>Net Profit &amp; Loss Distortion</strong><div class="vis-sub">All 14 pairs reconciled</div></div>
-              <strong class="num-font" style="color:var(--teal);">$0.00</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="feat-row">
-        <div class="feat-text">
-          <div class="feat-kicker">Zero Guesswork</div>
-          <h2>You only review the few unclear charges.</h2>
-          <p>Routine vendors categorize automatically. When a charge is ambiguous (like a mixed Amazon order or a Zelle transfer), we flag it on a short confirmation list so you can click Business or Personal in two minutes.</p>
-          <p>Once confirmed, your final Excel workbook and QuickBooks import are ready to hand straight to your CPA or drop into TurboTax.</p>
-        </div>
-        <div class="feat-visual">
-          <div class="vis-card">
             <div class="vis-row">
               <div><strong>AMAZON MKTPL*2K91A</strong><div class="vis-sub">Mar 14 &middot; $184.22</div></div>
               <div class="pick-group">
@@ -807,6 +925,31 @@
                 <button type="button" class="pick-btn" onclick="pick(this)">Business</button>
                 <button type="button" class="pick-btn active" onclick="pick(this)">Personal</button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feat-row">
+        <div class="feat-text">
+          <div class="feat-kicker">Cross-Account Reconciliation</div>
+          <h2>Inter-account transfers matched automatically.</h2>
+          <p>Paying your credit card from checking is not a business expense, and moving cash to savings is not income. We pair transfers across all of your accounts and net them to $0.00 so your tax totals stay clean.</p>
+          <p>No duplicate expenses, no inflated revenue, and no QuickBooks subscription required on your end.</p>
+        </div>
+        <div class="feat-visual">
+          <div class="vis-card">
+            <div class="vis-row">
+              <div><strong>Chase Checking &rarr; Amex Payment</strong><div class="vis-sub">Mar 15 &middot; -$2,450.00 / +$2,450.00</div></div>
+              <span class="chip">Matched</span>
+            </div>
+            <div class="vis-row">
+              <div><strong>Chase Checking &rarr; Savings</strong><div class="vis-sub">Apr 01 &middot; -$1,500.00 / +$1,500.00</div></div>
+              <span class="chip">Matched</span>
+            </div>
+            <div class="vis-row">
+              <div><strong>Net Profit &amp; Loss Distortion</strong><div class="vis-sub">All 14 pairs reconciled</div></div>
+              <strong class="num-font" style="color:var(--teal);">$0.00</strong>
             </div>
           </div>
         </div>
@@ -893,10 +1036,11 @@
             <div class="r-sub" id="sum-equiv">One-time payment &middot; No subscription required</div>
 
             <ul class="r-list">
-              <li>&#10003; <span>72-hour turnaround from upload</span></li>
+              <li>&#10003; <span>Same-day turnaround on digital statements</span></li>
               <li>&#10003; <span>100% statement balance tie-out</span></li>
               <li>&#10003; <span>Inter-account transfers reconciled</span></li>
               <li>&#10003; <span id="sum-rcpt-line">Up to 250 legible receipts/year included</span></li>
+              <li>&#10003; <span>Email-based check-ins, zero software upkeep</span></li>
               <li>&#10003; <span>QuickBooks &amp; Excel ready for any tax form</span></li>
             </ul>
           </div>
@@ -919,8 +1063,12 @@
       </div>
       <div class="faq-list">
         <details class="faq" open>
-          <summary>Do I need a QuickBooks subscription?</summary>
-          <p>No. You receive a clean Excel workbook (.xlsx), plain CSV, and QuickBooks-ready import (.qbo) so you can hand it directly to your CPA, drop the totals into TurboTax, or import it into QuickBooks later if you want.</p>
+          <summary>Do I need QuickBooks, Xero, or an AI subscription?</summary>
+          <p>No. Everything runs on our side and communicates with you over normal email. You receive a clean Excel workbook (.xlsx), plain CSV, and QuickBooks-ready import (.qbo) ready for your CPA or tax software.</p>
+        </details>
+        <details class="faq">
+          <summary>How fast is turnaround really?</summary>
+          <p>Clean digital bank PDFs are delivered the same day, often within hours once you confirm any flagged transactions. If a brand-new bank layout or heavy scan batch needs format verification, we confirm it with you right away and lock it in permanently for future statements.</p>
         </details>
         <details class="faq">
           <summary>What format do my bank statements and receipts need to be in?</summary>
@@ -928,15 +1076,15 @@
         </details>
         <details class="faq">
           <summary>Do you prepare or file my tax return?</summary>
-          <p>No. ZeroEffortBooks handles bookkeeping cleanup, reconciliation, and tax-category reporting only. That also means solo CPAs and Enrolled Agents can refer messy clients to us with zero competition.</p>
+          <p>No. ZeroEffortBooks handles bookkeeping cleanup, reconciliation, and tax-category reporting only. That also means solo CPAs and Enrolled Agents can send messy clients our way with zero competition.</p>
         </details>
         <details class="faq">
           <summary>How does Monthly or Quarterly autopilot work for 2027?</summary>
-          <p>Once your accounts are set up, automated reminders and statement-forwarding keep your books updated every month or every quarter (great for quarterly estimated taxes) with no manual chasing. Annual billing gives you the lowest rate.</p>
+          <p>Once your accounts are mapped, automated email prompts and forwarding keep your books updated every month or every quarter (ideal for quarterly estimated taxes) with zero upkeep. Annual billing always gives you the lowest rate.</p>
         </details>
         <details class="faq">
           <summary>What if I have more than 5 accounts or extra receipts?</summary>
-          <p>Accounts beyond 5 are simply +$50/year each (or +$15/quarter, +$5/month). Extra legible receipts are +$100/year per additional 250 receipts (Starter) or 500 receipts (Growth).</p>
+          <p>Accounts beyond 5 are +$50/year each (or +$15/quarter, +$5/month). Extra legible receipts are +$100/year per additional 250 receipts (Starter) or 500 receipts (Growth).</p>
         </details>
       </div>
     </div>
@@ -946,15 +1094,14 @@
     <div class="wrap contact-grid">
       <div>
         <div class="feat-kicker">Get Started</div>
-        <h2 style="font-size:clamp(28px,3.4vw,38px);margin-bottom:16px;">Ready for clean books in 72 hours?</h2>
-        <p style="color:var(--muted);font-size:16.5px;margin:0 0 24px;">Send over your details and we'll reply with a private upload link and confirm your flat rate. No payment is due until we review your scope.</p>
+        <h2 style="font-size:clamp(28px,3.4vw,38px);margin-bottom:16px;">Ready for same-day clean books?</h2>
+        <p style="color:var(--muted);font-size:16.5px;margin:0 0 24px;">Pick your plan above and submit your intake details. We reply by email with your private upload address and lock in your flat rate before anything is billed.</p>
         <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;">
           <strong style="color:var(--navy);display:block;margin-bottom:6px;">Solo CPAs &amp; Enrolled Agents</strong>
-          <p style="margin:0;font-size:14.5px;color:var(--muted);">We never prepare tax returns. Send messy Schedule C or LLC clients our way and get a tie-out-verified workbook back in 72 hours.</p>
+          <p style="margin:0;font-size:14.5px;color:var(--muted);">We never prepare tax returns. Send messy Schedule C or LLC clients our way and get a tie-out-verified workbook back the same day.</p>
         </div>
         <div style="font-size:15px;display:grid;gap:6px;color:var(--navy);">
           <div><strong>Email:</strong> <a href="mailto:hello@zeroeffortbooks.com" style="color:var(--blue);font-weight:600;">hello@zeroeffortbooks.com</a></div>
-          <div><strong>Phone / Text:</strong> <a href="tel:+17203417816" style="color:var(--blue);font-weight:600;">(720) 341-7816</a></div>
         </div>
       </div>
 
@@ -971,21 +1118,22 @@
               <input id="f-biz" placeholder="Rivera Contracting LLC">
             </div>
           </div>
-          <div class="f-row">
-            <div class="field">
-              <label for="f-email">Email</label>
-              <input id="f-email" type="email" required placeholder="alex@company.com">
-            </div>
-            <div class="field">
-              <label for="f-phone">Phone (optional)</label>
-              <input id="f-phone" type="tel" placeholder="(941) 555-0192">
-            </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" type="email" required placeholder="alex@company.com">
           </div>
           <div class="field">
-            <label for="f-notes">Notes (banks, QuickBooks vs Excel, CPA referral, etc.)</label>
+            <label for="f-notes">Banks &amp; Notes</label>
             <textarea id="f-notes" rows="3" placeholder="Example: 2026 Chase checking + Amex Business, digital PDFs, need Excel for my CPA."></textarea>
           </div>
-          <button type="submit" class="btn btn-blue" style="width:100%;">Request Upload Link</button>
+          <div class="pay-stub">
+            <div>
+              <strong>Payment step (online checkout connecting)</strong>
+              <span id="pay-stub-text">No card charged today. Lock your $250 flat rate and receive your intake link by email.</span>
+            </div>
+            <span class="chip">Invoice / Card</span>
+          </div>
+          <button type="submit" class="btn btn-blue" style="width:100%;" id="submit-btn">Start Intake &amp; Request Upload Link</button>
           <div id="status"></div>
         </form>
       </div>
@@ -993,11 +1141,25 @@
   </section>
 </main>
 
+<div class="modal-backdrop" id="portal-modal" onclick="if(event.target===this) closePortalModal()">
+  <div class="modal-box">
+    <h3>Client Portal</h3>
+    <p>OAuth sign-in and your live reconciliation dashboard connect automatically once your first intake is active.</p>
+    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google (Coming Soon)</button>
+    <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('microsoft')">Continue with Microsoft (Coming Soon)</button>
+    <div id="portal-msg" style="display:none;font-size:13.5px;color:var(--blue);margin:10px 0 14px;font-weight:500;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;">
+      <a href="#start" style="color:var(--blue);font-weight:600;" onclick="closePortalModal()">New client? Start intake &rarr;</a>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closePortalModal()">Close</button>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <div class="foot-top">
       <div class="logo" style="color:#fff;">ZeroEffortBooks</div>
-      <div>Sarasota, FL &middot; hello@zeroeffortbooks.com &middot; (720) 341-7816</div>
+      <div>Sarasota, FL &middot; hello@zeroeffortbooks.com</div>
     </div>
     <p class="foot-disclaimer">
       ZeroEffortBooks provides bookkeeping cleanup, transaction categorization, and bank/credit-card statement reconciliation services only. We are not a Certified Public Accounting (CPA) firm and do not provide tax, legal, or accounting advice, nor do we prepare or file federal or state tax returns. Clients review and approve final categorizations prior to tax filing.
@@ -1006,7 +1168,22 @@
 </footer>
 
 <script>
-  const state = { year: 2026, cadence: 'annual', tier: 'starter', extraAccounts: 6, extraReceipts: false };
+  // Backend integration scaffold: set these URLs when intake API, OAuth, and Stripe/Square checkout go live.
+  const CONFIG = {
+    INTAKE_API_URL: null,      // e.g. 'https://api.zeroeffortbooks.com/v1/intake'
+    CHECKOUT_PROVIDER: 'stub', // 'stub' | 'stripe' | 'square'
+    OAUTH_BASE_URL: null       // e.g. 'https://app.zeroeffortbooks.com/auth'
+  };
+
+  const state = {
+    year: 2026,
+    cadence: 'annual',
+    tier: 'starter',
+    extraAccounts: 6,
+    extraReceipts: false,
+    computedPrice: 250,
+    computedUnit: 'flat / full year'
+  };
 
   document.querySelectorAll('#seg-year button').forEach(b => {
     b.addEventListener('click', () => {
@@ -1084,6 +1261,9 @@
       equiv = `$${price * 12}/yr total · Cancel anytime`;
     }
 
+    state.computedPrice = price;
+    state.computedUnit = unit;
+
     const acctLabel = state.tier === 'starter' ? '1-2 Accounts' : (state.tier === 'growth' ? '3-5 Accounts' : `${state.extraAccounts} Accounts`);
     const cadLabel = state.cadence === 'annual' ? 'Full-Year' : (state.cadence === 'quarterly' ? 'Quarterly' : 'Monthly');
     const totalRcpts = state.extraReceipts ? baseRcpt * 2 : baseRcpt;
@@ -1096,6 +1276,8 @@
 
     document.getElementById('form-plan-box').textContent =
       `Selected: ${state.year} ${cadLabel} · ${acctLabel} · ${totalRcpts} receipts/yr · $${price} ${unit}`;
+    document.getElementById('pay-stub-text').textContent =
+      `No card charged today. Lock your $${price} ${unit} rate and receive your intake link by email.`;
   }
 
   function syncToForm() { updateCalc(); }
@@ -1105,21 +1287,72 @@
     btn.classList.add('active');
   }
 
-  function sendForm(e) {
+  function openPortalModal() {
+    document.getElementById('portal-msg').style.display = 'none';
+    document.getElementById('portal-modal').classList.add('open');
+  }
+  function closePortalModal() {
+    document.getElementById('portal-modal').classList.remove('open');
+  }
+  function handleOAuthStub(provider) {
+    if (CONFIG.OAUTH_BASE_URL) {
+      window.location.href = `${CONFIG.OAUTH_BASE_URL}/${provider}`;
+      return;
+    }
+    const msg = document.getElementById('portal-msg');
+    msg.style.display = 'block';
+    msg.textContent = 'Client Portal OAuth is in final setup. Submit your intake below and we will email your private link.';
+  }
+
+  async function sendForm(e) {
     e.preventDefault();
-    const plan = document.getElementById('form-plan-box').textContent;
-    const body = [
-      plan,
-      'Name: ' + document.getElementById('f-name').value,
-      'Business: ' + (document.getElementById('f-biz').value || 'N/A'),
-      'Email: ' + document.getElementById('f-email').value,
-      'Phone: ' + (document.getElementById('f-phone').value || 'N/A'),
-      'Notes: ' + (document.getElementById('f-notes').value || 'None')
-    ].join('\n');
-    const subj = 'ZeroEffortBooks - ' + (document.getElementById('f-biz').value || document.getElementById('f-name').value);
+    const payload = {
+      plan: document.getElementById('form-plan-box').textContent,
+      year: state.year,
+      cadence: state.cadence,
+      tier: state.tier,
+      accounts: state.tier === 'plus' ? state.extraAccounts : state.tier,
+      extraReceipts: state.extraReceipts,
+      quotedPrice: state.computedPrice,
+      billingUnit: state.computedUnit,
+      name: document.getElementById('f-name').value.trim(),
+      business: document.getElementById('f-biz').value.trim() || 'N/A',
+      email: document.getElementById('f-email').value.trim(),
+      notes: document.getElementById('f-notes').value.trim() || 'None'
+    };
+
     const st = document.getElementById('status');
+
+    if (CONFIG.INTAKE_API_URL) {
+      try {
+        const res = await fetch(CONFIG.INTAKE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        st.style.display = 'block';
+        st.textContent = 'Intake received. Check your email for your private upload address.';
+        return;
+      } catch (err) {
+        // Fall through to email intake if API is unreachable
+      }
+    }
+
+    const body = [
+      payload.plan,
+      'Name: ' + payload.name,
+      'Business: ' + payload.business,
+      'Email: ' + payload.email,
+      'Notes: ' + payload.notes
+    ].join('\n');
+    const subj = 'ZeroEffortBooks Intake - ' + (payload.business !== 'N/A' ? payload.business : payload.name);
     st.style.display = 'block';
-    st.textContent = 'Opening your email app to send to hello@zeroeffortbooks.com (or text 720-341-7816 directly).';
+    st.textContent = 'Opening your email app to send your intake to hello@zeroeffortbooks.com.';
     window.location.href = 'mailto:hello@zeroeffortbooks.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
   }
 
