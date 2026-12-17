@@ -573,6 +573,13 @@
 
     <!-- NEEDS REVIEW TAB -->
     <div id="panel-review" class="stack hidden">
+      <div id="new-format-banner" class="hidden" style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:13.5px;color:#1E3A8A;line-height:1.45;">
+          <strong>New Format Detected — Review Cropped Lines &amp; Confirm</strong>
+          <div id="new-format-banner-detail" style="font-size:12.5px;color:#1D4ED8;margin-top:2px;">Compare the cropped lines below against your PDF, then confirm to save this layout for zero-AI future runs.</div>
+        </div>
+        <button type="button" id="approve-format-btn" class="btn btn-blue btn-sm" onclick="verifyDetectedFormat()">Approve &amp; Save Format</button>
+      </div>
       <div class="card">
         <div class="section-head">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -1774,6 +1781,38 @@
     const purgeBtn = document.getElementById('purge-btn');
     purgeBtn.disabled = vStatus === 'purged';
     purgeBtn.textContent = vStatus === 'purged' ? 'Raw PDFs Permanently Shredded' : `Approve & Shred PDFs (${rawCount})`;
+    renderFormatBanner();
+  }
+
+  function renderFormatBanner() {
+    const banner = document.getElementById('new-format-banner');
+    if (!banner) return;
+    if (demoMode || !currentJobData || !currentJobData.job) { banner.classList.add('hidden'); return; }
+    const job = currentJobData.job;
+    if (job.format_id && job.format_status === 'new_pending_verification') {
+      banner.classList.remove('hidden');
+      const det = document.getElementById('new-format-banner-detail');
+      if (det) det.textContent = job.stage_detail || 'Compare the cropped lines below against your PDF, then confirm to save this layout for zero-AI future runs.';
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  async function verifyDetectedFormat() {
+    if (demoMode || !currentJobData || !currentJobData.job || !currentJobData.job.format_id) return;
+    const btn = document.getElementById('approve-format-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+      const res = await apiFetch(`/api/formats/${currentJobData.job.format_id}/verify`, { method: 'POST' });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Could not verify format');
+      toast(`Format verified (${d.format.bank_name}) — future uploads will run deterministically with zero AI.`);
+      await refreshCurrentJob();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Approve & Save Format'; }
+    }
   }
 
   async function setTxnFilter(reviewOnly) {
@@ -1955,6 +1994,48 @@
   ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
   dz.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) handleFilesSelected(e.dataTransfer.files); });
 
+  function renderUploadProgressRow(row, filename, pct, stageLabel, detail, badgeClass, badgeText) {
+    const safePct = Math.max(0, Math.min(100, Number(pct || 0)));
+    row.innerHTML = `<div style="flex:1;min-width:220px;">
+        <strong>${escHtml(filename)}</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${escHtml(stageLabel)}${detail ? ' &mdash; ' + escHtml(detail) : ''}</div>
+        <div style="height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:6px;">
+          <div style="height:100%;width:${safePct}%;background:${badgeClass === 'badge-red' ? 'var(--red)' : (badgeClass === 'badge-teal' ? 'var(--teal)' : 'var(--blue)')};transition:width .25s ease;"></div>
+        </div>
+      </div><span class="badge ${badgeClass}">${escHtml(badgeText)}</span>`;
+  }
+
+  async function pollJobUntilDone(row, filename) {
+    const maxPolls = 180; // ~4.5 min cap at 1.5s interval
+    for (let i = 0; i < maxPolls; i++) {
+      await new Promise(r => setTimeout(r, 1500));
+      const sr = await apiFetch(`/api/jobs/${currentJobId}/status`);
+      if (!sr.ok) continue;
+      const st = await sr.json();
+      const stage = st.stage || 'processing';
+      const detail = st.stage_detail || '';
+      const pct = Number(st.progress || 0);
+      const stageLabel = stage.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      if (stage === 'failed') {
+        renderUploadProgressRow(row, filename, 100, 'Failed', st.error_message || detail, 'badge-red', 'Error');
+        return;
+      }
+      if (stage === 'ready_for_review') {
+        const isPendingFmt = st.format_status === 'new_pending_verification';
+        renderUploadProgressRow(
+          row, filename, 100,
+          isPendingFmt ? 'Ready (New Format Pending Confirmation)' : 'Ready for Review',
+          detail,
+          isPendingFmt ? 'badge-amber' : 'badge-teal',
+          isPendingFmt ? 'Verify Format' : 'Done'
+        );
+        return;
+      }
+      renderUploadProgressRow(row, filename, pct, stageLabel, detail, 'badge-blue', `${pct}%`);
+    }
+    renderUploadProgressRow(row, filename, 95, 'Still processing in background', 'Refresh the page in a moment to see final results.', 'badge-amber', 'Background');
+  }
+
   async function handleFilesSelected(fileList) {
     if (demoMode) { toast('Sign up to upload real encrypted PDFs.'); return; }
     if (!requireActivePlan('upload')) return;
@@ -1962,16 +2043,17 @@
     for (const file of Array.from(fileList || [])) {
       const row = document.createElement('div');
       row.className = 'upload-row';
-      row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12px;color:var(--muted);">Encrypting &amp; running extraction engine...</div></div><span class="badge badge-blue">Processing</span>`;
+      renderUploadProgressRow(row, file.name, 5, 'Encrypting & queueing', 'Uploading to encrypted vault...', 'badge-blue', 'Queueing');
       log.prepend(row);
       try {
         const fd = new FormData(); fd.append('file', file);
-        const res = await apiFetch(`/api/jobs/${currentJobId}/upload`, { method: 'POST', body: fd });
+        const res = await apiFetch(`/api/jobs/${currentJobId}/upload-async`, { method: 'POST', body: fd });
         const d = await res.json();
         if (!res.ok) throw new Error(d.detail || 'Upload failed');
-        row.innerHTML = `<div><strong>${escHtml(d.filename)}</strong><div style="font-size:12.5px;color:var(--muted);">${escHtml(d.bank_name)} (${escHtml(d.account_mask)}) &middot; ${escHtml(d.rows_extracted)} rows &middot; lane: ${escHtml(d.lane)}</div></div><span class="badge badge-teal">Done</span>`;
+        renderUploadProgressRow(row, d.filename || file.name, d.progress || 5, 'Queued', 'Waiting for background worker...', 'badge-blue', 'Queued');
+        await pollJobUntilDone(row, d.filename || file.name);
       } catch (err) {
-        row.innerHTML = `<div><strong>${escHtml(file.name)}</strong><div style="font-size:12.5px;color:var(--red);">${escHtml(err.message)}</div></div><span class="badge badge-red">Error</span>`;
+        renderUploadProgressRow(row, file.name, 100, 'Upload rejected', err.message, 'badge-red', 'Error');
       }
     }
     document.getElementById('file-input').value = '';
