@@ -1150,7 +1150,10 @@
     <h3>Client Portal</h3>
     <p>Sign in with Google or your email to upload encrypted PDF statements, review flagged items, and export QuickBooks or Excel files.</p>
     <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google</button>
-    <a href="portal.html" class="btn btn-outline oauth-btn">Sign In / Create Account with Email</a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px;">
+      <a href="portal.html?mode=signin" class="btn btn-outline" style="width:100%;justify-content:center;">Sign In</a>
+      <a href="portal.html?mode=signup" class="btn btn-outline" style="width:100%;justify-content:center;">Create Account</a>
+    </div>
     <a href="portal.html?demo=1" class="btn btn-blue oauth-btn">Explore Sample Portal Demo &rarr;</a>
     <div id="portal-msg" style="display:none;font-size:13.5px;color:var(--blue);margin:10px 0 14px;font-weight:500;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;">
@@ -1347,7 +1350,7 @@
           return;
         }
         st.style.display = 'block';
-        st.innerHTML = 'Intake saved! <a href="portal.html" style="color:var(--blue);font-weight:700;text-decoration:underline;">Open your Client Portal now to upload statements &rarr;</a>';
+        st.innerHTML = 'Intake saved! <a href="portal.html?mode=signup" style="color:var(--blue);font-weight:700;text-decoration:underline;">Create your Client Portal account to upload statements &rarr;</a>';
         return;
       } catch (err) {
         // Fall through to email intake if API is unreachable

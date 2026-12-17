@@ -351,12 +351,33 @@
       ZeroEffortBooks
     </a>
 
-    <div class="auth-tabs">
+    <div class="auth-tabs" id="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
       <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">Create Account</button>
     </div>
 
-    <div id="auth-alert" class="alert hidden"></div>
+    <div id="auth-mode-heading" class="hidden" style="margin-bottom:14px;">
+      <h2 id="auth-heading-title" style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 4px;"></h2>
+      <p id="auth-heading-sub" style="font-size:13.5px;color:var(--muted);margin:0;"></p>
+    </div>
+
+    <div id="auth-alert" class="alert hidden" role="alert"></div>
+    <div id="auth-resend-wrap" class="hidden" style="margin:-4px 0 14px;">
+      <button type="button" id="resend-confirm-btn" class="btn btn-outline btn-full" onclick="resendConfirmationEmail()" style="font-size:13px;padding:8px 12px;">Resend confirmation email</button>
+    </div>
+
+    <!-- Dedicated Check Your Inbox state after signup -->
+    <div id="check-inbox-panel" class="hidden" style="text-align:center;padding:8px 0 4px;">
+      <div style="width:48px;height:48px;border-radius:12px;background:#EBF3FF;color:var(--blue);display:grid;place-items:center;margin:0 auto 14px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 6px;">Check your inbox</h2>
+      <p style="font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.5;">
+        We sent a confirmation link to <strong id="pending-email-label" style="color:var(--navy);"></strong>. Click it to activate your account and walk straight into your portal.
+      </p>
+      <button type="button" id="inbox-resend-btn" class="btn btn-outline btn-full" onclick="resendConfirmationEmail()" style="margin-bottom:10px;">Resend confirmation email</button>
+      <button type="button" class="btn btn-blue btn-full" onclick="switchAuthMode('signin', { preserveEmail: true })">Back to Sign In</button>
+    </div>
 
     <form id="auth-form" onsubmit="handleAuthSubmit(event)">
       <div id="signup-extra" class="hidden">
@@ -370,13 +391,20 @@
         </div>
       </div>
 
-      <div class="field">
+      <div class="field" id="email-field-wrap">
         <label for="a-email">Email Address</label>
         <input id="a-email" type="email" required placeholder="you@company.com" autocomplete="email">
       </div>
-      <div class="field">
-        <label for="a-pass">Password</label>
+      <div class="field" id="pass-field-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label for="a-pass" id="a-pass-label" style="margin:0;">Password</label>
+          <a href="#" id="forgot-link" onclick="openForgotMode(event)" style="font-size:12.5px;color:var(--blue);font-weight:600;">Forgot password?</a>
+        </div>
         <input id="a-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
+      </div>
+      <div class="field hidden" id="pass-confirm-wrap">
+        <label for="a-pass-confirm">Confirm New Password</label>
+        <input id="a-pass-confirm" type="password" minlength="6" placeholder="Re-enter your new password" autocomplete="new-password">
       </div>
 
       <label id="legal-check-wrap" class="check-row hidden">
@@ -385,14 +413,16 @@
       </label>
 
       <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">Sign In to Portal</button>
+      <button type="button" id="auth-back-signin" class="btn btn-outline btn-full hidden" style="margin-top:8px;" onclick="switchAuthMode('signin', { preserveEmail: true })">Back to Sign In</button>
     </form>
 
-    <div class="divider">or</div>
-
-    <button type="button" class="btn btn-outline btn-full" onclick="startGoogleOAuth()">
-      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
-      Continue with Google
-    </button>
+    <div id="oauth-section">
+      <div class="divider">or</div>
+      <button type="button" id="google-oauth-btn" class="btn btn-outline btn-full" onclick="startGoogleOAuth()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
+        Continue with Google
+      </button>
+    </div>
 
     <div style="margin-top:18px;text-align:center;font-size:13px;color:var(--muted);">
       Just browsing? <a href="#" onclick="enterDemoMode(event)" style="color:var(--blue);font-weight:600;">Explore Sample Workspace &rarr;</a>
@@ -728,23 +758,38 @@
       if (session) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
       else localStorage.removeItem(AUTH_STORAGE_KEY);
     }
-    function captureHashSession() {
+    let lastCallbackEvent = null;
+    function consumeCallbackParams() {
       const h = (window.location.hash || '').replace(/^#/, '');
-      if (!h || !h.includes('access_token=')) return null;
-      const params = new URLSearchParams(h);
-      const access_token = params.get('access_token');
+      const q = (window.location.search || '').replace(/^\?/, '');
+      const hp = new URLSearchParams(h);
+      const qp = new URLSearchParams(q);
+      const errDesc = hp.get('error_description') || qp.get('error_description') || hp.get('error') || qp.get('error');
+      const cbType = hp.get('type') || qp.get('type') || null;
+      if (errDesc) {
+        lastCallbackEvent = { kind: 'error', type: cbType, message: errDesc.replace(/\+/g, ' ') };
+        try { window.history.replaceState(null, '', window.location.pathname); } catch {}
+        return null;
+      }
+      const access_token = hp.get('access_token');
       if (!access_token) return null;
-      const expires_in = Number(params.get('expires_in') || 86400);
+      const expires_in = Number(hp.get('expires_in') || 86400);
       const session = {
         access_token,
-        refresh_token: params.get('refresh_token') || '',
-        token_type: params.get('token_type') || 'bearer',
+        refresh_token: hp.get('refresh_token') || '',
+        token_type: hp.get('token_type') || 'bearer',
         expires_in,
         expires_at: Math.floor(Date.now() / 1000) + expires_in,
       };
       saveStored(session);
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+      lastCallbackEvent = { kind: 'session', type: cbType };
+      try { window.history.replaceState(null, '', window.location.pathname); } catch {}
       return session;
+    }
+    function popCallbackEvent() {
+      const ev = lastCallbackEvent;
+      lastCallbackEvent = null;
+      return ev;
     }
     function parseErr(data, fallback) {
       if (!data) return fallback;
@@ -778,7 +823,7 @@
     }
     return {
       async getSession() {
-        let session = captureHashSession() || loadStored();
+        let session = consumeCallbackParams() || loadStored();
         if (!session || !session.access_token) return { data: { session: null }, error: null };
         const now = Math.floor(Date.now() / 1000);
         if (session.expires_at && session.expires_at < now + 60 && session.refresh_token) {
@@ -792,12 +837,24 @@
         }
         return { data: { session }, error: null };
       },
+      popCallbackEvent,
       async signUp({ email, password, options }) {
         const meta = (options && options.data) || {};
-        const { data, error } = await postJson('/signup', { email, password, data: meta });
+        const redirectTo = (options && options.emailRedirectTo) || (window.location.origin + window.location.pathname);
+        const { data, error } = await postJson(`/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { email, password, data: meta });
         if (error) return { data: { session: null, user: null }, error };
         const session = normalizeSession(data);
         return { data: { session, user: (data && data.user) || (session && session.user) || null }, error: null };
+      },
+      async resetPasswordForEmail(email, redirectTo) {
+        const r = redirectTo || (window.location.origin + window.location.pathname);
+        const { error } = await postJson(`/recover?redirect_to=${encodeURIComponent(r)}`, { email });
+        return { error };
+      },
+      async resendSignup(email, redirectTo) {
+        const r = redirectTo || (window.location.origin + window.location.pathname);
+        const { error } = await postJson(`/resend?redirect_to=${encodeURIComponent(r)}`, { type: 'signup', email });
+        return { error };
       },
       async signInWithPassword({ email, password }) {
         const { data, error } = await postJson('/token?grant_type=password', { email, password });
@@ -913,36 +970,183 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
 
-  function switchAuthMode(mode) {
+  let pendingConfirmEmail = '';
+  let resendCooldownTimer = null;
+
+  function setResendVisible(show, email = '') {
+    if (email) pendingConfirmEmail = email;
+    document.getElementById('auth-resend-wrap').classList.toggle('hidden', !show);
+  }
+
+  function switchAuthMode(mode, opts = {}) {
     authMode = mode;
-    clearAuthAlert();
+    if (!opts.keepAlert) clearAuthAlert();
+    setResendVisible(false);
+
+    const tabs = document.getElementById('auth-tabs');
+    const heading = document.getElementById('auth-mode-heading');
+    const inbox = document.getElementById('check-inbox-panel');
+    const form = document.getElementById('auth-form');
+    const oauth = document.getElementById('oauth-section');
+    const extra = document.getElementById('signup-extra');
+    const legal = document.getElementById('legal-check-wrap');
+    const emailWrap = document.getElementById('email-field-wrap');
+    const emailInput = document.getElementById('a-email');
+    const passWrap = document.getElementById('pass-field-wrap');
+    const passInput = document.getElementById('a-pass');
+    const passLabel = document.getElementById('a-pass-label');
+    const forgotLink = document.getElementById('forgot-link');
+    const confirmWrap = document.getElementById('pass-confirm-wrap');
+    const confirmInput = document.getElementById('a-pass-confirm');
+    const submitBtn = document.getElementById('auth-submit-btn');
+    const backBtn = document.getElementById('auth-back-signin');
+
+    if (mode === 'check_inbox') {
+      tabs.classList.add('hidden');
+      heading.classList.add('hidden');
+      form.classList.add('hidden');
+      oauth.classList.add('hidden');
+      inbox.classList.remove('hidden');
+      document.getElementById('pending-email-label').textContent = pendingConfirmEmail || emailInput.value.trim();
+      return;
+    }
+
+    inbox.classList.add('hidden');
+    form.classList.remove('hidden');
+
+    const isTab = (mode === 'signin' || mode === 'signup');
+    tabs.classList.toggle('hidden', !isTab);
+    heading.classList.toggle('hidden', isTab);
+    oauth.classList.toggle('hidden', !isTab);
+    backBtn.classList.toggle('hidden', isTab);
+
     document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
     document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
-    document.getElementById('signup-extra').classList.toggle('hidden', mode !== 'signup');
-    document.getElementById('legal-check-wrap').classList.toggle('hidden', mode !== 'signup');
-    document.getElementById('auth-submit-btn').textContent = mode === 'signup' ? 'Create Account & Open Portal' : 'Sign In to Portal';
+    extra.classList.toggle('hidden', mode !== 'signup');
+    legal.classList.toggle('hidden', mode !== 'signup');
+
+    emailWrap.classList.toggle('hidden', mode === 'recovery');
+    emailInput.required = (mode !== 'recovery');
+
+    passWrap.classList.toggle('hidden', mode === 'forgot');
+    passInput.required = (mode !== 'forgot');
+    passInput.autocomplete = (mode === 'signin') ? 'current-password' : 'new-password';
+    passLabel.textContent = (mode === 'recovery') ? 'New Password' : 'Password';
+    forgotLink.classList.toggle('hidden', mode !== 'signin');
+
+    confirmWrap.classList.toggle('hidden', mode !== 'recovery');
+    confirmInput.required = (mode === 'recovery');
+
+    if (mode === 'signin') {
+      submitBtn.textContent = 'Sign In to Portal';
+      if (!opts.preserveEmail) emailInput.value = emailInput.value;
+    } else if (mode === 'signup') {
+      submitBtn.textContent = 'Create Account & Open Portal';
+    } else if (mode === 'forgot') {
+      document.getElementById('auth-heading-title').textContent = 'Reset your password';
+      document.getElementById('auth-heading-sub').textContent = 'Enter your email and we will send you a password reset link.';
+      submitBtn.textContent = 'Send Reset Link';
+    } else if (mode === 'recovery') {
+      document.getElementById('auth-heading-title').textContent = 'Choose a new password';
+      document.getElementById('auth-heading-sub').textContent = 'Set a new password to finish signing in to your portal.';
+      submitBtn.textContent = 'Update Password & Open Portal';
+    }
+  }
+
+  function openForgotMode(e) {
+    if (e) e.preventDefault();
+    switchAuthMode('forgot', { preserveEmail: true });
+  }
+
+  async function resendConfirmationEmail() {
+    const email = (pendingConfirmEmail || document.getElementById('a-email').value || '').trim().toLowerCase();
+    if (!email) { showAuthAlert('Enter your email address first so we can resend the link.'); return; }
+    const btns = [document.getElementById('resend-confirm-btn'), document.getElementById('inbox-resend-btn')].filter(Boolean);
+    btns.forEach(b => { b.disabled = true; b.textContent = 'Sending...'; });
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await authClient.resendSignup(email, redirectTo);
+      if (error) throw error;
+      showAuthAlert(`Confirmation email resent to ${email}. Check your inbox (and spam folder).`, 'ok');
+      toast('Confirmation email sent');
+      let secs = 30;
+      clearInterval(resendCooldownTimer);
+      resendCooldownTimer = setInterval(() => {
+        secs -= 1;
+        if (secs <= 0) {
+          clearInterval(resendCooldownTimer);
+          btns.forEach(b => { b.disabled = false; b.textContent = 'Resend confirmation email'; });
+        } else {
+          btns.forEach(b => { b.disabled = true; b.textContent = `Resend in ${secs}s`; });
+        }
+      }, 1000);
+    } catch (err) {
+      btns.forEach(b => { b.disabled = false; b.textContent = 'Resend confirmation email'; });
+      showAuthAlert(err.message || 'Could not resend confirmation email.');
+    }
   }
 
   async function startGoogleOAuth() {
+    const gBtn = document.getElementById('google-oauth-btn');
+    if (gBtn) { gBtn.disabled = true; gBtn.style.opacity = '0.7'; }
     const redirect = window.location.origin + window.location.pathname;
     const { data, error } = await authClient.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
-    if (error) showAuthAlert(error.message);
-    else if (data && data.url) window.location.href = data.url;
+    if (error) {
+      if (gBtn) { gBtn.disabled = false; gBtn.style.opacity = '1'; }
+      showAuthAlert(error.message);
+    } else if (data && data.url) {
+      window.location.href = data.url;
+    }
   }
 
   async function handleAuthSubmit(e) {
     e.preventDefault();
     clearAuthAlert();
+    setResendVisible(false);
     const btn = document.getElementById('auth-submit-btn');
+    const origText = btn.textContent;
     const email = document.getElementById('a-email').value.trim().toLowerCase();
     const password = document.getElementById('a-pass').value;
+    const redirectTo = window.location.origin + window.location.pathname;
 
     if (authMode === 'signup' && !document.getElementById('a-legal').checked) {
       showAuthAlert('Please accept the Terms of Service & Privacy Policy to create an account.');
       return;
     }
+    if (authMode === 'recovery') {
+      const confirmPw = document.getElementById('a-pass-confirm').value;
+      if (password !== confirmPw) {
+        showAuthAlert('Passwords do not match.');
+        return;
+      }
+    }
+
     btn.disabled = true;
+    const labels = {
+      signin: 'Signing in...',
+      signup: 'Creating account...',
+      forgot: 'Sending reset link...',
+      recovery: 'Updating password...'
+    };
+    btn.textContent = labels[authMode] || 'Working...';
+
     try {
+      if (authMode === 'forgot') {
+        const { error } = await authClient.resetPasswordForEmail(email, redirectTo);
+        if (error) throw error;
+        showAuthAlert(`If an account exists for ${email}, we sent a password reset link. Check your inbox.`, 'ok');
+        return;
+      }
+      if (authMode === 'recovery') {
+        const { error } = await authClient.updateUser({ password });
+        if (error) throw error;
+        const { data } = await authClient.getSession();
+        activeSession = data && data.session;
+        demoMode = false;
+        toast('Password updated! Welcome back.');
+        await bootPortal();
+        return;
+      }
       if (authMode === 'signup') {
         const full_name = document.getElementById('a-name').value.trim() || email.split('@')[0];
         const business_name = document.getElementById('a-biz').value.trim() || null;
@@ -950,6 +1154,7 @@
           email,
           password,
           options: {
+            emailRedirectTo: redirectTo,
             data: {
               full_name,
               business_name,
@@ -961,8 +1166,9 @@
         });
         if (error) throw error;
         if (!data.session) {
-          showAuthAlert('Account created! Please check your email to confirm, then sign in.', 'ok');
-          switchAuthMode('signin');
+          pendingConfirmEmail = email;
+          document.getElementById('a-pass').value = '';
+          switchAuthMode('check_inbox');
           return;
         }
         activeSession = data.session;
@@ -974,9 +1180,14 @@
       demoMode = false;
       await bootPortal();
     } catch (err) {
-      showAuthAlert(err.message || 'Authentication failed');
+      const msg = err.message || 'Authentication failed';
+      showAuthAlert(msg);
+      if (/not confirmed/i.test(msg) && email) {
+        setResendVisible(true, email);
+      }
     } finally {
       btn.disabled = false;
+      if (authMode !== 'check_inbox') btn.textContent = origText;
     }
   }
 
@@ -1422,9 +1633,37 @@
   }
 
   (async function init() {
+    const qp = new URLSearchParams(window.location.search);
+    const reqMode = qp.get('mode');
+    const wantsDemo = qp.get('demo') === '1';
+
     const { data } = await authClient.getSession();
-    if (data && data.session) { activeSession = data.session; await bootPortal(); }
-    else if (new URLSearchParams(window.location.search).get('demo') === '1') { enterDemoMode(); }
+    const cb = authClient.popCallbackEvent();
+
+    if (cb && cb.kind === 'error') {
+      switchAuthMode('signin');
+      showAuthAlert(cb.message || 'That link is invalid or has expired. Please try again.');
+      return;
+    }
+    if (cb && cb.kind === 'session' && cb.type === 'recovery' && data && data.session) {
+      activeSession = data.session;
+      switchAuthMode('recovery');
+      showAuthAlert('Email verified! Choose a new password below to enter your portal.', 'ok');
+      return;
+    }
+    if (data && data.session) {
+      activeSession = data.session;
+      await bootPortal();
+      if (cb && cb.type === 'signup') toast('Email confirmed — welcome to ZeroEffortBooks!');
+      return;
+    }
+    if (wantsDemo) {
+      enterDemoMode();
+      return;
+    }
+    if (reqMode === 'signup' || reqMode === 'forgot' || reqMode === 'signin') {
+      switchAuthMode(reqMode);
+    }
   })();
 </script>
 </body>
