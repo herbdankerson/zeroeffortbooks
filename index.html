@@ -771,7 +771,7 @@
         <p>Your personalized AI bookkeeper that lives in your inbox. Forward your bank statements and receipts, we learn your formats once, reconcile every penny, and deliver QuickBooks and Excel ready books in minutes.</p>
         <div class="hero-btns">
           <a href="#pricing" class="btn btn-blue">Calculate Your Price</a>
-          <a href="#how" class="btn btn-outline">See How It Works</a>
+          <a href="portal.html" class="btn btn-outline">Preview Client Portal</a>
         </div>
       </div>
 
@@ -1067,6 +1067,10 @@
           <p>No. Everything runs on our side and communicates with you over normal email. You receive a clean Excel workbook (.xlsx), plain CSV, and QuickBooks-ready import (.qbo) ready for your CPA or tax software.</p>
         </details>
         <details class="faq">
+          <summary>How is my financial data kept secure?</summary>
+          <p>No bank logins or passwords are required. You can upload statements through your encrypted client portal (TLS in transit, encrypted at rest), account numbers are stripped before any automated categorization step, your data is never used to train AI models, and raw PDFs are automatically deleted as soon as you approve your final books.</p>
+        </details>
+        <details class="faq">
           <summary>How fast is turnaround really?</summary>
           <p>Once your bank format is in the system, clean digital PDFs extract and reconcile in minutes. If you send a brand-new bank layout or a heavy scan batch, we verify it with you once (same day) and lock it in permanently so every future statement runs in minutes.</p>
         </details>
@@ -1147,6 +1151,7 @@
     <p>OAuth sign-in and your live reconciliation dashboard connect automatically once your first intake is active.</p>
     <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('google')">Continue with Google (Coming Soon)</button>
     <button type="button" class="btn btn-outline oauth-btn" onclick="handleOAuthStub('microsoft')">Continue with Microsoft (Coming Soon)</button>
+    <a href="portal.html" class="btn btn-blue oauth-btn">Preview Interactive Client Portal &rarr;</a>
     <div id="portal-msg" style="display:none;font-size:13.5px;color:var(--blue);margin:10px 0 14px;font-weight:500;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;">
       <a href="#start" style="color:var(--blue);font-weight:600;" onclick="closePortalModal()">New client? Start intake &rarr;</a>

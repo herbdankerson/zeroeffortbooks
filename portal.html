@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Portal Preview | ZeroEffortBooks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1B34;
+      --navy-soft: #162B4D;
+      --blue: #1D5BFF;
+      --blue-hover: #1447D6;
+      --blue-tint: #EEF4FF;
+      --teal: #0D9488;
+      --teal-tint: #F0FDFA;
+      --amber: #B45309;
+      --amber-tint: #FEF3C7;
+      --red: #B91C1C;
+      --red-tint: #FEF2F2;
+      --bg: #FFFFFF;
+      --bg-mist: #F5F8FC;
+      --text: #1E293B;
+      --muted: #526277;
+      --light: #7B8BA1;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --shadow-sm: 0 4px 16px rgba(11, 27, 52, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-mist);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { color: var(--navy); letter-spacing: -0.02em; margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 252px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside {
+      background: var(--navy);
+      color: #CBD5E1;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+    }
+    .ws-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+    }
+    .ws-box strong { display: block; color: #fff; font-size: 13.5px; }
+    .ws-box span { font-size: 12px; color: #94A3B8; }
+
+    .side-nav { display: grid; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-btn.active { background: var(--blue); color: #fff; font-weight: 600; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+    .badge.warn { background: #F59E0B; color: #0B1B34; }
+
+    .sec-pill {
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #99F6E4;
+      line-height: 1.45;
+    }
+    .sec-pill strong { display: block; color: #fff; margin-bottom: 3px; }
+
+    /* Main content */
+    .main {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .demo-tag {
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .content {
+      padding: 28px 32px 48px;
+      max-width: 1060px;
+      width: 100%;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; color: var(--navy); }
+    .kpi-sub { font-size: 12.5px; color: var(--teal); margin-top: 4px; font-weight: 500; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--bg-mist); }
+    .btn-danger { background: var(--red-tint); color: var(--red); border-color: #FECACA; }
+    .btn-danger:hover { background: #FEE2E2; }
+
+    .chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+    .chip.ok { background: var(--teal-tint); color: var(--teal); }
+    .chip.warn { background: var(--amber-tint); color: var(--amber); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--light); }
+    td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 36px 24px;
+      text-align: center;
+      background: var(--bg-mist);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover { border-color: var(--blue); background: var(--blue-tint); }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .review-item:last-child { border-bottom: none; }
+    .pick-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pick-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pick-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      aside { padding: 16px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .content, .topbar { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside>
+    <div>
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        ZeroEffortBooks
+      </a>
+      <div class="ws-box">
+        <strong>Rivera Contracting LLC</strong>
+        <span>2026 Full-Year Cleanup</span>
+      </div>
+      <nav class="side-nav">
+        <button class="nav-btn active" onclick="showTab('overview', this)">Overview</button>
+        <button class="nav-btn" onclick="showTab('uploads', this)">Uploads &amp; Bank Feed</button>
+        <button class="nav-btn" onclick="showTab('review', this)">
+          <span>Needs Review</span>
+          <span class="badge warn" id="nav-review-badge">3</span>
+        </button>
+        <button class="nav-btn" onclick="showTab('exports', this)">Exports &amp; Privacy</button>
+      </nav>
+    </div>
+
+    <div class="sec-pill" id="side-sec-pill">
+      <strong>Encrypted Vault Active</strong>
+      36 statement PDFs encrypted at rest. Auto-purges as soon as you approve your final books.
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h2 id="page-title" style="font-size:20px;">Overview</h2>
+        <span class="demo-tag">Interactive Portal Preview (Sample Data)</span>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="index.html#start" class="btn btn-blue">Start Your Own Books</a>
+        <a href="index.html" class="btn btn-outline">Back to Site</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="panel active">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Net Operating Income</div>
+            <div class="kpi-val num">$86,119.35</div>
+            <div class="kpi-sub">Schedule C ready</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Balance Tie-Out</div>
+            <div class="kpi-val num">$0.00</div>
+            <div class="kpi-sub">36 / 36 statements proved</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Needs Your Input</div>
+            <div class="kpi-val num" id="kpi-review-count">3</div>
+            <div class="kpi-sub" style="color:var(--amber);" id="kpi-review-sub">Answer here or via email</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Raw PDF Retention</div>
+            <div class="kpi-val num" id="kpi-pdf-count">36 files</div>
+            <div class="kpi-sub" id="kpi-pdf-sub">Auto-deletes on approval</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="font-size:17px;">Reconciled Accounts</h3>
+              <div style="font-size:13px;color:var(--muted);">Formats learned once. Every opening and closing balance verified.</div>
+            </div>
+            <button class="btn btn-blue" onclick="showTab('review', document.querySelectorAll('.nav-btn')[2])">Confirm 3 Flagged Items &rarr;</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Format Status</th>
+                <th>Statements</th>
+                <th>Transfers Paired</th>
+                <th class="r">Variance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Chase Business Checking (...4821)</strong></td>
+                <td><span class="chip ok">Learned</span></td>
+                <td class="num">12 / 12</td>
+                <td class="num">14 pairs</td>
+                <td class="r"><span class="chip ok">$0.00</span></td>
+              </tr>
+              <tr>
+                <td><strong>Amex Business Gold (...1009)</strong></td>
+                <td><span class="chip ok">Learned</span></td>
+                <td class="num">12 / 12</td>
+                <td class="num">12 pairs</td>
+                <td class="r"><span class="chip ok">$0.00</span></td>
+              </tr>
+              <tr>
+                <td><strong>Business Savings (...9140)</strong></td>
+                <td><span class="chip ok">Learned</span></td>
+                <td class="num">12 / 12</td>
+                <td class="num">2 pairs</td>
+                <td class="r"><span class="chip ok">$0.00</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- UPLOADS & BANK FEED -->
+      <section id="tab-uploads" class="panel">
+        <div class="two-col">
+          <div class="card">
+            <h3 style="font-size:17px;margin-bottom:6px;">Encrypted PDF &amp; Receipt Upload</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">Prefer not to email statements? Drop digital bank PDFs or legible receipt photos straight into your encrypted vault. No bank login needed.</p>
+            <div class="dropzone" onclick="simulateUpload()">
+              <strong style="color:var(--navy);display:block;margin-bottom:4px;">Drop PDFs or receipts here (click to test)</strong>
+              <span style="font-size:13px;color:var(--muted);">TLS 1.3 encrypted upload &middot; Auto-purged after approval</span>
+            </div>
+            <div id="upload-log" style="margin-top:14px;font-size:13.5px;color:var(--teal);font-weight:500;"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <h3 style="font-size:17px;">Optional Direct Bank Feed</h3>
+              <span class="chip">2027 Autopilot</span>
+            </div>
+            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">For ongoing monthly or quarterly books, you can optionally link read-only bank feeds (via Plaid/OAuth) so you never have to download a PDF again.</p>
+            <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-mist);margin-bottom:14px;font-size:13.5px;">
+              <strong>Read-only access only</strong><br>
+              <span style="color:var(--muted);">We never see your bank password or move funds. Disconnect anytime with one click.</span>
+            </div>
+            <button class="btn btn-outline" style="width:100%;" onclick="document.getElementById('plaid-msg').textContent='Read-only bank linking connects during 2027 autopilot setup (PDF upload always stays available).'">Connect Bank Account (Optional)</button>
+            <div id="plaid-msg" style="margin-top:10px;font-size:13px;color:var(--blue);font-weight:500;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEEDS REVIEW -->
+      <section id="tab-review" class="panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="font-size:17px;">Confirm Flagged Transactions</h3>
+              <div style="font-size:13.5px;color:var(--muted);">Synced with your email check-in. Answer right here or just reply to your inbox. Your rules are remembered permanently.</div>
+            </div>
+            <span class="chip warn" id="review-status-chip">3 remaining</span>
+          </div>
+
+          <div class="review-item" data-done="0">
+            <div>
+              <strong>AMAZON MKTPL*2K91A</strong>
+              <div style="font-size:13px;color:var(--muted);">Mar 14, 2026 &middot; Amex Gold &middot; <strong class="num">$184.22</strong></div>
+            </div>
+            <div class="pick-group">
+              <button class="pick-btn" onclick="resolveItem(this)">Supplies</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Office</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
+            </div>
+          </div>
+
+          <div class="review-item" data-done="0">
+            <div>
+              <strong>ZELLE TO M. RIVERA</strong>
+              <div style="font-size:13px;color:var(--muted);">Apr 02, 2026 &middot; Chase Checking &middot; <strong class="num">$650.00</strong></div>
+            </div>
+            <div class="pick-group">
+              <button class="pick-btn" onclick="resolveItem(this)">Contractor (1099)</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Owner Draw</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
+            </div>
+          </div>
+
+          <div class="review-item" data-done="0">
+            <div>
+              <strong>COSTCO WHSE #0354</strong>
+              <div style="font-size:13px;color:var(--muted);">May 19, 2026 &middot; Chase Checking &middot; <strong class="num">$312.40</strong></div>
+            </div>
+            <div class="pick-group">
+              <button class="pick-btn" onclick="resolveItem(this)">Supplies</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Meals (50%)</button>
+              <button class="pick-btn" onclick="resolveItem(this)">Personal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORTS & PRIVACY -->
+      <section id="tab-exports" class="panel">
+        <div class="two-col">
+          <div class="card">
+            <h3 style="font-size:17px;margin-bottom:6px;">Tax-Ready Exports</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;">Download clean, reconciled files ready for your CPA, TurboTax, FreeTaxUSA, or QuickBooks.</p>
+            <div style="display:grid;gap:10px;">
+              <button class="btn btn-blue" onclick="fakeDownload('2026_Tax_Ready_Workbook.xlsx')">Download Excel Workbook (.xlsx)</button>
+              <button class="btn btn-outline" onclick="fakeDownload('2026_QuickBooks_Import.qbo')">Download QuickBooks Import (.qbo)</button>
+              <button class="btn btn-outline" onclick="fakeDownload('2026_Reconciled_Ledger.csv')">Download Reconciled Ledger (.csv)</button>
+            </div>
+            <div id="dl-msg" style="margin-top:12px;font-size:13px;color:var(--teal);font-weight:500;"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:17px;margin-bottom:6px;">Approve &amp; Purge Raw PDFs</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:0 0 16px;">Once you accept your final books, we permanently shred all raw statement PDFs and receipt images from our encrypted storage.</p>
+            <div style="padding:14px;border-radius:10px;background:var(--bg-mist);border:1px solid var(--border);margin-bottom:16px;font-size:13.5px;" id="purge-status">
+              <strong>Current Vault:</strong> 36 encrypted PDFs pending final approval.
+            </div>
+            <button class="btn btn-danger" style="width:100%;" id="purge-btn" onclick="purgeFiles()">Approve Books &amp; Delete All Raw PDFs Now</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const titles = {
+      overview: 'Overview',
+      uploads: 'Uploads & Bank Feed',
+      review: 'Needs Review',
+      exports: 'Exports & Privacy'
+    };
+    document.getElementById('page-title').textContent = titles[name];
+  }
+
+  function resolveItem(btn) {
+    const row = btn.closest('.review-item');
+    row.querySelectorAll('.pick-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    row.dataset.done = '1';
+
+    const remaining = document.querySelectorAll('.review-item[data-done="0"]').length;
+    document.getElementById('kpi-review-count').textContent = remaining;
+    const badge = document.getElementById('nav-review-badge');
+    const chip = document.getElementById('review-status-chip');
+    if (remaining === 0) {
+      badge.textContent = '0';
+      badge.classList.remove('warn');
+      chip.textContent = 'All confirmed · Ready to export';
+      chip.className = 'chip ok';
+      document.getElementById('kpi-review-sub').textContent = 'All items categorized';
+      document.getElementById('kpi-review-sub').style.color = 'var(--teal)';
+    } else {
+      badge.textContent = remaining;
+      chip.textContent = `${remaining} remaining`;
+    }
+  }
+
+  let uploadCount = 0;
+  function simulateUpload() {
+    uploadCount++;
+    document.getElementById('upload-log').textContent =
+      `Sample upload #${uploadCount} encrypted and queued for extraction (demo mode).`;
+  }
+
+  function fakeDownload(fname) {
+    document.getElementById('dl-msg').textContent = `Demo preview: ${fname} ready in live client portal.`;
+  }
+
+  function purgeFiles() {
+    document.getElementById('purge-status').innerHTML =
+      '<strong style="color:var(--teal);">Vault Purged:</strong> 0 raw PDFs retained. Reconciled summary archived for your account.';
+    document.getElementById('purge-btn').disabled = true;
+    document.getElementById('purge-btn').textContent = 'Raw PDFs Permanently Deleted';
+    document.getElementById('kpi-pdf-count').textContent = '0 files';
+    document.getElementById('kpi-pdf-sub').textContent = 'Purged after approval';
+    document.getElementById('side-sec-pill').innerHTML =
+      '<strong>Vault Purged</strong>0 raw PDFs retained. Only your approved summary remains.';
+  }
+</script>
+</body>
+</html>
