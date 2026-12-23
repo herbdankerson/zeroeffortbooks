@@ -347,6 +347,135 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+
+    /* First-login interactive spotlight walkthrough */
+    .zeb-tour-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      pointer-events: none;
+    }
+    .zeb-tour-layer[hidden] { display: none; }
+    .zeb-tour-catcher {
+      position: fixed;
+      inset: 0;
+      pointer-events: auto;
+      background: transparent;
+    }
+    .zeb-tour-spotlight {
+      position: fixed;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(11, 27, 52, 0.56), 0 0 0 3px #2563EB, 0 0 0 7px rgba(37, 99, 235, 0.24);
+      pointer-events: none;
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease;
+    }
+    .zeb-tour-tooltip {
+      position: fixed;
+      z-index: 9995;
+      width: min(356px, calc(100vw - 24px));
+      background: #FFFFFF;
+      color: #0B1B34;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      box-shadow: 0 20px 44px -12px rgba(11, 27, 52, 0.34), 0 4px 12px rgba(11, 27, 52, 0.12);
+      pointer-events: auto;
+      font-family: inherit;
+      transition: top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.18s ease;
+    }
+    .zeb-tour-tooltip:focus { outline: 2px solid #2563EB; outline-offset: 2px; }
+    .zeb-tour-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .zeb-tour-step {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563EB;
+      letter-spacing: 0.01em;
+    }
+    .zeb-tour-skip-x {
+      background: transparent;
+      border: 0;
+      color: #64748B;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .zeb-tour-skip-x:hover { background: #F1F5F9; color: #0B1B34; }
+    .zeb-tour-skip-x:focus-visible { outline: 2px solid #2563EB; }
+    .zeb-tour-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0B1B34;
+      line-height: 1.3;
+    }
+    .zeb-tour-body {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .zeb-tour-dots {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .zeb-tour-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .zeb-tour-dot.active {
+      width: 18px;
+      background: #2563EB;
+    }
+    .zeb-tour-dot.done {
+      background: #93C5FD;
+    }
+    .zeb-tour-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .zeb-tour-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zeb-tour-link {
+      background: transparent;
+      border: 0;
+      color: #64748B;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 4px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .zeb-tour-link:hover { color: #0B1B34; text-decoration: underline; }
+    .zeb-tour-link:focus-visible { outline: 2px solid #2563EB; }
+    @media (prefers-reduced-motion: reduce) {
+      .zeb-tour-spotlight, .zeb-tour-tooltip, .zeb-tour-dot {
+        transition: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -460,11 +589,7 @@
         ZeroEffortBooks
       </a>
 
-      <div class="ws-box">
-        <label for="job-select">Active Tax Year</label>
-        <select id="job-select" class="ws-select" onchange="selectJob(this.value)"></select>
-        <button type="button" class="ws-new-btn" onclick="openNewJobModal()">+ New Tax Year</button>
-      </div>
+      <!-- Active Tax Year selector removed: statement dates are auto-detected from uploaded PDFs -->
 
       <nav>
         <button type="button" class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
@@ -507,6 +632,7 @@
         <p id="page-subtitle">Encrypted bookkeeping workspace with penny-exact balance verification.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="take-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Take Tour</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="refreshCurrentJob()">Refresh</button>
         <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">+ Upload PDFs</button>
       </div>
@@ -775,7 +901,17 @@
         </div>
       </div>
 
-      <div class="danger-card">
+      <div class="card" id="account-tour-card">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2>Interactive Portal Walkthrough</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Re-run the step-by-step spotlight guide for uploads, Schedule C review, exports, and vault shredding.</p>
+          </div>
+          <button type="button" id="replay-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Replay Tour</button>
+        </div>
+      </div>
+
+      <div class="danger-card" id="account-data-actions">
         <div class="section-head"><h2 style="color:var(--red);">Data Portability &amp; Danger Zone</h2></div>
         <div class="danger-row">
           <div>
@@ -801,49 +937,6 @@
       </div>
     </div>
   </main>
-</div>
-
-<!-- NEW TAX YEAR MODAL -->
-<div class="modal-backdrop" id="new-job-modal" onclick="if(event.target===this) closeNewJobModal()">
-  <div class="modal-box">
-    <h3 style="margin-bottom:14px;">Create Tax Year Workspace</h3>
-    <form onsubmit="createNewJob(event)">
-      <div class="field"><label for="nj-year">Tax Year</label><select id="nj-year"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2027">2027</option></select></div>
-      <div class="field"><label for="nj-cadence">Cadence</label><select id="nj-cadence"><option value="annual" selected>Full Year (Annual)</option><option value="quarterly">Quarterly</option><option value="monthly">Monthly</option></select></div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeNewJobModal()">Cancel</button>
-        <button type="submit" class="btn btn-blue btn-sm">Create Workspace</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- MANDATORY TERMS & PRIVACY GATE (for Google OAuth / legacy accounts without recorded legal_acceptance) -->
-<div class="modal-backdrop" id="legal-gate-modal" style="z-index:200;">
-  <div class="modal-box" style="max-width:460px;">
-    <h3 style="margin-bottom:8px;">Before You Continue</h3>
-    <p style="font-size:14px;color:var(--muted);margin:0 0 16px;">Please review and accept our current Terms of Service and Privacy Policy to activate your ZeroEffortBooks workspace.</p>
-    <label class="check-row" style="margin:0 0 16px;">
-      <input id="gate-legal-check" type="checkbox">
-      <span>I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
-    </label>
-    <div id="gate-legal-err" class="hidden" style="color:var(--red);font-size:13px;margin:0 0 12px;font-weight:500;"></div>
-    <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
-      <button type="button" class="btn btn-outline btn-sm" onclick="declineLegalGate()">Sign Out</button>
-      <button type="button" id="gate-agree-btn" class="btn btn-blue btn-sm" onclick="acceptLegalGate()">I Agree &amp; Continue</button>
-    </div>
-  </div>
-</div>
-
-<!-- FULL SOURCE PAGE PREVIEW MODAL -->
-<div class="modal-backdrop" id="ocr-page-modal" style="z-index:190;" onclick="if(event.target===this) closeOcrPageModal()">
-  <div class="modal-box" style="max-width:860px;width:95vw;max-height:92vh;overflow:auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 style="margin:0;font-size:18px;" id="ocr-page-title">Source Statement Page</h3>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeOcrPageModal()">Close</button>
-    </div>
-    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page...</div>
-  </div>
 </div>
 
 <!-- DELETE ACCOUNT MODAL -->
@@ -1081,10 +1174,41 @@
   let onlyReview = true;
 
   const DEFAULT_CATEGORIES = [
-    'Gross Receipts / Sales','Advertising & Marketing','Bank & Merchant Fees','Contract Labor',
-    'Insurance','Legal & Professional Services','Meals (50%)','Office Expenses & Software',
-    'Rent or Lease','Repairs & Maintenance','Supplies & Materials','Travel',
-    'Utilities & Telecom','Vehicle & Fuel','Owner Draw / Personal','Inter-Account Transfer','Uncategorized'
+    'Gross Receipts & Sales',
+    'Returns & Allowances',
+    'Cost of Goods Sold',
+    'Other Income',
+    'Advertising',
+    'Car & Truck Expenses',
+    'Commissions & Fees',
+    'Contract Labor (1099-NEC)',
+    'Depletion',
+    'Depreciation & Section 179',
+    'Employee Benefit Programs',
+    'Insurance',
+    'Interest - Mortgage',
+    'Interest - Other',
+    'Interest',
+    'Legal & Professional',
+    'Office Expenses',
+    'Pension & Profit-Sharing',
+    'Rent/Lease - Vehicles & Equipment',
+    'Rent/Lease - Other Property',
+    'Rent or Lease',
+    'Repairs & Maintenance',
+    'Supplies & Materials',
+    'Taxes & Licenses',
+    'Travel',
+    'Meals (50%)',
+    'Utilities',
+    'Wages',
+    'Other Expenses',
+    'Business Use of Home',
+    'Software & Subscriptions',
+    'Bank & Merchant Fees',
+    'Owner Draw / Personal',
+    'Inter-Account Transfer',
+    'Uncategorized'
   ];
 
   function toast(msg) {
@@ -1402,13 +1526,14 @@
       if (jobsList.length > 0) {
         const prefJob = jobsList.find(j => Number(j.tax_year) === Number(prefs.default_tax_year));
         currentJobId = prefJob ? prefJob.id : jobsList[0].id;
-        document.getElementById('job-select').value = currentJobId;
+        const _js = document.getElementById('job-select'); if (_js) _js.value = currentJobId;
         await refreshCurrentJob();
       }
       if (prefs.default_tab && ['overview','uploads','review','exports','account'].includes(prefs.default_tab)) {
         switchTab(prefs.default_tab);
       }
       await loadIdentities();
+      maybeAutoStartTour();
     } catch (err) {
       toast(err.message || 'Could not reach backend API');
     }
@@ -1764,7 +1889,9 @@
   }
 
   function renderJobSelector() {
-    document.getElementById('job-select').innerHTML = jobsList.map(j =>
+    const sel = document.getElementById('job-select');
+    if (!sel) return;
+    sel.innerHTML = jobsList.map(j =>
       `<option value="${escHtml(j.id)}">${escHtml(j.tax_year)} ${escHtml(j.cadence === 'annual' ? 'Full Year' : j.cadence)}</option>`
     ).join('');
   }
@@ -2149,7 +2276,7 @@
     if (res.ok) {
       const j = (await res.json()).job;
       jobsList.unshift(j); renderJobSelector(); currentJobId = j.id;
-      document.getElementById('job-select').value = currentJobId;
+      const _js2 = document.getElementById('job-select'); if (_js2) _js2.value = currentJobId;
       closeNewJobModal(); await refreshCurrentJob();
     }
   }
@@ -2212,6 +2339,319 @@
       switchAuthMode(reqMode);
     }
   })();
+
+  /* =====================================================================
+     Interactive First-Login Spotlight Walkthrough (zero external deps)
+     ===================================================================== */
+  const ZEB_TOUR_STORAGE_KEY = 'zeb_onboarding_tour_completed';
+  const ZEB_TOUR_STEPS = [
+    {
+      tab: 'overview',
+      selectors: ['#onboarding-card', '.kpi-grid'],
+      title: 'Welcome to your bookkeeping workspace',
+      body: 'Track net activity, extracted transactions, and balance verification at a glance. Everything stays strictly bookkeeping-only with encrypted statement storage.'
+    },
+    {
+      tab: 'uploads',
+      selectors: ['#dropzone'],
+      title: 'Upload PDF statements anytime',
+      body: 'Drop bank or credit card PDFs here. Billing detects statement dates automatically — Pay-As-You-Go ($6/statement + $15/100 receipts) or Annual Bundles.'
+    },
+    {
+      tab: 'review',
+      selectors: ['#txns-tbody select', '#panel-review .table-wrap'],
+      title: 'Review Schedule C categories once',
+      body: 'Pick the IRS Schedule C category for any flagged vendor. Your choice auto-saves a rule so future statements categorize automatically.'
+    },
+    {
+      tab: 'review',
+      selectors: ['#approve-format-btn', '#approve-all-ocr-btn'],
+      title: 'Approve layouts & OCR lines',
+      body: 'When a new bank layout appears, click Approve & Save Format so future uploads run with zero AI calls. Use Approve All OCR to clear checked lines in one click.'
+    },
+    {
+      tab: 'exports',
+      selectors: ['.export-grid'],
+      title: 'Download CPA-ready exports',
+      body: 'Export a formatted Excel tax pack (.xlsx), QuickBooks Web Connect (.qbo), or clean CSV ledger (.csv) whenever your review is done.'
+    },
+    {
+      tab: 'exports',
+      selectors: ['#purge-btn'],
+      title: 'Approve & shred raw PDFs',
+      body: 'Once your exports look right, cryptographically overwrite and permanently delete all encrypted PDFs stored in your vault for this workspace.'
+    },
+    {
+      tab: 'account',
+      selectors: ['#connect-drive-btn'],
+      title: 'Optional Google Drive Picker',
+      body: 'Connect only the specific statement files or folders you choose using Google Drive Picker (drive.file scope) — never full-Drive access.'
+    },
+    {
+      tab: 'account',
+      selectors: ['#account-data-actions', '#account-tour-card'],
+      title: 'Data controls & Replay Tour',
+      body: 'Export all your data (.json), shred all vault PDFs, permanently delete your account, or click Replay Tour above anytime to walk through again.'
+    }
+  ];
+
+  let _tourActive = false;
+  let _tourIdx = 0;
+  let _tourPrevFocus = null;
+  let _tourRepositionTimer = null;
+
+  function _tourReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function _tourIsCompleted() {
+    if (!demoMode && clientProfile) {
+      return !!(clientProfile.preferences && clientProfile.preferences.onboarding_tour_completed === true);
+    }
+    try { return localStorage.getItem(ZEB_TOUR_STORAGE_KEY) === 'true'; } catch (_) { return false; }
+  }
+
+  async function _persistTourCompleted() {
+    if (demoMode) {
+      try { localStorage.setItem(ZEB_TOUR_STORAGE_KEY, 'true'); } catch (_) {}
+      return;
+    }
+    if (!clientProfile) return;
+    const mergedPrefs = Object.assign({}, clientProfile.preferences || {}, { onboarding_tour_completed: true });
+    clientProfile.preferences = mergedPrefs;
+    try {
+      const res = await apiFetch('/api/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preferences: mergedPrefs })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.client) clientProfile = data.client;
+      }
+    } catch (_) {}
+  }
+
+  function _resolveTourTarget(step) {
+    for (const sel of step.selectors) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      if (el.classList.contains('hidden')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return el;
+    }
+    return document.getElementById(`panel-${step.tab}`) || document.querySelector('main');
+  }
+
+  function _positionTour() {
+    if (!_tourActive) return;
+    const step = ZEB_TOUR_STEPS[_tourIdx];
+    const target = _resolveTourTarget(step);
+    const spot = document.getElementById('zeb-tour-spotlight');
+    const tip = document.getElementById('zeb-tour-tooltip');
+    if (!target || !spot || !tip) return;
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isNarrow = vw <= 640;
+
+    // Spotlight rect clamped nicely to viewport
+    const sx = Math.max(4, r.left - pad);
+    const sy = Math.max(4, r.top - pad);
+    const sw = Math.min(vw - 8 - sx, Math.max(24, r.width + pad * 2));
+    const sh = Math.min(vh - 8 - sy, Math.max(24, r.height + pad * 2));
+    spot.style.left = `${Math.round(sx)}px`;
+    spot.style.top = `${Math.round(sy)}px`;
+    spot.style.width = `${Math.round(sw)}px`;
+    spot.style.height = `${Math.round(sh)}px`;
+    spot.style.opacity = '1';
+
+    // Measure tooltip after content is set
+    const tipRect = tip.getBoundingClientRect();
+    const tw = tipRect.width || Math.min(356, vw - 24);
+    const th = tipRect.height || 185;
+    const gap = 14;
+    const margin = 12;
+
+    let tx, ty;
+    if (isNarrow) {
+      // Mobile: center horizontally and anchor above or below target without clipping
+      tx = Math.max(margin, Math.round((vw - tw) / 2));
+      const spaceBelow = vh - (sy + sh) - margin;
+      const spaceAbove = sy - margin;
+      if (spaceBelow >= th + gap) {
+        ty = sy + sh + gap;
+      } else if (spaceAbove >= th + gap) {
+        ty = sy - th - gap;
+      } else {
+        ty = Math.max(margin, vh - th - margin);
+      }
+    } else {
+      // Desktop: prefer below, then above, then right, then left, always clamped inside viewport
+      const centerX = sx + sw / 2 - tw / 2;
+      if (vh - (sy + sh) >= th + gap + margin) {
+        ty = sy + sh + gap;
+        tx = centerX;
+      } else if (sy >= th + gap + margin) {
+        ty = sy - th - gap;
+        tx = centerX;
+      } else if (vw - (sx + sw) >= tw + gap + margin) {
+        tx = sx + sw + gap;
+        ty = sy + sh / 2 - th / 2;
+      } else if (sx >= tw + gap + margin) {
+        tx = sx - tw - gap;
+        ty = sy + sh / 2 - th / 2;
+      } else {
+        tx = vw - tw - margin;
+        ty = vh - th - margin;
+      }
+      tx = Math.max(margin, Math.min(vw - tw - margin, Math.round(tx)));
+      ty = Math.max(margin, Math.min(vh - th - margin, Math.round(ty)));
+    }
+
+    tip.style.left = `${Math.round(tx)}px`;
+    tip.style.top = `${Math.round(ty)}px`;
+    tip.style.opacity = '1';
+  }
+
+  function _renderTourStep(idx) {
+    _tourIdx = Math.max(0, Math.min(ZEB_TOUR_STEPS.length - 1, idx));
+    const step = ZEB_TOUR_STEPS[_tourIdx];
+    switchTab(step.tab);
+
+    document.getElementById('zeb-tour-step').textContent = `Step ${_tourIdx + 1} of ${ZEB_TOUR_STEPS.length}`;
+    document.getElementById('zeb-tour-title').textContent = step.title;
+    document.getElementById('zeb-tour-body').textContent = step.body;
+
+    const backBtn = document.getElementById('zeb-tour-back');
+    const nextBtn = document.getElementById('zeb-tour-next');
+    backBtn.style.visibility = _tourIdx === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = _tourIdx === ZEB_TOUR_STEPS.length - 1 ? 'Done' : 'Next';
+
+    const dots = document.getElementById('zeb-tour-dots');
+    dots.innerHTML = ZEB_TOUR_STEPS.map((_, i) =>
+      `<span class="zeb-tour-dot${i === _tourIdx ? ' active' : (i < _tourIdx ? ' done' : '')}"></span>`
+    ).join('');
+
+    const target = _resolveTourTarget(step);
+    if (target && target.scrollIntoView) {
+      target.scrollIntoView({
+        behavior: _tourReducedMotion() ? 'auto' : 'smooth',
+        block: 'center',
+        inline: 'nearest'
+      });
+    }
+
+    // Reposition twice so smooth scroll & tab layout settle cleanly
+    requestAnimationFrame(() => _positionTour());
+    clearTimeout(_tourRepositionTimer);
+    _tourRepositionTimer = setTimeout(_positionTour, _tourReducedMotion() ? 20 : 280);
+  }
+
+  function startOnboardingTour(manual = false) {
+    const appView = document.getElementById('app-view');
+    if (!appView || appView.classList.contains('hidden')) return;
+    if (!manual && _tourIsCompleted()) return;
+
+    _tourPrevFocus = document.activeElement;
+    wireTourEvents();
+    _tourActive = true;
+    const layer = document.getElementById('zeb-tour-layer');
+    layer.hidden = false;
+    _renderTourStep(0);
+    setTimeout(() => {
+      const tip = document.getElementById('zeb-tour-tooltip');
+      if (tip) tip.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function endOnboardingTour(markDone = true) {
+    if (!_tourActive) return;
+    _tourActive = false;
+    clearTimeout(_tourRepositionTimer);
+    const layer = document.getElementById('zeb-tour-layer');
+    if (layer) layer.hidden = true;
+    if (markDone) _persistTourCompleted();
+    if (_tourPrevFocus && typeof _tourPrevFocus.focus === 'function') {
+      try { _tourPrevFocus.focus({ preventScroll: true }); } catch (_) {}
+    }
+    _tourPrevFocus = null;
+  }
+
+  function maybeAutoStartTour() {
+    if (demoMode) return;
+    if (!_tourIsCompleted()) {
+      setTimeout(() => startOnboardingTour(false), 350);
+    }
+  }
+
+  function wireTourEvents() {
+    if (window._zebTourWired) return;
+    window._zebTourWired = true;
+    const back = document.getElementById('zeb-tour-back');
+    const next = document.getElementById('zeb-tour-next');
+    const skip = document.getElementById('zeb-tour-skip');
+    const closeX = document.getElementById('zeb-tour-close');
+    const catcher = document.getElementById('zeb-tour-catcher');
+
+    if (back) back.addEventListener('click', () => { if (_tourIdx > 0) _renderTourStep(_tourIdx - 1); });
+    if (next) next.addEventListener('click', () => {
+      if (_tourIdx < ZEB_TOUR_STEPS.length - 1) _renderTourStep(_tourIdx + 1);
+      else endOnboardingTour(true);
+    });
+    if (skip) skip.addEventListener('click', () => endOnboardingTour(true));
+    if (closeX) closeX.addEventListener('click', () => endOnboardingTour(true));
+    if (catcher) catcher.addEventListener('click', () => endOnboardingTour(true));
+
+    window.addEventListener('resize', () => { if (_tourActive) _positionTour(); });
+    window.addEventListener('scroll', () => { if (_tourActive) _positionTour(); }, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (!_tourActive) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        endOnboardingTour(true);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (_tourIdx < ZEB_TOUR_STEPS.length - 1) _renderTourStep(_tourIdx + 1);
+        else endOnboardingTour(true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (_tourIdx > 0) _renderTourStep(_tourIdx - 1);
+      } else if (e.key === 'Enter' && document.activeElement === document.getElementById('zeb-tour-tooltip')) {
+        e.preventDefault();
+        if (_tourIdx < ZEB_TOUR_STEPS.length - 1) _renderTourStep(_tourIdx + 1);
+        else endOnboardingTour(true);
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireTourEvents);
+  else wireTourEvents();
+
 </script>
+
+<!-- INTERACTIVE SPOTLIGHT WALKTHROUGH -->
+<div id="zeb-tour-layer" class="zeb-tour-layer" hidden>
+  <div id="zeb-tour-catcher" class="zeb-tour-catcher" aria-hidden="true"></div>
+  <div id="zeb-tour-spotlight" class="zeb-tour-spotlight" aria-hidden="true"></div>
+  <div id="zeb-tour-tooltip" class="zeb-tour-tooltip" role="dialog" aria-modal="false" aria-labelledby="zeb-tour-title" aria-describedby="zeb-tour-body" tabindex="-1">
+    <div class="zeb-tour-meta">
+      <span id="zeb-tour-step" class="zeb-tour-step">Step 1 of 8</span>
+      <button type="button" id="zeb-tour-close" class="zeb-tour-skip-x" aria-label="Skip tour">&times;</button>
+    </div>
+    <h3 id="zeb-tour-title" class="zeb-tour-title"></h3>
+    <p id="zeb-tour-body" class="zeb-tour-body"></p>
+    <div id="zeb-tour-dots" class="zeb-tour-dots" aria-hidden="true"></div>
+    <div class="zeb-tour-actions">
+      <button type="button" id="zeb-tour-skip" class="zeb-tour-link">Skip tour</button>
+      <div class="zeb-tour-nav">
+        <button type="button" id="zeb-tour-back" class="btn btn-outline btn-sm">Back</button>
+        <button type="button" id="zeb-tour-next" class="btn btn-blue btn-sm">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
