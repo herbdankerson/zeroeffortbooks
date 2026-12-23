@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /tutorial.html
+Allow: /terms.html
+Allow: /privacy.html
+
+Sitemap: https://zeroeffortbooks.com/sitemap.xml

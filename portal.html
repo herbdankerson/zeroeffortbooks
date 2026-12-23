@@ -504,6 +504,33 @@
 
     <!-- OVERVIEW TAB -->
     <div id="panel-overview" class="stack">
+      <div id="onboarding-card" class="card hidden" style="background:#EFF6FF;border:1px solid #BFDBFE;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h2 style="color:#0B1B34;margin:0 0 2px;">Welcome! Getting Started in 4 Steps</h2>
+            <p style="font-size:13px;color:#475569;margin:0;">You are in a <strong>Free Preview</strong> workspace until a paid plan covers your statement dates.</p>
+          </div>
+          <a href="tutorial.html" target="_blank" class="btn btn-outline btn-sm" style="background:#FFFFFF;">Full Tutorial &rarr;</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:13px;color:#1E3A8A;">
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>1. Plan &amp; Profile</strong><br>
+            <span style="color:#475569;">Set business details in <a href="#" onclick="switchTab('settings');return false;" style="color:var(--blue);font-weight:600;">Account &amp; Data</a>.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>2. Upload Statements</strong><br>
+            <span style="color:#475569;">Drop PDFs in <a href="#" onclick="switchTab('uploads');return false;" style="color:var(--blue);font-weight:600;">Uploads</a> or link Google Drive.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>3. Review &amp; Approve</strong><br>
+            <span style="color:#475569;">Confirm categories in <a href="#" onclick="switchTab('review');return false;" style="color:var(--blue);font-weight:600;">Needs Review</a>.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>4. Export &amp; Shred</strong><br>
+            <span style="color:#475569;">Download Excel/QBO/CSV in <a href="#" onclick="switchTab('exports');return false;" style="color:var(--blue);font-weight:600;">Exports</a>.</span>
+          </div>
+        </div>
+      </div>
       <div class="kpi-grid">
         <div class="card">
           <div class="kpi-label">Net Activity (Excl. Transfers)</div>
@@ -663,7 +690,7 @@
 
       <div class="two-col">
         <div class="card">
-          <div class="section-head"><h2>Profile &amp; Portal Preferences</h2><span class="badge badge-blue">Stored in Postgres</span></div>
+          <div class="section-head"><h2>Profile &amp; Portal Preferences</h2><span class="badge badge-blue">Account Synced</span></div>
           <form onsubmit="saveProfileAndPrefs(event)">
             <div class="field"><label for="p-name">Full Name</label><input id="p-name" type="text"></div>
             <div class="field"><label for="p-biz">Business Name</label><input id="p-biz" type="text"></div>
@@ -1765,6 +1792,11 @@
     const vStatus = job.vault_status || (rawCount > 0 ? 'encrypted' : 'empty');
     document.getElementById('kpi-vault-sub').textContent = `Status: ${vStatus.charAt(0).toUpperCase() + vStatus.slice(1)}`;
 
+    const onb = document.getElementById('onboarding-card');
+    if (onb) {
+      const showOnb = !demoMode && (!files || files.length === 0) && Number(summary.total_txns || 0) === 0;
+      onb.classList.toggle('hidden', !showOnb);
+    }
     const ftb = document.getElementById('files-tbody');
     if (!files || !files.length) {
       ftb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet.</td></tr>';

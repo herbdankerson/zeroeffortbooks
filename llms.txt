@@ -1,0 +1,35 @@
+# ZeroEffortBooks
+
+> ZeroEffortBooks is an automated bookkeeping cleanup, reconciliation, and tax-category reporting service for small businesses, freelancers, and solo CPAs. It processes bank and credit card statement PDFs and delivers Excel (.xlsx), CSV (.csv), and QuickBooks Web Connect (.qbo) outputs with penny-exact balance tie-out.
+
+## Scope & Important Disclaimers
+- **Bookkeeping-only service**: ZeroEffortBooks does NOT provide CPA, tax, legal, or accounting advice and does NOT prepare or file federal or state tax returns.
+- **Human review**: Clients review and approve final transaction categorizations prior to tax filing.
+- **Contact**: hello@zeroeffortbooks.com (Sarasota, FL).
+
+## Privacy, Security & Data Handling
+- **No third-party bookkeeping subscription required**: No QuickBooks, Xero, or AI subscription needed to use ZeroEffortBooks.
+- **Local-first processing & PII stripping**: Recognized digital bank formats process deterministically without LLM calls. When OCR or AI escalation is required for scanned or unfamiliar formats, personally identifiable information (PII) and account numbers are stripped before calling the AI API.
+- **Encrypted PDF vault & auto-shred**: Uploaded statements are stored encrypted at rest and permanently shredded upon client approval (`Approve & Shred PDFs`) or via `Purge All Vault PDFs`.
+- **Self-serve data portability & deletion**: Clients can export all stored account data as JSON (`Account & Data -> Export My Data`) or permanently delete their account, vault files, and auth identity directly inside the Client Portal.
+- **Compliance posture**: ZeroEffortBooks does not claim third-party certifications (such as SOC 2, HIPAA, or ISO 27001) that have not been independently audited.
+
+## Pricing
+- **2024–2026 (Full-Year Cleanups, one-time flat payment)**:
+  - Starter (1–2 accounts, up to 250 legible receipts/yr): $250/yr
+  - Growth (3–5 accounts, up to 500 legible receipts/yr): $500/yr
+  - Extra accounts (6+): +$50/yr per account over 5
+  - Extra receipt pack: +$100/yr
+- **2027 Autopilot (Annual / Quarterly / Monthly)**:
+  - Starter: $250/yr, $75/qtr, or $29/mo
+  - Growth: $500/yr, $150/qtr, or $55/mo
+  - Extra accounts (over 5): +$50/yr, +$15/qtr, or +$5/mo each
+  - Extra receipt pack: +$100/yr, +$30/qtr, or +$10/mo
+- **Payments**: Processed through Square. Full-year cleanup packages are refundable if canceled before statement processing begins; recurring plans can be canceled before the next billing cycle.
+
+## Key Pages
+- [Home & Pricing Calculator](https://zeroeffortbooks.com/)
+- [Customer Onboarding & Tutorial](https://zeroeffortbooks.com/tutorial.html)
+- [Client Portal](https://zeroeffortbooks.com/portal.html)
+- [Terms of Service & EULA](https://zeroeffortbooks.com/terms.html)
+- [Privacy Policy](https://zeroeffortbooks.com/privacy.html)
