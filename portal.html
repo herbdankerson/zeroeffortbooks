@@ -1692,11 +1692,15 @@
         const _js = document.getElementById('job-select'); if (_js) _js.value = currentJobId;
         await refreshCurrentJob();
       }
-      if (prefs.default_tab && ['overview','uploads','review','exports','billing','account'].includes(prefs.default_tab)) {
-        switchTab(prefs.default_tab);
+      const targetTab = consumeTargetTab();
+      const initialTab = targetTab || ((prefs.default_tab && VALID_PORTAL_TABS.includes(prefs.default_tab)) ? prefs.default_tab : null);
+      if (initialTab) {
+        switchTab(initialTab);
       }
       await loadIdentities();
-      maybeAutoStartTour();
+      if (!targetTab) {
+        maybeAutoStartTour();
+      }
     } catch (err) {
       toast(err.message || 'Could not reach backend API');
     }
@@ -2466,6 +2470,48 @@
     if (res.ok) { const d = await res.json(); toast(`Shredded ${d.files_shredded} PDF(s).`); await refreshCurrentJob(); }
   }
 
+  const VALID_PORTAL_TABS = ['overview','uploads','review','exports','billing','account'];
+  const VALID_BILLING_PLANS = ['payg','annual'];
+  const ZEB_TARGET_TAB_KEY = 'zeb_target_tab';
+  const ZEB_TARGET_PLAN_KEY = 'zeb_target_plan';
+
+  function captureRouteTargetFromUrl() {
+    try {
+      const qp = new URLSearchParams(window.location.search || '');
+      const rawHash = (window.location.hash || '').replace(/^#/, '');
+      const isOAuthHash = rawHash.includes('access_token=') || rawHash.includes('error=') || rawHash.includes('error_description=');
+      const hashTab = (!isOAuthHash && rawHash) ? rawHash.toLowerCase() : '';
+      const qTab = (qp.get('tab') || '').toLowerCase();
+      const qPlan = (qp.get('plan') || '').toLowerCase();
+
+      const validPlan = VALID_BILLING_PLANS.includes(qPlan) ? qPlan : null;
+      if (validPlan) sessionStorage.setItem(ZEB_TARGET_PLAN_KEY, validPlan);
+
+      const validTab = VALID_PORTAL_TABS.includes(qTab) ? qTab : (VALID_PORTAL_TABS.includes(hashTab) ? hashTab : (validPlan ? 'billing' : null));
+      if (validTab) sessionStorage.setItem(ZEB_TARGET_TAB_KEY, validTab);
+    } catch (_) {}
+  }
+
+  function consumeTargetTab() {
+    try {
+      const t = (sessionStorage.getItem(ZEB_TARGET_TAB_KEY) || '').toLowerCase();
+      sessionStorage.removeItem(ZEB_TARGET_TAB_KEY);
+      return VALID_PORTAL_TABS.includes(t) ? t : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function consumeTargetPlan() {
+    try {
+      const p = (sessionStorage.getItem(ZEB_TARGET_PLAN_KEY) || '').toLowerCase();
+      sessionStorage.removeItem(ZEB_TARGET_PLAN_KEY);
+      return VALID_BILLING_PLANS.includes(p) ? p : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function switchTab(tab) {
     ['overview','uploads','review','exports','billing','account'].forEach(t => {
       document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
@@ -2528,6 +2574,7 @@
   }
 
   (async function init() {
+    captureRouteTargetFromUrl();
     const qp = new URLSearchParams(window.location.search);
     const reqMode = qp.get('mode');
     const wantsDemo = qp.get('demo') === '1';
@@ -2915,7 +2962,9 @@
     const histEl = document.getElementById('billing-history-list');
 
     if (demoMode) {
-      document.getElementById('bm-radio-annual').checked = true;
+      const requestedPlan = consumeTargetPlan();
+      if (requestedPlan === 'payg') document.getElementById('bm-radio-payg').checked = true;
+      else document.getElementById('bm-radio-annual').checked = true;
       onBillingModeUiChange();
       if (badge) badge.textContent = 'Demo Preview';
       document.getElementById('bp-paid-years').textContent = '2026 (demo)';
@@ -2941,6 +2990,12 @@
       } else {
         document.getElementById('bm-radio-payg').checked = true;
         if (badge) { badge.textContent = 'Free Preview'; badge.className = 'badge badge-slate'; }
+      }
+      const requestedPlan = consumeTargetPlan();
+      if (requestedPlan === 'annual') {
+        document.getElementById('bm-radio-annual').checked = true;
+      } else if (requestedPlan === 'payg') {
+        document.getElementById('bm-radio-payg').checked = true;
       }
       onBillingModeUiChange();
 
