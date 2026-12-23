@@ -88,7 +88,7 @@
       const val = resolvePath(cfg, path);
       if (val === undefined || val === null) return;
       // Defense-in-depth: never render private ops-mcp endpoint
-      if (typeof val === 'string' && val.includes('ops-mcp.zeroeffortbooks.com')) return;
+      if (typeof val === 'string' && val.includes('ops-mcp.')) return;
       const text = Array.isArray(val) ? val.join(', ') : String(val);
       el.textContent = text;
       if (el.tagName === 'A') {
