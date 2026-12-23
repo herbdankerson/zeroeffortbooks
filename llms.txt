@@ -1,39 +1,27 @@
 # ZeroEffortBooks
 
-> ZeroEffortBooks is an automated bookkeeping cleanup, reconciliation, and tax-category reporting service for small businesses, freelancers, and solo CPAs. It processes bank and credit card statement PDFs and delivers Excel (.xlsx), CSV (.csv), and QuickBooks Web Connect (.qbo) outputs with penny-exact balance tie-out.
+> Automated bookkeeping software that converts bank, credit card, and Cash App PDF statements into IRS Schedule C-ready Excel (.xlsx), QuickBooks (.qbo), and CSV files. Bookkeeping software only — not a CPA firm or tax advisor.
 
-## Scope & Important Disclaimers
-- **Bookkeeping-only service**: ZeroEffortBooks does NOT provide CPA, tax, legal, or accounting advice and does NOT prepare or file federal or state tax returns.
-- **Human review**: Clients review and approve final transaction categorizations prior to tax filing.
-- **Contact**: hello@zeroeffortbooks.com (Sarasota, FL).
+## Pricing (USD)
+- Pay-As-You-Go: $10 first statement per new unique account, then $6 per repeat statement on that account (deduplicated by detected statement date period).
+- Annual Plan: $59 per account per year (saves $17/yr vs. 12 monthly PAYG statements at $76/yr). Unpaid tax years are never processed silently.
+- Receipts (tiered): $15 per 100 receipts for the first 200 receipts, then $10 per 100 receipts after 200.
+- Billing rules: No automatic monthly billing (off by default).
 
-## Privacy, Security & Data Handling
-- **No third-party bookkeeping subscription required**: No QuickBooks, Xero, or AI subscription needed to use ZeroEffortBooks.
-- **Local-first processing & PII stripping**: Recognized digital bank formats process deterministically without LLM calls. When OCR or AI escalation is required for scanned or unfamiliar formats, personally identifiable information (PII) and account numbers are stripped before calling the AI API.
-- **Encrypted PDF vault & auto-shred**: Uploaded statements are stored encrypted at rest and permanently shredded upon client approval (`Approve & Shred PDFs`) or via `Purge All Vault PDFs`.
-- **Self-serve data portability & deletion**: Clients can export all stored account data as JSON (`Account & Data -> Export My Data`) or permanently delete their account, vault files, and auth identity directly inside the Client Portal.
-- **Compliance posture**: ZeroEffortBooks does not claim third-party certifications (such as SOC 2, HIPAA, or ISO 27001) that have not been independently audited.
-
-## Pricing
-Two clear options are available:
-- **Option B — Pay-As-You-Go (no upfront annual floor)**:
-  - **$6 per statement** + **$15 per 100 receipts**, billed by detected statement dates per account.
-- **Option C — Annual Bundles (best value for steady volume)**:
-  - **2024–2026 (Full-Year Cleanups, one-time flat payment)**:
-    - Starter (1–2 accounts, up to 250 legible receipts/yr): $250/yr
-    - Growth (3–5 accounts, up to 500 legible receipts/yr): $500/yr
-    - Extra accounts (6+): +$50/yr per account over 5
-    - Extra receipt pack: +$100/yr
-  - **2027 Autopilot (Annual / Quarterly / Monthly)**:
-    - Starter: $250/yr, $75/qtr, or $29/mo
-    - Growth: $500/yr, $150/qtr, or $55/mo
-    - Extra accounts (over 5): +$50/yr, +$15/qtr, or +$5/mo each
-    - Extra receipt pack: +$100/yr, +$30/qtr, or +$10/mo
-- **Payments**: Processed through Square. Full-year cleanup packages are refundable if canceled before statement processing begins; recurring plans can be canceled before the next billing cycle.
-
-## Key Pages
-- [Home & Pricing Calculator](https://zeroeffortbooks.com/)
-- [Customer Onboarding & Tutorial](https://zeroeffortbooks.com/tutorial.html)
-- [Client Portal](https://zeroeffortbooks.com/portal.html)
-- [Terms of Service & EULA](https://zeroeffortbooks.com/terms.html)
+## Pages
+- [Overview](https://zeroeffortbooks.com/): Main product overview and workflow directory.
+- [Pricing & Estimator](https://zeroeffortbooks.com/pricing.html): Interactive Pay-As-You-Go vs. Annual ($59/account/yr) calculator and billing rules.
+- [Bank Statement PDF to CSV & Excel](https://zeroeffortbooks.com/bank-statement-to-csv.html): Converting bank/card PDFs to CSV and Excel.
+- [Cash App Statements to Schedule C](https://zeroeffortbooks.com/cash-app-statements.html): Converting monthly Cash App PDFs into IRS Schedule C categories.
+- [QuickBooks (.qbo) Export](https://zeroeffortbooks.com/quickbooks-qbo-export.html): Generating standard OFX/QBO Web Connect files from PDFs.
+- [FAQ](https://zeroeffortbooks.com/faq.html): Pricing, privacy, PDF encryption/shredding, OCR handling, and billing rules.
+- [How It Works & Tutorial](https://zeroeffortbooks.com/tutorial.html): Step-by-step client guide.
+- [Client Portal](https://zeroeffortbooks.com/portal.html): Authenticated upload, review, export, billing, and vault shredding portal.
+- [Terms of Service](https://zeroeffortbooks.com/terms.html)
 - [Privacy Policy](https://zeroeffortbooks.com/privacy.html)
+
+## Processing & Privacy
+- Clean digital PDFs are parsed locally with zero AI calls via verified format specs.
+- Scanned or sparse-text PDFs fall back to local Tesseract OCR with cropped side-by-side human review inside Needs Review.
+- Uploaded PDFs are encrypted at rest during processing and cryptographically overwritten and deleted when purged by the user.
+- Contact: hello@zeroeffortbooks.com

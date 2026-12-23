@@ -605,6 +605,9 @@
         <button type="button" class="nav-item" data-tab="exports" onclick="switchTab('exports')">
           <span>Exports &amp; Vault</span>
         </button>
+        <button type="button" class="nav-item" data-tab="billing" onclick="switchTab('billing')">
+          <span>Billing &amp; Payments</span>
+        </button>
         <button type="button" class="nav-item" data-tab="account" onclick="switchTab('account')">
           <span>Account &amp; Data</span>
         </button>
@@ -789,6 +792,113 @@
             <p>Cryptographically overwrite and permanently delete all encrypted raw PDFs stored for the currently selected tax year.</p>
           </div>
           <button type="button" id="purge-btn" class="btn btn-danger" onclick="purgeVault()">Approve &amp; Shred PDFs</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- BILLING & PAYMENTS TAB -->
+    <div id="panel-billing" class="stack hidden">
+      <div class="card" id="billing-plan-card">
+        <div class="section-head">
+          <div>
+            <h2>Choose Your Plan</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Select Pay-As-You-Go or Annual ($59/account/year). Never auto-billed monthly.</p>
+          </div>
+          <span id="billing-mode-badge" class="badge badge-slate">Free Preview</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px;" role="radiogroup" aria-label="Billing mode">
+          <label id="bm-card-payg" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
+            <input type="radio" name="billing_mode" id="bm-radio-payg" value="payg" onchange="onBillingModeUiChange()">
+            <span>
+              <strong style="color:var(--navy);display:block;">Pay-As-You-Go</strong>
+              <span style="font-size:13px;color:var(--muted);">$10 first statement per account, then $6 repeat statement. Duplicate periods never double-charged.</span>
+            </span>
+          </label>
+          <label id="bm-card-annual" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
+            <input type="radio" name="billing_mode" id="bm-radio-annual" value="annual" onchange="onBillingModeUiChange()">
+            <span>
+              <strong style="color:var(--navy);display:block;">Annual ($59 / account / year)</strong>
+              <span style="font-size:13px;color:var(--muted);">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers only the tax year(s) you explicitly select.</span>
+            </span>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px;">
+          <div class="field" style="margin:0;">
+            <label for="bm-accounts">Accounts to cover</label>
+            <input id="bm-accounts" type="number" min="1" max="50" value="1" oninput="updateBillingQuote()">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="bm-receipts">Receipts (optional)</label>
+            <input id="bm-receipts" type="number" min="0" max="10000" step="50" value="0" oninput="updateBillingQuote()">
+          </div>
+        </div>
+
+        <div id="bm-years-wrap" class="field">
+          <label>Tax Year(s) to Cover on Annual</label>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--navy);">
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2024" onchange="updateBillingQuote()"> 2024</label>
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2025" onchange="updateBillingQuote()"> 2025</label>
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2026" checked onchange="updateBillingQuote()"> 2026</label>
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2027" onchange="updateBillingQuote()"> 2027</label>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
+          <div>
+            <div style="font-size:12.5px;color:var(--muted);">Estimated Charge (receipts: $15/100 first 200, then $10/100)</div>
+            <strong id="bm-quote-total" class="num" style="font-size:20px;color:var(--navy);">$10.00</strong>
+            <span id="bm-quote-detail" style="font-size:12.5px;color:var(--muted);margin-left:8px;"></span>
+          </div>
+          <button type="button" id="bm-save-btn" class="btn btn-blue btn-sm" onclick="saveBillingModeChoice()">Save Plan Choice</button>
+        </div>
+      </div>
+
+      <div class="card" id="billing-paid-card">
+        <div class="section-head">
+          <h2>What You&rsquo;ve Paid For</h2>
+          <span id="billing-autobill-badge" class="badge badge-teal">Auto-bill monthly: Off</span>
+        </div>
+        <div id="billing-summary-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;">
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Paid Tax Years</div>
+            <strong id="bp-paid-years" style="font-size:16px;color:var(--navy);">None yet</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Billed Accounts</div>
+            <strong id="bp-accts-count" class="num" style="font-size:16px;color:var(--navy);">0</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Billed Statements</div>
+            <strong id="bp-stmts-count" class="num" style="font-size:16px;color:var(--navy);">0</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Receipts Used / Left</div>
+            <strong id="bp-receipts" class="num" style="font-size:16px;color:var(--navy);">0 / 0</strong>
+          </div>
+        </div>
+        <div id="billing-history-list" style="font-size:13.5px;color:var(--muted);">No charges or billed statement periods recorded yet.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><h2>How &amp; When You&rsquo;re Charged</h2></div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6;">
+            <li><strong>Pay-As-You-Go:</strong> $10 for the first statement on each new account, then $6 per repeat statement. Detected date periods are deduplicated automatically.</li>
+            <li><strong>Annual ($59/account/yr):</strong> Prepaid per account and tax year you pick. Statements for unpaid years return a clear pause notice and are never processed silently.</li>
+            <li><strong>No monthly auto-billing:</strong> Automatic monthly charging is off by default and never enabled without your explicit opt-in.</li>
+          </ul>
+        </div>
+        <div class="card" id="billing-card-setup">
+          <div class="section-head">
+            <h2>Payment Method / Card Setup</h2>
+            <span id="billing-paymode-badge" class="badge badge-amber">Sandbox</span>
+          </div>
+          <p id="billing-paymode-note" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;">
+            Square Checkout is currently running in <strong>sandbox mode</strong>. No real card is stored or charged here. When live Square Checkout is enabled, this section connects directly to Square to complete payments and manage your payment method.
+          </p>
         </div>
       </div>
     </div>
@@ -1571,7 +1681,7 @@
         const _js = document.getElementById('job-select'); if (_js) _js.value = currentJobId;
         await refreshCurrentJob();
       }
-      if (prefs.default_tab && ['overview','uploads','review','exports','account'].includes(prefs.default_tab)) {
+      if (prefs.default_tab && ['overview','uploads','review','exports','billing','account'].includes(prefs.default_tab)) {
         switchTab(prefs.default_tab);
       }
       await loadIdentities();
@@ -2342,7 +2452,7 @@
   }
 
   function switchTab(tab) {
-    ['overview','uploads','review','exports','account'].forEach(t => {
+    ['overview','uploads','review','exports','billing','account'].forEach(t => {
       document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
       const btn = document.querySelector(`.nav-item[data-tab="${t}"]`);
       if (btn) btn.classList.toggle('active', t === tab);
@@ -2352,10 +2462,12 @@
       uploads: ['Upload Statements', 'Drop PDF statements for instant extraction and reconciliation.'],
       review: ['Needs Review', 'Confirm flagged vendors once so future statements categorize automatically.'],
       exports: ['Exports & Vault', 'Download CPA-ready packs and shred raw PDFs upon approval.'],
+      billing: ['Billing & Payments', 'Choose Pay-As-You-Go or Annual ($59/account/yr), see what you paid for, and review charge timing.'],
       account: ['Account & Data', 'Manage your profile, Postgres preferences, linked logins, legal agreements, and data deletion.']
     };
     document.getElementById('page-title').textContent = titles[tab][0];
     document.getElementById('page-subtitle').textContent = titles[tab][1];
+    if (tab === 'billing' && typeof loadBillingTab === 'function') loadBillingTab();
   }
 
   function openNewJobModal() { if (!demoMode) document.getElementById('new-job-modal').classList.add('open'); }
@@ -2448,7 +2560,7 @@
       tab: 'uploads',
       selectors: ['#dropzone'],
       title: 'Upload PDF statements anytime',
-      body: 'Drop bank or credit card PDFs here. Billing detects statement dates automatically — Pay-As-You-Go ($6/statement + $15/100 receipts) or Annual Bundles.'
+      body: 'Drop bank, credit card, or Cash App PDFs here. Clean PDFs parse locally; scanned or sparse pages run local Tesseract OCR with cropped side-by-side review.'
     },
     {
       tab: 'review',
@@ -2473,6 +2585,18 @@
       selectors: ['#purge-btn'],
       title: 'Approve & shred raw PDFs',
       body: 'Once your exports look right, cryptographically overwrite and permanently delete all encrypted PDFs stored in your vault for this workspace.'
+    },
+    {
+      tab: 'billing',
+      selectors: ['#billing-plan-card'],
+      title: 'Choose Pay-As-You-Go or Annual',
+      body: 'Pick Pay-As-You-Go ($10 first / $6 repeat statement per account) or Annual ($59/account/yr, saves $17/yr). Receipts are $15/100 (first 200), then $10/100.'
+    },
+    {
+      tab: 'billing',
+      selectors: ['#billing-paid-card', '#billing-card-setup'],
+      title: 'Billing, history & charge timing',
+      body: 'See paid tax years, billed statement counts, receipts used, and Square Checkout card setup here. Unpaid years on Annual are blocked cleanly — never auto-billed monthly.'
     },
     {
       tab: 'account',
@@ -2721,6 +2845,162 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireTourEvents);
   else wireTourEvents();
+
+
+  /* =====================================================================
+     Billing & Payments Tab (PAYG vs. Annual $59/acct/yr + Tiered Receipts)
+     ===================================================================== */
+  function _calcTieredReceiptsCents(n) {
+    const packs = Math.max(0, Math.ceil((parseInt(n || 0, 10) || 0) / 100));
+    const t1 = Math.min(packs, 2);
+    const t2 = Math.max(0, packs - 2);
+    return t1 * 1500 + t2 * 1000;
+  }
+
+  function _getSelectedBillingMode() {
+    const rAnn = document.getElementById('bm-radio-annual');
+    return (rAnn && rAnn.checked) ? 'annual' : 'payg';
+  }
+
+  function onBillingModeUiChange() {
+    const mode = _getSelectedBillingMode();
+    const cPayg = document.getElementById('bm-card-payg');
+    const cAnn = document.getElementById('bm-card-annual');
+    const yrsWrap = document.getElementById('bm-years-wrap');
+    if (cPayg) cPayg.style.borderColor = mode === 'payg' ? '#1D5BFF' : '#E2E8F0';
+    if (cAnn) cAnn.style.borderColor = mode === 'annual' ? '#1D5BFF' : '#E2E8F0';
+    if (yrsWrap) yrsWrap.classList.toggle('hidden', mode !== 'annual');
+    updateBillingQuote();
+  }
+
+  function updateBillingQuote() {
+    const mode = _getSelectedBillingMode();
+    const accts = Math.max(1, parseInt(document.getElementById('bm-accounts')?.value || '1', 10));
+    const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts')?.value || '0', 10));
+    const years = Array.from(document.querySelectorAll('.bm-year-cb:checked')).map(cb => Number(cb.value));
+    const yrCount = Math.max(1, years.length);
+    const rcptCents = _calcTieredReceiptsCents(rcpts);
+    const stmtCents = mode === 'annual' ? (accts * yrCount * 5900) : (accts * 1000);
+    const totalEl = document.getElementById('bm-quote-total');
+    const detailEl = document.getElementById('bm-quote-detail');
+    if (totalEl) totalEl.textContent = fmtMoney(stmtCents + rcptCents);
+    if (detailEl) {
+      detailEl.textContent = mode === 'annual'
+        ? `${accts} acct × ${yrCount} yr × $59 + ${fmtMoney(rcptCents)} receipts`
+        : `${accts} first stmt × $10 ($6 each repeat) + ${fmtMoney(rcptCents)} receipts`;
+    }
+  }
+
+  async function loadBillingTab() {
+    const badge = document.getElementById('billing-mode-badge');
+    const autoBadge = document.getElementById('billing-autobill-badge');
+    const paymodeBadge = document.getElementById('billing-paymode-badge');
+    const paymodeNote = document.getElementById('billing-paymode-note');
+    const histEl = document.getElementById('billing-history-list');
+
+    if (demoMode) {
+      document.getElementById('bm-radio-annual').checked = true;
+      onBillingModeUiChange();
+      if (badge) badge.textContent = 'Demo Preview';
+      document.getElementById('bp-paid-years').textContent = '2026 (demo)';
+      document.getElementById('bp-accts-count').textContent = '1';
+      document.getElementById('bp-stmts-count').textContent = '3';
+      document.getElementById('bp-receipts').textContent = '0 / 0';
+      if (histEl) histEl.innerHTML = '<p style="margin:0;">Sample workspace — sign in to manage your real plan and billing history.</p>';
+      return;
+    }
+
+    try {
+      const res = await apiFetch('/api/me/billing');
+      if (!res.ok) return;
+      const d = await res.json();
+      const ent = d.entitlement || {};
+      const mode = (ent.billing_mode || 'free').toLowerCase();
+      if (mode === 'annual') {
+        document.getElementById('bm-radio-annual').checked = true;
+        if (badge) { badge.textContent = ent.active ? 'Annual (Active)' : 'Annual (Unpaid)'; badge.className = ent.active ? 'badge badge-teal' : 'badge badge-amber'; }
+      } else if (mode === 'payg') {
+        document.getElementById('bm-radio-payg').checked = true;
+        if (badge) { badge.textContent = ent.active ? 'Pay-As-You-Go (Active)' : 'Pay-As-You-Go (Selected)'; badge.className = ent.active ? 'badge badge-teal' : 'badge badge-blue'; }
+      } else {
+        document.getElementById('bm-radio-payg').checked = true;
+        if (badge) { badge.textContent = 'Free Preview'; badge.className = 'badge badge-slate'; }
+      }
+      onBillingModeUiChange();
+
+      if (autoBadge) autoBadge.textContent = ent.auto_bill_monthly ? 'Auto-bill monthly: On' : 'Auto-bill monthly: Off';
+      const isLive = (d.payment_mode || ent.payment_mode) === 'live';
+      if (paymodeBadge) {
+        paymodeBadge.textContent = isLive ? 'Live Square' : 'Sandbox';
+        paymodeBadge.className = isLive ? 'badge badge-teal' : 'badge badge-amber';
+      }
+      if (paymodeNote && isLive) {
+        paymodeNote.textContent = 'Square Checkout is live. You only pay when you explicitly confirm a statement charge or annual account/year.';
+      }
+
+      const paidYears = ent.paid_years || [];
+      document.getElementById('bp-paid-years').textContent = paidYears.length ? paidYears.join(', ') : 'None yet';
+      document.getElementById('bp-accts-count').textContent = String((d.billed_accounts || []).length);
+      document.getElementById('bp-stmts-count').textContent = String((d.billed_statement_periods || []).length);
+      document.getElementById('bp-receipts').textContent = `${ent.receipts_billed || 0} / ${ent.receipts_remaining || 0}`;
+
+      const periods = d.billed_statement_periods || [];
+      const history = d.payment_history || [];
+      if (!periods.length && !history.length) {
+        histEl.innerHTML = '<p style="margin:0;">No charges or billed statement periods recorded yet.</p>';
+      } else {
+        const rows = [];
+        history.slice(0, 10).forEach(h => {
+          const dt = (h.created_at || '').slice(0, 10);
+          const det = h.details || {};
+          const lbl = h.event_type === 'payment_activated'
+            ? `Payment activated (${escHtml(det.plan_tier || 'plan')}) — ${fmtMoney(det.amount_cents || 0)}`
+            : `Plan selected: ${escHtml(det.billing_mode || 'plan')} (est. ${fmtMoney(det.estimated_cents || 0)})`;
+          rows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;"><span>${lbl}</span><span style="color:var(--muted);font-size:12.5px;">${escHtml(dt)}</span></div>`);
+        });
+        periods.slice(0, 10).forEach(p => {
+          rows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;"><span>${escHtml(p.bank_name || 'Account')} ${escHtml(p.account_mask || '')} (${escHtml(String(p.period_start || ''))} &ndash; ${escHtml(String(p.period_end || ''))})</span><span class="num">${fmtMoney(p.amount_cents || 0)}</span></div>`);
+        });
+        histEl.innerHTML = rows.join('');
+      }
+    } catch (_) {}
+  }
+
+  async function saveBillingModeChoice() {
+    if (demoMode) { toast('Sign in to save your billing choice.'); return; }
+    const mode = _getSelectedBillingMode();
+    const accts = Math.max(1, parseInt(document.getElementById('bm-accounts').value || '1', 10));
+    const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts').value || '0', 10));
+    const years = Array.from(document.querySelectorAll('.bm-year-cb:checked')).map(cb => Number(cb.value));
+    const btn = document.getElementById('bm-save-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+      const res = await apiFetch('/api/me/billing-mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          billing_mode: mode,
+          tax_years: years.length ? years : [2026],
+          annual_accounts: accts,
+          receipts_estimate: rcpts,
+          auto_bill_monthly: false
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Could not save plan choice');
+      }
+      const d = await res.json();
+      if (d.client) clientProfile = d.client;
+      if (d.entitlement) clientEntitlement = d.entitlement;
+      toast(`Saved ${mode === 'annual' ? 'Annual ($59/acct/yr)' : 'Pay-As-You-Go'} preference.`);
+      await loadBillingTab();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Save Plan Choice'; }
+    }
+  }
 
 </script>
 
