@@ -26,3 +26,9 @@
 - Scanned or sparse-text PDFs fall back to local Tesseract OCR with cropped side-by-side human review inside Needs Review.
 - Uploaded PDFs are encrypted at rest during processing and cryptographically overwritten and deleted when purged by the user.
 - Contact: hello@zeroeffortbooks.com
+
+## AI Assistant / MCP Server
+- Public Client MCP Endpoint: https://mcp.zeroeffortbooks.com/mcp
+- Authentication: OAuth 2.1 with PKCE (Google sign-in, scoped strictly to the authenticated client account)
+- Compatible with Gemini, ChatGPT, Claude, and other MCP-compatible custom connectors.
+- Available tools: `list_my_jobs`, `get_my_receipts`, `get_my_review_queue`, `get_my_billing_summary`.
