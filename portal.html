@@ -951,6 +951,34 @@
   </main>
 </div>
 
+<!-- MANDATORY TERMS & PRIVACY GATE (for Google OAuth / legacy accounts without recorded legal_acceptance) -->
+<div class="modal-backdrop" id="legal-gate-modal" style="z-index:200;">
+  <div class="modal-box" style="max-width:460px;">
+    <h3 style="margin-bottom:8px;">Before You Continue</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 16px;">Please review and accept our current Terms of Service and Privacy Policy to activate your ZeroEffortBooks workspace.</p>
+    <label class="check-row" style="margin:0 0 16px;">
+      <input id="gate-legal-check" type="checkbox">
+      <span>I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+    </label>
+    <div id="gate-legal-err" class="hidden" style="color:var(--red);font-size:13px;margin:0 0 12px;font-weight:500;"></div>
+    <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="declineLegalGate()">Sign Out</button>
+      <button type="button" id="gate-agree-btn" class="btn btn-blue btn-sm" onclick="acceptLegalGate()">I Agree &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL SOURCE PAGE PREVIEW MODAL -->
+<div class="modal-backdrop" id="ocr-page-modal" style="z-index:190;" onclick="if(event.target===this) closeOcrPageModal()">
+  <div class="modal-box" style="max-width:860px;width:95vw;max-height:92vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;" id="ocr-page-title">Source Statement Page</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeOcrPageModal()">Close</button>
+    </div>
+    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page...</div>
+  </div>
+</div>
+
 <!-- DELETE ACCOUNT MODAL -->
 <div class="modal-backdrop" id="delete-modal" onclick="if(event.target===this) closeDeleteModal()">
   <div class="modal-box">
