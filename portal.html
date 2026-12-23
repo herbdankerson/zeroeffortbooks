@@ -871,11 +871,23 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="section-head"><h2>Set or Update Password</h2></div>
-            <form onsubmit="updatePassword(event)">
-              <div class="field"><label for="p-newpass">New Password (min 6 chars)</label><input id="p-newpass" type="password" minlength="6" required placeholder="Enter new password"></div>
-              <button type="submit" class="btn btn-outline btn-sm">Update Password</button>
+          <div id="google-managed-note" class="card hidden" style="background:#F8FAFC;border:1px solid var(--border);padding:16px 18px;">
+            <p style="margin:0;color:var(--muted);font-size:13.5px;"><strong>Password:</strong> Managed via Google Sign-In.</p>
+          </div>
+
+          <div id="password-card" class="card hidden">
+            <div class="section-head"><h2>Update Password</h2></div>
+            <form id="password-form" onsubmit="updatePassword(event)">
+              <div class="field">
+                <label for="p-curpass">Current Password</label>
+                <input id="p-curpass" type="password" required placeholder="Enter current password" autocomplete="current-password">
+              </div>
+              <div class="field">
+                <label for="p-newpass">New Password (min 6 chars)</label>
+                <input id="p-newpass" type="password" minlength="6" required placeholder="Enter new password" autocomplete="new-password">
+              </div>
+              <div id="pw-error" class="alert alert-err hidden" role="alert" style="margin-bottom:12px;"></div>
+              <button type="submit" id="pw-submit-btn" class="btn btn-outline btn-sm">Update Password</button>
             </form>
           </div>
         </div>
@@ -1491,6 +1503,8 @@
       if (!res.ok) throw new Error('Failed to load workspace');
       const data = await res.json();
       clientProfile = data.client;
+      window._zebHasPassword = (typeof data.has_password === 'boolean') ? data.has_password : null;
+      applyPasswordCardVisibility();
       clientEntitlement = data.entitlement || { plan_tier: clientProfile.plan_tier || 'free', subscription_status: clientProfile.subscription_status || 'none', active: false, coverage_start: clientProfile.coverage_start, coverage_end: clientProfile.coverage_end, monthly_statement_limit: clientProfile.monthly_statement_limit || 0, statements_used: clientProfile.statements_used || 0 };
       jobsList = data.jobs || [];
       connectedSources = data.connected_sources || [];
@@ -1578,7 +1592,9 @@
       if (error) throw error;
       const ids = (data && data.identities) || [];
       const hasGoogle = ids.some(i => i.provider === 'google');
+      const hasEmail = ids.some(i => i.provider === 'email');
       document.getElementById('link-google-btn').classList.toggle('hidden', hasGoogle);
+      applyPasswordCardVisibility(hasEmail);
 
       if (!ids.length) {
         el.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0;">Email login active.</p>';
@@ -1625,13 +1641,62 @@
     else { toast('Login method unlinked.'); await loadIdentities(); }
   }
 
+  function applyPasswordCardVisibility(identityHasEmail) {
+    const pwCard = document.getElementById('password-card');
+    const googleNote = document.getElementById('google-managed-note');
+    if (!pwCard || !googleNote) return;
+    if (demoMode) {
+      pwCard.classList.add('hidden');
+      googleNote.classList.add('hidden');
+      return;
+    }
+    const hasPw = (typeof window._zebHasPassword === 'boolean')
+      ? window._zebHasPassword
+      : Boolean(identityHasEmail);
+    pwCard.classList.toggle('hidden', !hasPw);
+    googleNote.classList.toggle('hidden', hasPw);
+  }
+
   async function updatePassword(e) {
     e.preventDefault();
     if (demoMode) { toast('Demo mode.'); return; }
-    const pw = document.getElementById('p-newpass').value;
-    const { error } = await authClient.updateUser({ password: pw });
-    if (error) toast(error.message);
-    else { document.getElementById('p-newpass').value = ''; toast('Password updated.'); }
+    const errEl = document.getElementById('pw-error');
+    const btn = document.getElementById('pw-submit-btn');
+    const curPw = document.getElementById('p-curpass').value;
+    const newPw = document.getElementById('p-newpass').value;
+    const clearErr = () => { if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); } };
+    const showErr = (msg) => { if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); } };
+    clearErr();
+
+    if (!curPw) { showErr('Please enter your current password.'); return; }
+    if (!newPw || newPw.length < 6) { showErr('New password must be at least 6 characters.'); return; }
+    if (!clientProfile || !clientProfile.email) { showErr('Could not determine account email.'); return; }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+    try {
+      const { error: verifyErr } = await authClient.signInWithPassword({
+        email: clientProfile.email,
+        password: curPw
+      });
+      if (verifyErr) {
+        showErr('Current password is incorrect.');
+        return;
+      }
+      if (btn) btn.textContent = 'Updating...';
+      const { error } = await authClient.updateUser({ password: newPw });
+      if (error) {
+        showErr(error.message || 'Could not update password.');
+        return;
+      }
+      document.getElementById('p-curpass').value = '';
+      document.getElementById('p-newpass').value = '';
+      clearErr();
+      toast('Password updated.');
+    } catch (err) {
+      showErr((err && err.message) || 'Could not verify current password.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Update Password'; }
+    }
   }
 
   async function saveProfileAndPrefs(e) {
