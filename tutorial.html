@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting Started &amp; Tutorial | ZeroEffortBooks</title>
-  <meta name="description" content="Step-by-step walkthrough for ZeroEffortBooks: create your account, connect Google Drive or upload PDF statements, review categories, export Excel/QuickBooks/CSV, shred raw PDFs, or delete your account.">
+  <meta name="description" content="Complete step-by-step walkthrough for ZeroEffortBooks: signup, Google Sign-In, Pay-As-You-Go vs. Annual Bundles, Google Drive Picker, PDF uploads, async format learning, review, exports, vault shredding, and account deletion.">
   <link rel="canonical" href="https://zeroeffortbooks.com/tutorial.html">
   <meta name="theme-color" content="#F8FAFC">
   <meta property="og:type" content="article">
@@ -18,10 +18,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif; color: #1E293B; background: #F8FAFC; line-height: 1.6; }
     header { background: #FFFFFF; border-bottom: 1px solid #E2E8F0; }
-    .nav { max-width: 820px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav { max-width: 840px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .brand { font-weight: 700; font-size: 18px; color: #0B1B34; text-decoration: none; }
     .nav a.link { font-size: 14px; font-weight: 600; color: #1D5BFF; text-decoration: none; margin-left: 16px; }
-    main { max-width: 820px; margin: 36px auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 36px 40px; }
+    main { max-width: 840px; margin: 36px auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 36px 40px; }
     h1 { margin: 0 0 8px; font-size: 28px; color: #0B1B34; letter-spacing: -0.02em; }
     .lead { margin: 0 0 28px; font-size: 15.5px; color: #475569; }
     h2 { margin: 28px 0 8px; font-size: 18px; color: #0B1B34; display: flex; align-items: center; gap: 10px; }
@@ -29,11 +29,13 @@
     p, li { font-size: 14.5px; color: #334155; }
     ul { margin: 8px 0 0; padding-left: 20px; }
     .callout { background: #F1F5F9; border-left: 3px solid #1D5BFF; border-radius: 8px; padding: 14px 16px; margin: 18px 0; font-size: 14px; color: #334155; }
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+    .price-box { border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; background: #F8FAFC; font-size: 13.5px; }
+    .price-box strong { color: #0B1B34; }
     .cta-row { margin-top: 28px; padding-top: 20px; border-top: 1px solid #E2E8F0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
     .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; }
     .btn-primary { background: #1D5BFF; color: #FFFFFF; }
     .btn-outline { border: 1px solid #CBD5E1; color: #0B1B34; background: #FFFFFF; }
-    @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } }
     :focus-visible { outline: 2px solid #1D5BFF; outline-offset: 2px; border-radius: 6px; }
     h1, h2 { text-wrap: balance; scroll-margin-top: 24px; }
     .btn, a { touch-action: manipulation; }
@@ -42,6 +44,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+    @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } }
   </style>
 </head>
 <body>
@@ -59,48 +62,64 @@
 
   <main id="main-content">
     <h1>Getting Started With ZeroEffortBooks</h1>
-    <p class="lead">A quick walkthrough from your first login to clean, tax-ready books—plus how to shred raw PDFs or delete your account anytime.</p>
+    <p class="lead">Every step inside the Client Portal, from creating your account to exporting tax-ready books, shredding raw PDFs, or deleting your account.</p>
 
     <div class="callout">
       <strong>Bookkeeping-only scope:</strong> ZeroEffortBooks organizes, reconciles, and categorizes bank and credit card statements. We are not a CPA firm and do not provide tax advice or file tax returns.
     </div>
 
     <h2><span class="step-num">1</span> Create Your Account &amp; Verify Your Email</h2>
-    <p>Visit the <a href="portal.html?mode=signup" style="color:#1D5BFF;font-weight:600;">Client Portal</a> and sign up with your email and password (or Continue with Google). Agree to the Terms of Service &amp; EULA and Privacy Policy, then click the verification link sent from <strong>hello@zeroeffortbooks.com</strong>. On your first login you land in a <strong>Free Preview</strong> workspace—you can also click <em>Explore Sample Workspace</em> on the login screen to preview a populated ledger before upgrading.</p>
-
-    <h2><span class="step-num">2</span> Choose a Plan &amp; Confirm Your Workspace Settings</h2>
-    <p>Use the <a href="index.html#pricing" style="color:#1D5BFF;font-weight:600;">Pricing Calculator</a> to pick your tax year (2024–2026 Full-Year cleanups, or 2027 Annual/Quarterly/Monthly), account count, and receipt volume. Inside the portal, open <strong>Account &amp; Data</strong> to confirm your business name, contact details, and accounting preferences. Live statement processing and exports unlock once an active paid plan covers your statement dates.</p>
-
-    <h2><span class="step-num">3</span> Upload PDF Statements or Link a Google Drive Folder</h2>
     <ul>
-      <li><strong>Direct upload:</strong> Open the <strong>Uploads</strong> tab and drop one or more PDF bank or credit card statements. Files are AES-encrypted on arrival.</li>
-      <li><strong>Google Drive Picker (optional):</strong> In <strong>Account &amp; Data &rarr; Connected Bank Feeds &amp; Cloud Folders</strong>, connect a specific Drive folder using the narrow <code>drive.file</code> scope (we only see items you explicitly select).</li>
-      <li><strong>Local-first processing:</strong> Recognized digital bank formats run deterministically in seconds with zero AI calls. Unfamiliar or scanned formats use OCR and PII-stripped format learning.</li>
+      <li><strong>Email &amp; Password:</strong> Open the <a href="portal.html?mode=signup" style="color:#1D5BFF;font-weight:600;">Client Portal</a>, check the Terms &amp; Privacy agreement box, and sign up. Click the HTTPS confirmation link sent from <strong>hello@zeroeffortbooks.com</strong> to verify your email and enter your workspace.</li>
+      <li><strong>Google Sign-In:</strong> Click <em>Continue with Google</em> to create or sign into your account (always shows account selection so you pick the right Google account).</li>
+      <li><strong>First Login &amp; Onboarding Card:</strong> New accounts start in a <strong>Free Preview</strong> workspace with the <strong>Welcome! Getting Started in 4 Steps</strong> checklist on <strong>Overview &amp; Documents</strong>. You can also click <em>Explore Sample Workspace</em> on the login screen before upgrading.</li>
     </ul>
 
-    <h2><span class="step-num">4</span> Review Flagged Transactions &amp; New Formats</h2>
-    <p>Check the <strong>Needs Review</strong> tab after processing finishes:</p>
+    <h2><span class="step-num">2</span> Choose Pricing: Pay-As-You-Go or Annual Bundles</h2>
+    <p>Open the <a href="index.html#pricing" style="color:#1D5BFF;font-weight:600;">Pricing Calculator</a> to compare both options side by side. Live statement processing and exports unlock once an active plan covers the statement dates detected inside your uploaded PDFs.</p>
+    <div class="price-grid">
+      <div class="price-box">
+        <strong>Option B &mdash; Pay-As-You-Go</strong><br>
+        <strong>$6 per statement</strong> + <strong>$15 per 100 receipts</strong>. No upfront annual floor; billed based on detected statement dates per account.
+      </div>
+      <div class="price-box">
+        <strong>Option C &mdash; Annual Bundles</strong><br>
+        Starter <strong>$250/yr</strong> ($75/qtr, $29/mo for 2027) for 1&ndash;2 accounts / 250 receipts. Growth <strong>$500/yr</strong> ($150/qtr, $55/mo for 2027) for 3&ndash;5 accounts / 500 receipts. Extra accounts +$50/yr (+$15/qtr, +$5/mo); extra receipt pack +$100/yr (+$30/qtr, +$10/mo).
+      </div>
+    </div>
+    <p>Payments run through Square (currently being connected to live webhooks; check <strong>Account &amp; Data &rarr; Plan &amp; Package</strong> to see your current coverage dates and status).</p>
+
+    <h2><span class="step-num">3</span> Upload PDFs or Connect a Google Drive Folder</h2>
     <ul>
-      <li>If a <strong>New Format Detected</strong> banner appears, compare the cropped source lines against your PDF and click <strong>Approve &amp; Save Format</strong> so future statements run automatically without AI.</li>
-      <li>Review any flagged merchant categories and confirm them—confirmed vendors become reusable rules for future months.</li>
-      <li>Check <strong>Overview &amp; Documents</strong> to verify the Balance Tie-Out Variance reads <strong>$0.00</strong> across each detected account.</li>
+      <li><strong>Direct PDF Upload:</strong> Go to the <strong>Uploads</strong> tab, drag PDFs onto the upload box (or click <strong>Choose PDF Statements</strong>). Statements are AES-encrypted on arrival.</li>
+      <li><strong>Google Drive Picker (optional):</strong> In <strong>Account &amp; Data &rarr; Connected Bank Feeds &amp; Cloud Folders</strong>, link a Drive folder using the narrow <code>drive.file</code> scope (ZeroEffortBooks only accesses items you pick). Click <strong>Disconnect</strong> anytime to remove a linked source.</li>
+      <li><strong>Async &amp; Local-First Processing:</strong> Recognized bank formats run deterministically in seconds with zero AI calls. Unknown or scanned formats automatically run OCR/fallback extraction and queue a <strong>PII-scrubbed</strong> background layout-learning request (raw PDFs are never emailed).</li>
+    </ul>
+
+    <h2><span class="step-num">4</span> Review Transactions, New Formats &amp; Balance Tie-Out</h2>
+    <ul>
+      <li>Open <strong>Needs Review</strong> after processing completes.</li>
+      <li>If a <strong>New Format Detected &mdash; Review Cropped Lines &amp; Confirm</strong> banner appears, compare the cropped source lines against your PDF and click <strong>Approve &amp; Save Format</strong> so future statements from that bank run deterministically without AI.</li>
+      <li>Review and confirm flagged vendor categories—approved vendor rules save automatically for future statements.</li>
+      <li>Return to <strong>Overview &amp; Documents</strong> to confirm <strong>Balance Tie-Out Variance</strong> shows <strong>$0.00</strong> across each detected account.</li>
     </ul>
 
     <h2><span class="step-num">5</span> Export Your Books &amp; Shred Raw PDFs</h2>
-    <p>Open the <strong>Exports</strong> tab to download your finished files:</p>
+    <p>Go to the <strong>Exports</strong> tab to download your finished files:</p>
     <ul>
-      <li><strong>Excel Tax-Ready Pack (.xlsx)</strong> — categorized ledger, summary totals, and transfer audit trail.</li>
-      <li><strong>QuickBooks Web Connect (.qbo)</strong> — ready to import into QuickBooks Online or Desktop.</li>
-      <li><strong>Clean CSV Ledger (.csv)</strong> — universal UTF-8 spreadsheet format.</li>
+      <li><strong>Excel Tax-Ready Pack (.xlsx)</strong> &mdash; categorized ledger, Schedule C summary totals, and transfer audit trail.</li>
+      <li><strong>QuickBooks Web Connect (.qbo)</strong> &mdash; standard import file for QuickBooks Online or Desktop.</li>
+      <li><strong>Clean CSV Ledger (.csv)</strong> &mdash; flat UTF-8 ledger (`Date,Description,Vendor,Category,Transfer,Amount,RunningBalance`).</li>
     </ul>
-    <p>Once your books look right, click <strong>Approve &amp; Shred PDFs</strong> to permanently delete the raw source PDFs from our encrypted vault while keeping your ledger.</p>
+    <p>When your books look right, click <strong>Approve &amp; Shred PDFs</strong> to permanently remove raw PDFs from the encrypted vault while keeping your categorized ledger.</p>
 
-    <h2><span class="step-num">6</span> Data Portability &amp; Permanent Account Deletion</h2>
-    <p>In <strong>Account &amp; Data &rarr; Data Portability &amp; Danger Zone</strong>, you are always in control:</p>
+    <h2><span class="step-num">6</span> Preferences, Data Export, Vault Purge &amp; Account Deletion</h2>
+    <p>Everything is self-serve inside <strong>Account &amp; Data</strong>:</p>
     <ul>
+      <li><strong>Profile &amp; Portal Preferences:</strong> Update your business name, contact info, default tax year, and export format (<strong>Account Synced</strong>).</li>
       <li><strong>Export My Data:</strong> Download a complete JSON copy of your profile, preferences, jobs, and connected sources.</li>
-      <li><strong>Purge All Vault PDFs:</strong> Shred every uploaded raw PDF across all jobs immediately.</li>
-      <li><strong>Delete Account:</strong> Permanently removes your vault files, workspace records, and login identity. If you signed in with Google, also revoke permissions at <em>myaccount.google.com/permissions</em> if desired.</li>
+      <li><strong>Purge All Vault PDFs:</strong> Immediately shred every uploaded raw PDF across all jobs.</li>
+      <li><strong>Delete Account:</strong> Permanently removes your encrypted vault files, workspace records, and login identity (type <code>DELETE</code> to confirm). If you signed in with Google, you can also revoke permissions at <em>myaccount.google.com/permissions</em>.</li>
     </ul>
 
     <div class="cta-row">

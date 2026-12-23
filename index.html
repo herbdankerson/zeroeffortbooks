@@ -21,8 +21,10 @@
     "url": "https://zeroeffortbooks.com/",
     "description": "Automated bookkeeping cleanup, bank/credit-card statement reconciliation, and tax-category reporting service delivering Excel (.xlsx), CSV (.csv), and QuickBooks Web Connect (.qbo) outputs. Bookkeeping only; does not provide CPA/tax advice or file tax returns.",
     "offers": [
-      {"@type": "Offer", "name": "Starter Annual (1-2 accounts, up to 250 receipts/yr)", "price": "250", "priceCurrency": "USD"},
-      {"@type": "Offer", "name": "Growth Annual (3-5 accounts, up to 500 receipts/yr)", "price": "500", "priceCurrency": "USD"}
+      {"@type": "Offer", "name": "Option B: Pay-As-You-Go (per statement)", "price": "6", "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Option B: Pay-As-You-Go (per 100 receipts)", "price": "15", "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Option C: Starter Annual (1-2 accounts, up to 250 receipts/yr)", "price": "250", "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Option C: Growth Annual (3-5 accounts, up to 500 receipts/yr)", "price": "500", "priceCurrency": "USD"}
     ],
     "email": "hello@zeroeffortbooks.com"
   }
@@ -962,8 +964,24 @@
   <section id="pricing" class="pricing-sec">
     <div class="wrap">
       <div class="center-head">
-        <h2>Simple, predictable pricing.</h2>
-        <p>Select your tax year, accounts, and delivery cadence. Annual billing is always the lowest cost; prior years are delivered as a single full-year package.</p>
+        <h2>Two simple ways to pay.</h2>
+        <p>Pick <strong>Pay-As-You-Go</strong> with no upfront annual floor, or save with an <strong>Annual Bundle</strong> for steady monthly volume.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px;">
+        <div style="background:#FFFFFF;border:1px solid #CBD5E1;border-radius:14px;padding:20px 22px;">
+          <div style="font-size:12px;font-weight:700;color:#475569;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px;">Option B &middot; Flexible</div>
+          <h3 style="margin:0 0 6px;font-size:20px;color:#0B1B34;">Pay-As-You-Go</h3>
+          <p style="margin:0 0 12px;font-size:14px;color:#475569;">No upfront annual commitment. Billed by detected statement dates per account.</p>
+          <div style="font-size:26px;font-weight:700;color:#0B1B34;font-variant-numeric:tabular-nums;margin-bottom:8px;">$6 <span style="font-size:14px;font-weight:500;color:#64748B;">/ statement</span> &nbsp;+&nbsp; $15 <span style="font-size:14px;font-weight:500;color:#64748B;">/ 100 receipts</span></div>
+          <div id="payg-compare-note" style="font-size:13px;color:#1D5BFF;font-weight:600;background:#EFF6FF;border-radius:8px;padding:8px 10px;">Select your setup below to compare Pay-As-You-Go vs. Annual Bundle.</div>
+        </div>
+        <div style="background:#0B1B34;color:#FFFFFF;border:1px solid #0B1B34;border-radius:14px;padding:20px 22px;">
+          <div style="font-size:12px;font-weight:700;color:#93C5FD;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px;">Option C &middot; Best Value</div>
+          <h3 style="margin:0 0 6px;font-size:20px;color:#FFFFFF;">Annual Bundles</h3>
+          <p style="margin:0 0 12px;font-size:14px;color:#CBD5E1;">Predictable flat pricing for full-year cleanups (2024&ndash;2026) or 2027 autopilot.</p>
+          <div style="font-size:26px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums;margin-bottom:8px;">$250 <span style="font-size:14px;font-weight:500;color:#CBD5E1;">/ yr Starter</span> &nbsp;&middot;&nbsp; $500 <span style="font-size:14px;font-weight:500;color:#CBD5E1;">/ yr Growth</span></div>
+          <div style="font-size:13px;color:#CBD5E1;background:rgba(255,255,255,0.08);border-radius:8px;padding:8px 10px;">2027 Quarterly &amp; Monthly unlocked below &middot; Extra acct +$50/yr &middot; Extra receipts +$100/yr</div>
+        </div>
       </div>
 
       <div class="calc">
@@ -1263,6 +1281,13 @@
       equiv = `$${price * 12}/yr total · Cancel anytime`;
     }
 
+    const estAccts = state.tier === 'starter' ? 2 : (state.tier === 'growth' ? 4 : state.extraAccounts);
+    const estRcpts = baseRcpt + (state.extraReceipts ? baseRcpt : 0);
+    const paygYr = (estAccts * 12 * 6) + Math.ceil(estRcpts / 100) * 15;
+    const paygEl = document.getElementById('payg-compare-note');
+    if (paygEl) {
+      paygEl.textContent = `Pay-As-You-Go estimate (${estAccts} accts x 12 mos + ${estRcpts} receipts): $${paygYr}/yr vs. Bundle below.`;
+    }
     state.computedPrice = price;
     state.computedUnit = unit;
 

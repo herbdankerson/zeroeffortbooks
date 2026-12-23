@@ -15,16 +15,20 @@
 - **Compliance posture**: ZeroEffortBooks does not claim third-party certifications (such as SOC 2, HIPAA, or ISO 27001) that have not been independently audited.
 
 ## Pricing
-- **2024–2026 (Full-Year Cleanups, one-time flat payment)**:
-  - Starter (1–2 accounts, up to 250 legible receipts/yr): $250/yr
-  - Growth (3–5 accounts, up to 500 legible receipts/yr): $500/yr
-  - Extra accounts (6+): +$50/yr per account over 5
-  - Extra receipt pack: +$100/yr
-- **2027 Autopilot (Annual / Quarterly / Monthly)**:
-  - Starter: $250/yr, $75/qtr, or $29/mo
-  - Growth: $500/yr, $150/qtr, or $55/mo
-  - Extra accounts (over 5): +$50/yr, +$15/qtr, or +$5/mo each
-  - Extra receipt pack: +$100/yr, +$30/qtr, or +$10/mo
+Two clear options are available:
+- **Option B — Pay-As-You-Go (no upfront annual floor)**:
+  - **$6 per statement** + **$15 per 100 receipts**, billed by detected statement dates per account.
+- **Option C — Annual Bundles (best value for steady volume)**:
+  - **2024–2026 (Full-Year Cleanups, one-time flat payment)**:
+    - Starter (1–2 accounts, up to 250 legible receipts/yr): $250/yr
+    - Growth (3–5 accounts, up to 500 legible receipts/yr): $500/yr
+    - Extra accounts (6+): +$50/yr per account over 5
+    - Extra receipt pack: +$100/yr
+  - **2027 Autopilot (Annual / Quarterly / Monthly)**:
+    - Starter: $250/yr, $75/qtr, or $29/mo
+    - Growth: $500/yr, $150/qtr, or $55/mo
+    - Extra accounts (over 5): +$50/yr, +$15/qtr, or +$5/mo each
+    - Extra receipt pack: +$100/yr, +$30/qtr, or +$10/mo
 - **Payments**: Processed through Square. Full-year cleanup packages are refundable if canceled before statement processing begins; recurring plans can be canceled before the next billing cycle.
 
 ## Key Pages
