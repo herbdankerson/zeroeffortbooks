@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Client Portal | ZeroEffortBooks</title>
+  <link rel="canonical" href="https://zeroeffortbooks.com/portal.html">
+  <meta name="theme-color" content="#F4F7FB">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
@@ -58,7 +60,7 @@
       font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-blue { background: var(--blue); color: #fff; }
@@ -305,7 +307,7 @@
     .amt-pos { color: var(--teal); font-weight: 600; }
     .amt-neg { color: var(--navy); font-weight: 600; }
 
-    .dropzone { border: 2px dashed var(--border-strong); border-radius: 14px; padding: 36px 24px; text-align: center; background: var(--bg-mist); transition: all 0.15s ease; cursor: pointer; }
+    .dropzone { border: 2px dashed var(--border-strong); border-radius: 14px; padding: 36px 24px; text-align: center; background: var(--bg-mist); transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
     .dropzone.dragover { border-color: var(--blue); background: var(--blue-tint); }
     .dropzone h3 { font-size: 17px; margin-bottom: 6px; }
     .dropzone p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
@@ -336,6 +338,14 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .export-grid, .two-col { grid-template-columns: 1fr; }
       main { padding: 20px 16px 40px; }
+    }
+
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+    h1, h2 { text-wrap: balance; }
+    button, a, .btn, .nav-item { touch-action: manipulation; }
+    .modal-backdrop, .modal { overscroll-behavior: contain; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -409,7 +419,7 @@
 
       <label id="legal-check-wrap" class="check-row hidden">
         <input id="a-legal" type="checkbox">
-        <span>I agree to the <a href="terms.html" target="_blank">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+        <span>I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
       </label>
 
       <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">Sign In to Portal</button>
@@ -431,7 +441,7 @@
       Just browsing? <a href="#" onclick="enterDemoMode(event)" style="color:var(--blue);font-weight:600;">Explore Sample Workspace &rarr;</a>
     </div>
     <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--light);">
-      <a href="terms.html" target="_blank">Terms &amp; EULA</a> &middot; <a href="privacy.html" target="_blank">Privacy Policy</a> &middot; AES-encrypted PDF vault
+      <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; EULA</a> &middot; <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> &middot; AES-encrypted PDF vault
     </div>
     <div style="margin-top:12px;text-align:center;font-size:12.5px;">
       <a href="index.html" style="color:var(--muted);font-weight:500;">&larr; Back to home</a>
@@ -510,7 +520,7 @@
             <h2 style="color:#0B1B34;margin:0 0 2px;">Welcome! Getting Started in 4 Steps</h2>
             <p style="font-size:13px;color:#475569;margin:0;">You are in a <strong>Free Preview</strong> workspace until a paid plan covers your statement dates.</p>
           </div>
-          <a href="tutorial.html" target="_blank" class="btn btn-outline btn-sm" style="background:#FFFFFF;">Full Tutorial &rarr;</a>
+          <a href="tutorial.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="background:#FFFFFF;">Full Tutorial &rarr;</a>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:13px;color:#1E3A8A;">
           <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
@@ -588,7 +598,7 @@
         <div id="uploads-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
           <strong>Free Preview Account:</strong> Live statement processing requires an active paid plan covering the statement dates. Explore the sample workspace or check <strong>Account &amp; Data &rarr; Plan &amp; Package</strong> to view your coverage.
         </div>
-        <div id="dropzone" class="dropzone" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF bank or credit card statements" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
           <h3>Drop PDF bank statements here, or click to browse</h3>
           <p>Recognized digital bank formats process in seconds with zero LLM calls. Scanned or new formats escalate automatically to our OCR and format-learning engine.</p>
           <input id="file-input" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleFilesSelected(this.files)">
@@ -760,8 +770,8 @@
         <div class="section-head"><h2>Legal Agreements Accepted</h2></div>
         <div id="legal-status" style="font-size:14px;color:var(--muted);">Loading acceptance record...</div>
         <div style="margin-top:12px;display:flex;gap:14px;font-size:13.5px;">
-          <a href="terms.html" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Terms of Service &amp; EULA</a>
-          <a href="privacy.html" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Privacy Policy</a>
+          <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Terms of Service &amp; EULA</a>
+          <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Privacy Policy</a>
         </div>
       </div>
 
@@ -815,7 +825,7 @@
     <p style="font-size:14px;color:var(--muted);margin:0 0 16px;">Please review and accept our current Terms of Service and Privacy Policy to activate your ZeroEffortBooks workspace.</p>
     <label class="check-row" style="margin:0 0 16px;">
       <input id="gate-legal-check" type="checkbox">
-      <span>I agree to the <a href="terms.html" target="_blank" style="color:var(--blue);font-weight:600;">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank" style="color:var(--blue);font-weight:600;">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+      <span>I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Terms of Service &amp; EULA</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
     </label>
     <div id="gate-legal-err" class="hidden" style="color:var(--red);font-size:13px;margin:0 0 12px;font-weight:500;"></div>
     <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
@@ -850,7 +860,7 @@
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
   const AUTH_BASE = 'https://auth.zeroeffortbooks.com';

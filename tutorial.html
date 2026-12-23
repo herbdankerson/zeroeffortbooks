@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting Started &amp; Tutorial | ZeroEffortBooks</title>
   <meta name="description" content="Step-by-step walkthrough for ZeroEffortBooks: create your account, connect Google Drive or upload PDF statements, review categories, export Excel/QuickBooks/CSV, shred raw PDFs, or delete your account.">
+  <link rel="canonical" href="https://zeroeffortbooks.com/tutorial.html">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Getting Started &amp; Tutorial | ZeroEffortBooks">
+  <meta property="og:description" content="Step-by-step walkthrough from first login to clean Excel/QuickBooks/CSV exports, vault PDF shredding, and account deletion.">
+  <meta property="og:url" content="https://zeroeffortbooks.com/tutorial.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,9 +34,18 @@
     .btn-primary { background: #1D5BFF; color: #FFFFFF; }
     .btn-outline { border: 1px solid #CBD5E1; color: #0B1B34; background: #FFFFFF; }
     @media (max-width: 640px) { main { margin: 16px; padding: 24px 20px; } }
+    :focus-visible { outline: 2px solid #1D5BFF; outline-offset: 2px; border-radius: 6px; }
+    h1, h2 { text-wrap: balance; scroll-margin-top: 24px; }
+    .btn, a { touch-action: manipulation; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; background: #0B1B34; color: #FFFFFF; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; z-index: 100; }
+    .skip-link:focus { left: 16px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header>
     <div class="nav">
       <a class="brand" href="index.html">ZeroEffortBooks</a>
@@ -42,7 +57,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <h1>Getting Started With ZeroEffortBooks</h1>
     <p class="lead">A quick walkthrough from your first login to clean, tax-ready books—plus how to shred raw PDFs or delete your account anytime.</p>
 

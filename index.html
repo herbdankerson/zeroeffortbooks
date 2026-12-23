@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZeroEffortBooks | Bookkeeping With Zero Upkeep</title>
   <meta name="description" content="Your personalized AI bookkeeper over email. We learn your bank formats once, reconcile every penny, and deliver QuickBooks and Excel ready books in minutes. No software or AI subscription required.">
+  <link rel="canonical" href="https://zeroeffortbooks.com/">
+  <meta name="theme-color" content="#0B1B34">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZeroEffortBooks | Bookkeeping With Zero Upkeep">
+  <meta property="og:description" content="Automated bookkeeping cleanup, reconciliation, and tax-category reporting. Excel, CSV, and QuickBooks-ready outputs with penny-exact tie-out. Bookkeeping only, not CPA/tax advice.">
+  <meta property="og:url" content="https://zeroeffortbooks.com/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ZeroEffortBooks",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://zeroeffortbooks.com/",
+    "description": "Automated bookkeeping cleanup, bank/credit-card statement reconciliation, and tax-category reporting service delivering Excel (.xlsx), CSV (.csv), and QuickBooks Web Connect (.qbo) outputs. Bookkeeping only; does not provide CPA/tax advice or file tax returns.",
+    "offers": [
+      {"@type": "Offer", "name": "Starter Annual (1-2 accounts, up to 250 receipts/yr)", "price": "250", "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Growth Annual (3-5 accounts, up to 500 receipts/yr)", "price": "500", "priceCurrency": "USD"}
+    ],
+    "email": "hello@zeroeffortbooks.com"
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
@@ -707,6 +729,15 @@
       .calc-left, .calc-right, .contact-card { padding: 24px; }
       .nav-actions .btn-outline { display: none; }
     }
+
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+    section[id] { scroll-margin-top: 84px; }
+    h1, h2 { text-wrap: balance; }
+    .num-font { font-variant-numeric: tabular-nums; }
+    button, a, .btn { touch-action: manipulation; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -1204,11 +1235,14 @@
     extraWrap.style.display = state.tier === 'plus' ? 'inline-flex' : 'none';
     const extraCount = state.tier === 'plus' ? (state.extraAccounts - 5) : 0;
     document.getElementById('acct-count').textContent = state.extraAccounts;
-    document.getElementById('extra-cost').textContent = `(+$${extraCount * 50}/yr)`;
+    const extraUnitAmt = state.cadence === 'annual' ? 50 : (state.cadence === 'quarterly' ? 15 : 5);
+    const unitSuffix = state.cadence === 'annual' ? '/yr' : (state.cadence === 'quarterly' ? '/qtr' : '/mo');
+    document.getElementById('extra-cost').textContent = `(+$${extraCount * extraUnitAmt}${unitSuffix})`;
 
     const baseRcpt = state.tier === 'starter' ? 250 : 500;
     document.getElementById('rcpt-included').textContent = `Up to ${baseRcpt} legible receipts/yr included`;
-    document.getElementById('rcpt-addon-label').textContent = `Add extra receipt pack (+${baseRcpt} legible receipts for +$100/yr)`;
+    const rcptAddonPrice = state.cadence === 'annual' ? 100 : (state.cadence === 'quarterly' ? 30 : 10);
+    document.getElementById('rcpt-addon-label').textContent = `Add extra receipt pack (+${baseRcpt} legible receipts for +$${rcptAddonPrice}${unitSuffix})`;
 
     const annualBase = state.tier === 'starter' ? 250 : 500;
     const qtrBase = state.tier === 'starter' ? 75 : 150;
