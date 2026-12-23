@@ -3077,6 +3077,9 @@
         const matchBadge = r.matched_transaction_id
           ? `<span class="badge badge-teal">Matched to Statement (${escHtml(String(r.matched_txn_date || ''))} ${fmtMoney(r.matched_txn_amount_cents || 0)})</span>`
           : '';
+        const aiBadge = (r.ai_fallback_queued || r.status === 'awaiting_ai')
+          ? '<span class="badge" style="background:#fef3c7;color:#92400e;">AI Cleanup Queued</span>'
+          : '';
         const stBadge = r.status === 'confirmed'
           ? '<span class="badge badge-teal">Confirmed</span>'
           : (r.status === 'duplicate_flagged' ? '' : '<span class="badge badge-blue">Needs Review</span>');
@@ -3084,7 +3087,7 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <strong>${escHtml(r.merchant || r.original_filename || 'Receipt')}</strong>
-              ${stBadge}${dupBadge}${matchBadge}
+              ${stBadge}${aiBadge}${dupBadge}${matchBadge}
               <span style="font-size:12px;color:var(--muted);">OCR ${Number(r.confidence || 0).toFixed(0)}% · ${Math.round((r.normalized_bytes||0)/1024)} KB PNG</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
