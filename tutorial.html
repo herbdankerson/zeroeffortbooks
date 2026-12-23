@@ -170,6 +170,9 @@
       font-size: 14.5px; color: #1E3A8A;
     }
 </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -262,13 +265,13 @@
         <div class="step-card">
           <h2><span class="step-num">6</span> Optional: connect your AI assistant (MCP) &amp; manage data</h2>
           <ul>
-            <li><strong>Client MCP Server:</strong> Connect Gemini, ChatGPT, or Claude to <strong>https://mcp.zeroeffortbooks.com/mcp</strong> using OAuth 2.1 with PKCE (Google sign-in) for read-only access to <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, and <code>get_my_billing_summary</code>.</li>
+            <li><strong>Client MCP Server:</strong> Connect Gemini, ChatGPT, or Claude to <strong><span data-zeb-config="site.public_mcp_url">https://mcp.zeroeffortbooks.com/mcp</span></strong> using OAuth 2.1 with PKCE (Google sign-in) for read-only access to <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, and <code>get_my_billing_summary</code>.</li>
             <li><strong>Self-Serve Data Controls:</strong> Inside <strong>Account &amp; Data</strong>, export a JSON copy of your records, purge all vault PDFs, or permanently delete your account.</li>
           </ul>
         </div>
 
         <div class="cta-row" style="margin-top:24px;justify-content:space-between;">
-          <span style="font-size:14px;color:var(--muted);">Questions? Email <a href="mailto:hello@zeroeffortbooks.com">hello@zeroeffortbooks.com</a></span>
+          <span style="font-size:14px;color:var(--muted);">Questions? Email <a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email">hello@zeroeffortbooks.com</a></span>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <a class="btn btn-outline" href="index.html">Back to Overview</a>
             <a class="btn btn-blue" href="portal.html?mode=signup">Open Client Portal</a>
@@ -284,7 +287,7 @@
         <div class="footer-col">
           <h4>ZeroEffortBooks</h4>
           <p style="margin:0 0 8px;">Automated bookkeeping software that converts bank, credit card, and Cash App PDFs into IRS Schedule C-ready Excel, QuickBooks (.qbo), and CSV files.</p>
-          <a href="mailto:hello@zeroeffortbooks.com">hello@zeroeffortbooks.com</a>
+          <a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email">hello@zeroeffortbooks.com</a>
         </div>
         <div class="footer-col">
           <h4>Workflows</h4>

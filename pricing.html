@@ -157,6 +157,9 @@
       .hero { padding: 40px 0 32px; }
     }
 </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -295,7 +298,7 @@
         <div class="footer-col">
           <h4>ZeroEffortBooks</h4>
           <p style="margin:0 0 8px;">Automated bookkeeping software that converts bank, credit card, and Cash App PDFs into IRS Schedule C-ready Excel, QuickBooks (.qbo), and CSV files.</p>
-          <a href="mailto:hello@zeroeffortbooks.com">hello@zeroeffortbooks.com</a>
+          <a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email">hello@zeroeffortbooks.com</a>
         </div>
         <div class="footer-col">
           <h4>Workflows</h4>
@@ -331,19 +334,27 @@
     document.getElementById('plan-card-annual').style.borderColor = m === 'annual' ? '#1D5BFF' : '#E2E8F0';
     updateEst();
   }
+  function getPricing() {
+    return (typeof window.zebPricing === 'function')
+      ? window.zebPricing()
+      : { firstCents: 1000, repeatCents: 600, annualCents: 5900, rcptT1Cents: 1500, rcptT1Limit: 200, rcptT2Cents: 1000 };
+  }
   function calcReceipts(n) {
+    const p = getPricing();
+    const capPacks = Math.max(0, Math.floor(p.rcptT1Limit / 100));
     const packs = Math.max(0, Math.ceil(n / 100));
-    const t1 = Math.min(packs, 2);
-    const t2 = Math.max(0, packs - 2);
-    return t1 * 15 + t2 * 10;
+    const t1 = Math.min(packs, capPacks);
+    const t2 = Math.max(0, packs - capPacks);
+    return (t1 * p.rcptT1Cents + t2 * p.rcptT2Cents) / 100;
   }
   function fmt(v) { return '$' + v.toFixed(2); }
   function updateEst() {
+    const p = getPricing();
     const accts = Math.max(1, parseInt(document.getElementById('est-accts').value || '1', 10));
     const stmts = Math.max(1, parseInt(document.getElementById('est-stmts').value || '1', 10));
     const rcpts = Math.max(0, parseInt(document.getElementById('est-receipts').value || '0', 10));
-    const paygStmt = accts * (10 + Math.max(0, stmts - 1) * 6);
-    const annualStmt = accts * 59;
+    const paygStmt = accts * ((p.firstCents + Math.max(0, stmts - 1) * p.repeatCents) / 100);
+    const annualStmt = accts * (p.annualCents / 100);
     const stmtCost = estMode === 'annual' ? annualStmt : paygStmt;
     const rcptCost = calcReceipts(rcpts);
     document.getElementById('est-stmt-cost').textContent = fmt(stmtCost);
@@ -353,11 +364,12 @@
     if (estMode === 'annual' && paygStmt > annualStmt) {
       note.textContent = `Saves ${fmt(paygStmt - annualStmt)} vs. Pay-As-You-Go for ${accts} account(s) × ${stmts} statements.`;
     } else if (estMode === 'payg' && paygStmt > annualStmt) {
-      note.textContent = `Tip: Annual ($59/acct/yr) saves ${fmt(paygStmt - annualStmt)} at this volume.`;
+      note.textContent = `Tip: Annual (${fmt(p.annualCents / 100)}/acct/yr) saves ${fmt(paygStmt - annualStmt)} at this volume.`;
     } else {
       note.textContent = 'Pay-As-You-Go is cheaper at this statement count.';
     }
   }
+  window.addEventListener('zeb:config-ready', updateEst);
   updateEst();
 </script>
 </body>

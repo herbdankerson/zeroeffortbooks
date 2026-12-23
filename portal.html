@@ -477,6 +477,9 @@
     }
 
   </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
 
@@ -1644,6 +1647,8 @@
       document.getElementById('app-view').classList.remove('hidden');
       document.getElementById('demo-banner').classList.remove('hidden');
       loadDemoWorkspace();
+      const targetTab = consumeTargetTab();
+      if (targetTab) switchTab(targetTab);
       return;
     }
 
@@ -2913,11 +2918,19 @@
   /* =====================================================================
      Billing & Payments Tab (PAYG vs. Annual $59/acct/yr + Tiered Receipts)
      ===================================================================== */
+  function _getPortalPricing() {
+    return (typeof window.zebPricing === 'function')
+      ? window.zebPricing()
+      : { firstCents: 1000, repeatCents: 600, annualCents: 5900, rcptT1Cents: 1500, rcptT1Limit: 200, rcptT2Cents: 1000 };
+  }
+
   function _calcTieredReceiptsCents(n) {
+    const p = _getPortalPricing();
+    const capPacks = Math.max(0, Math.floor(p.rcptT1Limit / 100));
     const packs = Math.max(0, Math.ceil((parseInt(n || 0, 10) || 0) / 100));
-    const t1 = Math.min(packs, 2);
-    const t2 = Math.max(0, packs - 2);
-    return t1 * 1500 + t2 * 1000;
+    const t1 = Math.min(packs, capPacks);
+    const t2 = Math.max(0, packs - capPacks);
+    return t1 * p.rcptT1Cents + t2 * p.rcptT2Cents;
   }
 
   function _getSelectedBillingMode() {
@@ -2936,21 +2949,23 @@
     updateBillingQuote();
   }
 
+  window.addEventListener('zeb:config-ready', () => { try { updateBillingQuote(); } catch (_) {} });
   function updateBillingQuote() {
     const mode = _getSelectedBillingMode();
     const accts = Math.max(1, parseInt(document.getElementById('bm-accounts')?.value || '1', 10));
     const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts')?.value || '0', 10));
     const years = Array.from(document.querySelectorAll('.bm-year-cb:checked')).map(cb => Number(cb.value));
     const yrCount = Math.max(1, years.length);
+    const p = _getPortalPricing();
     const rcptCents = _calcTieredReceiptsCents(rcpts);
-    const stmtCents = mode === 'annual' ? (accts * yrCount * 5900) : (accts * 1000);
+    const stmtCents = mode === 'annual' ? (accts * yrCount * p.annualCents) : (accts * p.firstCents);
     const totalEl = document.getElementById('bm-quote-total');
     const detailEl = document.getElementById('bm-quote-detail');
     if (totalEl) totalEl.textContent = fmtMoney(stmtCents + rcptCents);
     if (detailEl) {
       detailEl.textContent = mode === 'annual'
-        ? `${accts} acct × ${yrCount} yr × $59 + ${fmtMoney(rcptCents)} receipts`
-        : `${accts} first stmt × $10 ($6 each repeat) + ${fmtMoney(rcptCents)} receipts`;
+        ? `${accts} acct × ${yrCount} yr × ${fmtMoney(p.annualCents)} + ${fmtMoney(rcptCents)} receipts`
+        : `${accts} first stmt × ${fmtMoney(p.firstCents)} (${fmtMoney(p.repeatCents)} each repeat) + ${fmtMoney(rcptCents)} receipts`;
     }
   }
 

@@ -149,6 +149,9 @@
       .hero { padding: 40px 0 32px; }
     }
 </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -206,7 +209,7 @@
           </div>
           <div class="faq-item">
             <h3>Can I connect ZeroEffortBooks to Gemini, ChatGPT, or Claude?</h3>
-            <p>Yes. Add our public Client MCP server at <strong>https://mcp.zeroeffortbooks.com/mcp</strong> as a custom connector. It uses OAuth 2.1 with PKCE (Google sign-in) so your assistant can safely check only your own account using read-only tools: <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, and <code>get_my_billing_summary</code>.</p>
+            <p>Yes. Add our public Client MCP server at <strong><span data-zeb-config="site.public_mcp_url">https://mcp.zeroeffortbooks.com/mcp</span></strong> as a custom connector. It uses OAuth 2.1 with PKCE (Google sign-in) so your assistant can safely check only your own account using read-only tools: <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, and <code>get_my_billing_summary</code>.</p>
           </div>
         </div>
       </div>
@@ -220,7 +223,7 @@
         <div class="footer-col">
           <h4>ZeroEffortBooks</h4>
           <p style="margin:0 0 8px;">Automated bookkeeping software that converts bank, credit card, and Cash App PDFs into IRS Schedule C-ready Excel, QuickBooks (.qbo), and CSV files.</p>
-          <a href="mailto:hello@zeroeffortbooks.com">hello@zeroeffortbooks.com</a>
+          <a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email">hello@zeroeffortbooks.com</a>
         </div>
         <div class="footer-col">
           <h4>Workflows</h4>
