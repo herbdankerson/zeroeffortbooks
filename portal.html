@@ -727,11 +727,11 @@
         <div id="uploads-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
           <strong>Free Preview Account:</strong> Live statement processing requires an active paid plan covering the statement dates. Explore the sample workspace or check <strong>Account &amp; Data &rarr; Plan &amp; Package</strong> to view your coverage.
         </div>
-        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF bank or credit card statements" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
-          <h3>Drop PDF bank statements here, or click to browse</h3>
-          <p>Recognized digital bank formats process in seconds with zero LLM calls. Scanned or new formats escalate automatically to our OCR and format-learning engine.</p>
-          <input id="file-input" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleFilesSelected(this.files)">
-          <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDF Statements</button>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF statements or receipt photos" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
+          <h3>Drop Bank Statement PDFs &amp; Receipt Photos here</h3>
+          <p>Accepts <strong>PDF</strong> bank/card/Cash App statements and <strong>receipt photos (JPG, PNG, WebP, HEIC)</strong>. Photos convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and ±3 day statement matching.</p>
+          <input id="file-input" type="file" accept=".pdf,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDFs or Receipt Photos</button>
         </div>
         <div id="upload-log" class="upload-log"></div>
       </div>
@@ -762,6 +762,17 @@
             <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card" id="receipts-review-card">
+        <div class="section-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Receipt Photos &amp; Duplicate Flags</h2>
+            <span id="receipts-count-badge" class="badge badge-slate">0 receipts</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadReceipts()">Refresh Receipts</button>
+        </div>
+        <div id="receipts-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">No receipt photos uploaded yet. Drop JPG, PNG, WebP, or HEIC receipt photos in the Uploads tab.</p></div>
       </div>
     </div>
 
@@ -2413,6 +2424,10 @@
     if (!requireActivePlan('upload')) return;
     const log = document.getElementById('upload-log');
     for (const file of Array.from(fileList || [])) {
+      if (_RECEIPT_EXT_RE.test(file.name || '') || (file.type && file.type.startsWith('image/'))) {
+        await uploadSingleReceiptPhoto(file, log);
+        continue;
+      }
       const row = document.createElement('div');
       row.className = 'upload-row';
       renderUploadProgressRow(row, file.name, 5, 'Encrypting & queueing', 'Uploading to encrypted vault...', 'badge-blue', 'Queueing');
@@ -2468,6 +2483,7 @@
     document.getElementById('page-title').textContent = titles[tab][0];
     document.getElementById('page-subtitle').textContent = titles[tab][1];
     if (tab === 'billing' && typeof loadBillingTab === 'function') loadBillingTab();
+    if (tab === 'review' && typeof loadReceipts === 'function') loadReceipts();
   }
 
   function openNewJobModal() { if (!demoMode) document.getElementById('new-job-modal').classList.add('open'); }
@@ -2560,7 +2576,7 @@
       tab: 'uploads',
       selectors: ['#dropzone'],
       title: 'Upload PDF statements anytime',
-      body: 'Drop bank, credit card, or Cash App PDFs here. Clean PDFs parse locally; scanned or sparse pages run local Tesseract OCR with cropped side-by-side review.'
+      body: 'Drop bank/card/Cash App PDFs or receipt photos (JPG, PNG, WebP, HEIC). Photos convert to small encrypted PNGs for local OCR, duplicate flags, and ±3 day statement matching.'
     },
     {
       tab: 'review',
@@ -2999,6 +3015,139 @@
       toast(err.message);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = 'Save Plan Choice'; }
+    }
+  }
+
+
+  /* =====================================================================
+     Photo Receipts UI (normalized PNG preview, editable fields, dedupe)
+     ===================================================================== */
+  const _RECEIPT_EXT_RE = /\.(jpe?g|png|webp|heic|heif)$/i;
+  let _receiptsList = [];
+
+  async function uploadSingleReceiptPhoto(file, logEl) {
+    const row = document.createElement('div');
+    row.style.cssText = 'font-size:13px;padding:6px 0;color:var(--muted);';
+    row.textContent = `Uploading receipt photo: ${file.name}...`;
+    if (logEl) logEl.prepend(row);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiFetch(`/api/jobs/${currentJobId}/receipts`, { method: 'POST', body: fd });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || 'Receipt upload failed');
+      const r = d.receipt || {};
+      const savedKb = Math.max(0, Math.round(((r.original_bytes || 0) - (r.normalized_bytes || 0)) / 1024));
+      const flags = [];
+      if (r.is_duplicate) flags.push(`DUPLICATE: ${r.duplicate_reason || 'flagged'}`);
+      if (r.matched_transaction_id) flags.push('MATCHED TO STATEMENT');
+      row.style.color = r.is_duplicate ? '#B45309' : '#0F766E';
+      row.textContent = `${file.name} → ${r.merchant || 'Receipt'} ${r.total_cents ? fmtMoney(r.total_cents) : ''} (${Math.round((r.normalized_bytes||0)/1024)} KB PNG${savedKb > 0 ? `, saved ${savedKb} KB` : ''})${flags.length ? ' — ' + flags.join(' · ') : ''}`;
+      await loadReceipts();
+    } catch (err) {
+      row.style.color = '#DC2626';
+      row.textContent = `${file.name}: ${err.message}`;
+    }
+  }
+
+  async function loadReceipts() {
+    const listEl = document.getElementById('receipts-list');
+    const badgeEl = document.getElementById('receipts-count-badge');
+    if (!listEl) return;
+    if (demoMode) {
+      if (badgeEl) badgeEl.textContent = '0 receipts (demo)';
+      return;
+    }
+    if (!currentJobId) return;
+    try {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/receipts`);
+      if (!res.ok) return;
+      const d = await res.json();
+      _receiptsList = d.receipts || [];
+      if (badgeEl) badgeEl.textContent = `${_receiptsList.length} receipt${_receiptsList.length === 1 ? '' : 's'}`;
+      if (!_receiptsList.length) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0;">No receipt photos uploaded yet. Drop JPG, PNG, WebP, or HEIC receipt photos in the Uploads tab.</p>';
+        return;
+      }
+      const catOpts = (cur) => DEFAULT_CATEGORIES.map(c => `<option value="${escHtml(c)}"${c === cur ? ' selected' : ''}>${escHtml(c)}</option>`).join('');
+      listEl.innerHTML = _receiptsList.map(r => {
+        const dupBadge = r.is_duplicate
+          ? `<span class="badge" style="background:#FEF3C7;color:#92400E;">Duplicate: ${escHtml(r.duplicate_reason || 'review')}</span>`
+          : '';
+        const matchBadge = r.matched_transaction_id
+          ? `<span class="badge badge-teal">Matched to Statement (${escHtml(String(r.matched_txn_date || ''))} ${fmtMoney(r.matched_txn_amount_cents || 0)})</span>`
+          : '';
+        const stBadge = r.status === 'confirmed'
+          ? '<span class="badge badge-teal">Confirmed</span>'
+          : (r.status === 'duplicate_flagged' ? '' : '<span class="badge badge-blue">Needs Review</span>');
+        return `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <strong>${escHtml(r.merchant || r.original_filename || 'Receipt')}</strong>
+              ${stBadge}${dupBadge}${matchBadge}
+              <span style="font-size:12px;color:var(--muted);">OCR ${Number(r.confidence || 0).toFixed(0)}% · ${Math.round((r.normalized_bytes||0)/1024)} KB PNG</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="viewReceiptImage('${escHtml(r.id)}','${escHtml(r.original_filename || 'Receipt')}')">View Photo</button>
+              ${r.is_duplicate ? `<button type="button" class="btn btn-outline btn-sm" onclick="saveReceiptEdit('${escHtml(r.id)}', { is_duplicate: false, status: 'confirmed' })">Dismiss Duplicate</button>` : ''}
+              <button type="button" class="btn btn-blue btn-sm" onclick="saveReceiptEdit('${escHtml(r.id)}', { status: 'confirmed' })">Confirm</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);border-color:#FCA5A5;" onclick="deleteReceiptItem('${escHtml(r.id)}')">Delete</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12.5px;">
+            <label>Merchant<input id="rc-m-${escHtml(r.id)}" value="${escHtml(r.merchant || '')}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;"></label>
+            <label>Date<input id="rc-d-${escHtml(r.id)}" type="date" value="${escHtml(String(r.receipt_date || '').slice(0,10))}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;"></label>
+            <label>Receipt #<input id="rc-n-${escHtml(r.id)}" value="${escHtml(r.receipt_number || '')}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;"></label>
+            <label>Total ($)<input id="rc-t-${escHtml(r.id)}" type="number" step="0.01" value="${r.total_cents != null ? (r.total_cents/100).toFixed(2) : ''}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;"></label>
+            <label>Last 4<input id="rc-l-${escHtml(r.id)}" maxlength="4" value="${escHtml(r.payment_last4 || '')}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;"></label>
+            <label>Category<select id="rc-c-${escHtml(r.id)}" style="width:100%;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;margin-top:3px;">${catOpts(r.category || 'Uncategorized')}</select></label>
+          </div>
+        </div>`;
+      }).join('');
+    } catch (_) {}
+  }
+
+  async function saveReceiptEdit(id, extra) {
+    const tVal = document.getElementById(`rc-t-${id}`)?.value;
+    const payload = Object.assign({
+      merchant: document.getElementById(`rc-m-${id}`)?.value || '',
+      receipt_date: document.getElementById(`rc-d-${id}`)?.value || null,
+      receipt_number: document.getElementById(`rc-n-${id}`)?.value || '',
+      total_cents: tVal !== '' && tVal != null ? Math.round(parseFloat(tVal) * 100) : null,
+      payment_last4: document.getElementById(`rc-l-${id}`)?.value || '',
+      category: document.getElementById(`rc-c-${id}`)?.value || 'Uncategorized'
+    }, extra || {});
+    const res = await apiFetch(`/api/receipts/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) { toast('Receipt saved.'); await loadReceipts(); }
+    else { toast('Could not update receipt.'); }
+  }
+
+  async function deleteReceiptItem(id) {
+    if (!confirm('Shred this encrypted receipt image and delete its record?')) return;
+    const res = await apiFetch(`/api/receipts/${id}`, { method: 'DELETE' });
+    if (res.ok) { toast('Receipt shredded.'); await loadReceipts(); }
+    else { toast('Could not delete receipt.'); }
+  }
+
+  async function viewReceiptImage(id, title) {
+    const modal = document.getElementById('ocr-page-modal');
+    const body = document.getElementById('ocr-page-body');
+    const ttl = document.getElementById('ocr-page-title');
+    if (ttl) ttl.textContent = title || 'Normalized Receipt Photo';
+    if (body) body.innerHTML = 'Decrypting normalized PNG...';
+    if (modal) modal.classList.add('open');
+    try {
+      const res = await apiFetch(`/api/receipts/${id}/image`);
+      if (!res.ok) throw new Error('Receipt image unavailable');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      body.innerHTML = `<img src="${url}" alt="Normalized receipt photo" style="max-width:100%;border-radius:8px;">`;
+    } catch (err) {
+      if (body) body.textContent = err.message;
     }
   }
 

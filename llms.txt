@@ -22,6 +22,7 @@
 
 ## Processing & Privacy
 - Clean digital PDFs are parsed locally with zero AI calls via verified format specs.
+- Receipt photos (JPG, PNG, WebP, HEIC) normalize to small encrypted PNGs for local Tesseract OCR, duplicate flagging (hash, receipt #, merchant/date/total), and ±3 day statement matching.
 - Scanned or sparse-text PDFs fall back to local Tesseract OCR with cropped side-by-side human review inside Needs Review.
 - Uploaded PDFs are encrypted at rest during processing and cryptographically overwritten and deleted when purged by the user.
 - Contact: hello@zeroeffortbooks.com
