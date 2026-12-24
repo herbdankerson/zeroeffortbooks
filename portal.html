@@ -795,7 +795,7 @@
     <!-- EXPORTS & VAULT TAB -->
     <div id="panel-exports" class="stack hidden">
       <div id="exports-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
-        <strong>Free Preview Account:</strong> Excel, QuickBooks, and CSV exports require an active paid plan. You can preview sample exports in the Demo Workspace.
+        <strong>Free Preview Account:</strong> Excel, QuickBooks, CSV, TSV, and JSON exports require an active paid plan. You can preview sample exports in the Demo Workspace.
       </div>
       <div class="export-grid">
         <div class="export-card">
@@ -809,6 +809,24 @@
         <div class="export-card">
           <div><span class="badge badge-slate" style="margin-bottom:10px;">Universal</span><h3>Clean CSV Ledger (.csv)</h3><p>Flat UTF-8 CSV with dates, normalized vendors, amounts, and categories.</p></div>
           <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('csv')">Download CSV (.csv)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-slate" style="margin-bottom:10px;">Tab-Delimited</span><h3>Clean TSV Ledger (.tsv)</h3><p>Tab-separated UTF-8 ledger ideal for Google Sheets, pandas, or Excel paste.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('tsv')">Download TSV (.tsv)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">API / Automation</span><h3>Structured JSON (.json)</h3><p>Typed JSON ledger with exact integer cents, confidence, and review status.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('json')">Download JSON (.json)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2>Full Account Data Export (.json)</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Download a complete machine-readable copy of your profile, preferences, vendor rules, jobs, and transactions.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAllData()">Download Full Data Export</button>
         </div>
       </div>
 
@@ -1009,6 +1027,8 @@
                 <option value="xlsx">Excel (.xlsx)</option>
                 <option value="qbo">QuickBooks (.qbo)</option>
                 <option value="csv">CSV (.csv)</option>
+                <option value="tsv">TSV (.tsv)</option>
+                <option value="json">JSON (.json)</option>
               </select>
             </div>
             <label class="check-row">
@@ -1056,7 +1076,10 @@
             <h2>Connected Bank Feeds &amp; Cloud Folders</h2>
             <span class="badge badge-teal">Drive Picker (drive.file)</span>
           </div>
-          <button type="button" id="connect-drive-btn" class="btn btn-outline btn-sm" onclick="connectGoogleDrive()">+ Connect Google Drive</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="connect-drive-btn" class="btn btn-outline btn-sm" onclick="connectGoogleDrive()">+ Connect Google Drive</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('mcp')">Manage All Connections &rarr;</button>
+          </div>
         </div>
         <div id="sources-list"><p style="color:var(--muted);font-size:14px;margin:0;">No Google Drive files or folders connected yet. Pick only the statements or folders you want to share using Google Drive Picker (<code>drive.file</code> scope — no full-Drive access). Plaid/Teller bank feeds are coming soon.</p></div>
       </div>
@@ -1070,25 +1093,8 @@
         </div>
       </div>
 
-      <div class="card" id="account-tour-card">
-        <div class="section-head" style="margin-bottom:0;">
-          <div>
-            <h2>Interactive Portal Walkthrough</h2>
-            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Re-run the step-by-step spotlight guide for uploads, Schedule C review, exports, and vault shredding.</p>
-          </div>
-          <button type="button" id="replay-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Replay Tour</button>
-        </div>
-      </div>
-
       <div class="danger-card" id="account-data-actions">
-        <div class="section-head"><h2 style="color:var(--red);">Data Portability &amp; Danger Zone</h2></div>
-        <div class="danger-row">
-          <div>
-            <strong>Export All My Data (.json)</strong>
-            <p>Download a complete machine-readable copy of your profile, preferences, vendor rules, jobs, and transactions.</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="exportAllData()">Download Full Data Export</button>
-        </div>
+        <div class="section-head"><h2 style="color:var(--red);">Danger Zone</h2></div>
         <div class="danger-row">
           <div>
             <strong>Shred All Raw PDFs Across All Tax Years</strong>
@@ -1108,6 +1114,20 @@
 
     <!-- MCP & CONNECTIONS TAB -->
     <div id="panel-mcp" class="stack hidden">
+      <div class="card" id="mcp-cloud-storage-card">
+        <div class="section-head">
+          <div>
+            <h2>Cloud Storage Connections</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Connect Google Drive or Dropbox once to import PDF statements and receipt photos directly — encrypted on arrival.</p>
+          </div>
+          <span class="badge badge-teal">Scoped Access</span>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="mcp-connect-drive-btn" class="btn btn-outline btn-sm" onclick="connectGoogleDrive()">+ Connect Google Drive (drive.file)</button>
+          <button type="button" id="mcp-connect-dropbox-btn" class="btn btn-outline btn-sm" disabled title="Dropbox Chooser ready — add DROPBOX_APP_KEY to backend .env to enable" style="opacity:0.65;cursor:not-allowed;">Dropbox Chooser (add DROPBOX_APP_KEY)</button>
+          <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">Go to Uploads &rarr;</button>
+        </div>
+      </div>
       <!-- 1. Hosted Client MCP Endpoint -->
       <div class="card">
         <div class="card-head">
