@@ -3632,6 +3632,16 @@
       }
       _selectedPendingIds.clear();
       toast('Sandbox charge approved — refreshing workspace...');
+      try {
+        const meRes = await apiFetch('/api/me');
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData.client) clientProfile = meData.client;
+          if (meData.entitlement) clientEntitlement = meData.entitlement;
+          if (Array.isArray(meData.jobs)) jobsList = meData.jobs;
+          if (typeof renderPlanStatus === 'function') renderPlanStatus();
+        }
+      } catch (_meErr) {}
       if (typeof loadJob === 'function' && currentJobId) await loadJob();
       await loadBillingTab();
     } catch (err) {
