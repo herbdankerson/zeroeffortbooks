@@ -22,7 +22,8 @@
         'list_my_jobs',
         'get_my_receipts',
         'get_my_review_queue',
-        'get_my_billing_summary'
+        'get_my_billing_summary',
+        'create_upload_link'
       ],
       matching_window_days: 3,
       schedule_c_category_count: 35,
