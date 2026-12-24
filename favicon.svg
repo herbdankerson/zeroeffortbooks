@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0B1B34"/>
-  <path d="M9 16.5l4.6 4.6L23 11.7" fill="none" stroke="#1D5BFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="zeb">
+  <rect width="32" height="32" rx="7.5" fill="#0B1B34"/>
+  <!-- Top ledger bar -->
+  <rect x="6.5" y="7" width="19" height="4.2" rx="1.4" fill="#1D5BFF"/>
+  <!-- Folded diagonal ribbon -->
+  <polygon points="19.6,11.2 25.5,11.2 12.4,20.8 6.5,20.8" fill="#60A5FA"/>
+  <!-- Bottom ledger bar -->
+  <rect x="6.5" y="20.8" width="19" height="4.2" rx="1.4" fill="#FFFFFF"/>
 </svg>
