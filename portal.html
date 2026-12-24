@@ -4384,31 +4384,7 @@
     _updateFolderButtons('none');
     toast('Approved folder removed.');
   }
-</script>
 
-<!-- INTERACTIVE SPOTLIGHT WALKTHROUGH -->
-<div id="zeb-tour-layer" class="zeb-tour-layer" hidden>
-  <div id="zeb-tour-catcher" class="zeb-tour-catcher" aria-hidden="true"></div>
-  <div id="zeb-tour-spotlight" class="zeb-tour-spotlight" aria-hidden="true"></div>
-  <div id="zeb-tour-tooltip" class="zeb-tour-tooltip" role="dialog" aria-modal="false" aria-labelledby="zeb-tour-title" aria-describedby="zeb-tour-body" tabindex="-1">
-    <div class="zeb-tour-meta">
-      <span id="zeb-tour-step" class="zeb-tour-step">Step 1 of 8</span>
-      <button type="button" id="zeb-tour-close" class="zeb-tour-skip-x" aria-label="Skip tour">&times;</button>
-    </div>
-    <h3 id="zeb-tour-title" class="zeb-tour-title"></h3>
-    <p id="zeb-tour-body" class="zeb-tour-body"></p>
-    <div id="zeb-tour-dots" class="zeb-tour-dots" aria-hidden="true"></div>
-    <div class="zeb-tour-actions">
-      <button type="button" id="zeb-tour-skip" class="zeb-tour-link">Skip tour</button>
-      <div class="zeb-tour-nav">
-        <button type="button" id="zeb-tour-back" class="btn btn-outline btn-sm">Back</button>
-        <button type="button" id="zeb-tour-next" class="btn btn-blue btn-sm">Next</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="zeb-webmcp.js" defer>
   /* =====================================================================
      Smart Review: Grouped Vendor Lumping, Scoped Rule Builder & OCR Zoom
      ===================================================================== */
@@ -4696,7 +4672,32 @@
     };
   }
 
+
 </script>
+
+<!-- INTERACTIVE SPOTLIGHT WALKTHROUGH -->
+<div id="zeb-tour-layer" class="zeb-tour-layer" hidden>
+  <div id="zeb-tour-catcher" class="zeb-tour-catcher" aria-hidden="true"></div>
+  <div id="zeb-tour-spotlight" class="zeb-tour-spotlight" aria-hidden="true"></div>
+  <div id="zeb-tour-tooltip" class="zeb-tour-tooltip" role="dialog" aria-modal="false" aria-labelledby="zeb-tour-title" aria-describedby="zeb-tour-body" tabindex="-1">
+    <div class="zeb-tour-meta">
+      <span id="zeb-tour-step" class="zeb-tour-step">Step 1 of 8</span>
+      <button type="button" id="zeb-tour-close" class="zeb-tour-skip-x" aria-label="Skip tour">&times;</button>
+    </div>
+    <h3 id="zeb-tour-title" class="zeb-tour-title"></h3>
+    <p id="zeb-tour-body" class="zeb-tour-body"></p>
+    <div id="zeb-tour-dots" class="zeb-tour-dots" aria-hidden="true"></div>
+    <div class="zeb-tour-actions">
+      <button type="button" id="zeb-tour-skip" class="zeb-tour-link">Skip tour</button>
+      <div class="zeb-tour-nav">
+        <button type="button" id="zeb-tour-back" class="btn btn-outline btn-sm">Back</button>
+        <button type="button" id="zeb-tour-next" class="btn btn-blue btn-sm">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="zeb-webmcp.js" defer></script>
 
 <!-- OCR HOVER ZOOM PREVIEW -->
 <div id="ocr-hover-preview" aria-hidden="true"><img id="ocr-hover-img" alt="Zoomed OCR line crop preview"></div>
