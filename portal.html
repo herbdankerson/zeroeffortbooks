@@ -610,6 +610,7 @@
         </button>
         <button type="button" class="nav-item" data-tab="billing" onclick="switchTab('billing')">
           <span>Billing &amp; Payments</span>
+          <span id="nav-billing-pending-badge" class="badge badge-amber hidden">0</span>
         </button>
         <button type="button" class="nav-item" data-tab="account" onclick="switchTab('account')">
           <span>Account &amp; Data</span>
@@ -736,6 +737,13 @@
           <input id="file-input" type="file" accept=".pdf,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
           <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDFs or Receipt Photos</button>
         </div>
+        <div id="cloud-import-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;color:var(--muted);">Or import directly from cloud storage (server-to-server, encrypted on arrival):</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="upload-drive-btn" onclick="importFromGoogleDrive()">Import from Google Drive</button>
+            <button type="button" class="btn btn-outline btn-sm" id="upload-dropbox-btn" onclick="importFromDropbox()">Import from Dropbox</button>
+          </div>
+        </div>
         <div id="upload-log" class="upload-log"></div>
       </div>
     </div>
@@ -813,6 +821,31 @@
 
     <!-- BILLING & PAYMENTS TAB -->
     <div id="panel-billing" class="stack hidden">
+      <div id="approval-confirm-banner" class="hidden" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#065F46;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div id="approval-confirm-text"></div>
+        <button type="button" class="btn btn-outline btn-sm" style="border-color:#10B981;color:#065F46;" onclick="document.getElementById('approval-confirm-banner').classList.add('hidden')">Dismiss</button>
+      </div>
+
+      <div class="card" id="pending-approvals-card">
+        <div class="section-head" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="display:flex;align-items:center;gap:8px;">
+              Pending Approvals
+              <span id="pending-approvals-badge" class="badge badge-slate">0 pending</span>
+            </h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Review each uploaded job&rsquo;s exact itemized quote. Nothing is charged until you explicitly approve.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--navy);cursor:pointer;">
+              <input type="checkbox" id="pending-select-all" onchange="toggleSelectAllPending(this.checked)">
+              Select All
+            </label>
+            <button type="button" id="pending-approve-btn" class="btn btn-blue btn-sm" disabled onclick="openSandboxCheckoutModal()">Approve &amp; Pay ($0.00)</button>
+          </div>
+        </div>
+        <div id="pending-approvals-list" style="font-size:13.5px;color:var(--muted);">Loading pending approvals...</div>
+      </div>
+
       <div class="card" id="billing-plan-card">
         <div class="section-head">
           <div>
@@ -1109,6 +1142,50 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Cancel</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteAccount()">Delete Permanently</button>
     </div>
+  </div>
+</div>
+
+<!-- SANDBOX TEST MODE CHECKOUT MODAL (human-only approval; never stores raw PAN/CVV/expiry) -->
+<div class="modal-backdrop" id="sandbox-checkout-modal" style="z-index:210;" onclick="if(event.target===this) closeSandboxCheckoutModal()">
+  <div class="modal-box" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--navy);">Approve &amp; Pay</h3>
+      <span id="sbx-modal-badge" class="badge badge-amber">Sandbox Test Mode</span>
+    </div>
+    <div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#92400E;margin-bottom:14px;line-height:1.45;">
+      <strong>Sandbox Test Mode &mdash; Do not enter a real card.</strong> Any test card number auto-approves in sandbox. Card inputs are validated strictly in your browser and never sent to or stored by the server (only the last 4 digits and a synthetic <code>sandbox_tok_...</code> marker are sent).
+    </div>
+
+    <div id="sbx-order-summary" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <button type="button" id="sbx-gpay-btn" class="btn btn-outline btn-sm" style="background:#111827;color:#fff;border-color:#111827;font-weight:600;" onclick="submitSandboxApproval('sandbox_google_pay')">Google Pay (Sandbox)</button>
+      <button type="button" id="sbx-apay-btn" class="btn btn-outline btn-sm" style="background:#000;color:#fff;border-color:#000;font-weight:600;" onclick="submitSandboxApproval('sandbox_apple_pay')">&#63743; Pay (Sandbox)</button>
+    </div>
+
+    <div style="text-align:center;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0;">or test card</div>
+
+    <form id="sbx-card-form" onsubmit="event.preventDefault(); submitSandboxApproval('sandbox_card');" autocomplete="off">
+      <div class="field" style="margin-bottom:10px;">
+        <label for="sbx-card-num">Test Card Number (browser-only)</label>
+        <input id="sbx-card-num" type="text" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242" autocomplete="off" data-lpignore="true">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="field" style="margin:0;">
+          <label for="sbx-card-exp">Expiry (MM/YY)</label>
+          <input id="sbx-card-exp" type="text" maxlength="5" placeholder="12/30" value="12/30" autocomplete="off" data-lpignore="true">
+        </div>
+        <div class="field" style="margin:0;">
+          <label for="sbx-card-cvc">CVC</label>
+          <input id="sbx-card-cvc" type="text" inputmode="numeric" maxlength="4" placeholder="123" value="123" autocomplete="off" data-lpignore="true">
+        </div>
+      </div>
+      <div id="sbx-modal-error" class="hidden" style="color:var(--red);font-size:12.5px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSandboxCheckoutModal()">Cancel</button>
+        <button type="submit" id="sbx-card-submit" class="btn btn-blue btn-sm">Approve &amp; Auto-Pay (Sandbox)</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -2979,6 +3056,7 @@
       document.getElementById('bp-stmts-count').textContent = '3';
       document.getElementById('bp-receipts').textContent = '0 / 0';
       if (histEl) histEl.innerHTML = '<p style="margin:0;">Sample workspace — sign in to manage your real plan and billing history.</p>';
+      await loadPendingApprovals();
       return;
     }
 
@@ -3041,6 +3119,7 @@
         });
         histEl.innerHTML = rows.join('');
       }
+      await loadPendingApprovals();
     } catch (_) {}
   }
 
@@ -3196,6 +3275,476 @@
     if (res.ok) { toast('Receipt shredded.'); await loadReceipts(); }
     else { toast('Could not delete receipt.'); }
   }
+
+  /* =====================================================================
+     Stacked Pending-Charge Human-Approval Queue & Sandbox Test Simulator
+     (Strict client-side only card fields — never sends PAN/CVV/exp to server)
+     ===================================================================== */
+  let _pendingApprovals = [];
+  let _selectedPendingIds = new Set();
+  let _publicIntegrations = null;
+  let _dropboxScriptPromise = null;
+
+  function _updatePendingBadges(count) {
+    const navBadge = document.getElementById('nav-billing-pending-badge');
+    if (navBadge) {
+      navBadge.textContent = String(count);
+      navBadge.classList.toggle('hidden', count <= 0);
+    }
+    const cardBadge = document.getElementById('pending-approvals-badge');
+    if (cardBadge) {
+      cardBadge.textContent = `${count} pending`;
+      cardBadge.className = count > 0 ? 'badge badge-amber' : 'badge badge-teal';
+    }
+  }
+
+  function _updatePendingSelectionUi() {
+    const btn = document.getElementById('pending-approve-btn');
+    const selAll = document.getElementById('pending-select-all');
+    let total = 0;
+    let count = 0;
+    _pendingApprovals.forEach(a => {
+      if (_selectedPendingIds.has(a.job_id)) {
+        total += Number(a.quoted_cents || 0);
+        count += 1;
+      }
+    });
+    if (btn) {
+      btn.disabled = count === 0;
+      btn.textContent = count > 0
+        ? `Approve & Pay ${count > 1 ? count + ' items ' : ''}(${fmtMoney(total)})`
+        : 'Approve & Pay ($0.00)';
+    }
+    if (selAll) {
+      selAll.checked = _pendingApprovals.length > 0 && count === _pendingApprovals.length;
+      selAll.indeterminate = count > 0 && count < _pendingApprovals.length;
+    }
+  }
+
+  function togglePendingSelection(jobId, checked) {
+    if (checked) _selectedPendingIds.add(jobId);
+    else _selectedPendingIds.delete(jobId);
+    _updatePendingSelectionUi();
+  }
+
+  function toggleSelectAllPending(checked) {
+    _selectedPendingIds.clear();
+    if (checked) _pendingApprovals.forEach(a => _selectedPendingIds.add(a.job_id));
+    document.querySelectorAll('.pending-job-cb').forEach(cb => { cb.checked = checked; });
+    _updatePendingSelectionUi();
+  }
+
+  function renderPendingApprovals() {
+    const listEl = document.getElementById('pending-approvals-list');
+    if (!listEl) return;
+    _updatePendingBadges(_pendingApprovals.length);
+    if (!_pendingApprovals.length) {
+      listEl.innerHTML = '<div style="padding:12px 14px;background:#F8FAFC;border:1px dashed var(--border-strong);border-radius:10px;color:var(--muted);">No pending charge approvals right now. New statement or receipt uploads will appear here for your review.</div>';
+      _selectedPendingIds.clear();
+      _updatePendingSelectionUi();
+      return;
+    }
+    // Keep only valid IDs selected; default-select all on fresh load if empty
+    const validIds = new Set(_pendingApprovals.map(a => a.job_id));
+    for (const id of Array.from(_selectedPendingIds)) {
+      if (!validIds.has(id)) _selectedPendingIds.delete(id);
+    }
+    listEl.innerHTML = _pendingApprovals.map(a => {
+      const checked = _selectedPendingIds.has(a.job_id);
+      const itemsHtml = (a.items || []).map(it =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);padding:2px 0;">
+          <span>${escHtml(it.label || 'Processing')}</span>
+          <span class="num">${fmtMoney(it.amount_cents || 0)}</span>
+        </div>`
+      ).join('');
+      const stLabel = (a.payment_status || 'pending').replace(/_/g, ' ');
+      return `<label style="display:flex;gap:12px;align-items:flex-start;border:1px solid ${checked ? '#1D5BFF' : 'var(--border)'};border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;cursor:pointer;">
+        <input type="checkbox" class="pending-job-cb" style="margin-top:4px;" ${checked ? 'checked' : ''} onchange="togglePendingSelection('${escHtml(a.job_id)}', this.checked)">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--navy);">Tax Year ${escHtml(String(a.tax_year || ''))}</strong>
+              <span class="badge badge-amber" style="text-transform:capitalize;">${escHtml(stLabel)}</span>
+            </div>
+            <strong class="num" style="font-size:16px;color:var(--navy);">${fmtMoney(a.quoted_cents || 0)}</strong>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${escHtml(a.summary || '')}</div>
+          <div style="background:#F8FAFC;border-radius:8px;padding:8px 10px;">${itemsHtml}</div>
+        </div>
+      </label>`;
+    }).join('');
+    _updatePendingSelectionUi();
+  }
+
+  async function loadPendingApprovals() {
+    if (demoMode) {
+      if (!window._demoPendingSeeded) {
+        window._demoPendingSeeded = true;
+        _pendingApprovals = [
+          {
+            job_id: 'demo-job-2026-chase',
+            tax_year: 2026,
+            payment_status: 'awaiting_approval',
+            summary: 'Tax year 2026 · 1 account · 3 statements · 12 receipts',
+            quoted_cents: 3700,
+            items: [
+              { label: 'First statement processing', amount_cents: 1000 },
+              { label: 'Repeat statement processing (×2)', amount_cents: 1200 },
+              { label: 'Receipt OCR & matching (12 receipts)', amount_cents: 1500 }
+            ]
+          },
+          {
+            job_id: 'demo-job-2025-amex',
+            tax_year: 2025,
+            payment_status: 'pending',
+            summary: 'Tax year 2025 · 1 account · 1 statement',
+            quoted_cents: 1000,
+            items: [
+              { label: 'First statement processing', amount_cents: 1000 }
+            ]
+          }
+        ];
+        _selectedPendingIds = new Set(_pendingApprovals.map(a => a.job_id));
+      }
+      renderPendingApprovals();
+      return;
+    }
+    try {
+      const res = await apiFetch('/api/me/pending-approvals');
+      if (!res.ok) return;
+      const d = await res.json();
+      _pendingApprovals = d.pending_approvals || [];
+      if (_selectedPendingIds.size === 0 && _pendingApprovals.length > 0) {
+        _pendingApprovals.forEach(a => _selectedPendingIds.add(a.job_id));
+      }
+      renderPendingApprovals();
+    } catch (_) {}
+  }
+
+  function openSandboxCheckoutModal() {
+    const selected = _pendingApprovals.filter(a => _selectedPendingIds.has(a.job_id));
+    if (!selected.length) { toast('Select at least one pending approval first.'); return; }
+    const total = selected.reduce((s, a) => s + Number(a.quoted_cents || 0), 0);
+    const sumEl = document.getElementById('sbx-order-summary');
+    if (sumEl) {
+      sumEl.innerHTML = selected.map(a =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;">
+          <span>${escHtml('Tax Year ' + a.tax_year + ' — ' + (a.summary || ''))}</span>
+          <span class="num">${fmtMoney(a.quoted_cents || 0)}</span>
+        </div>`
+      ).join('') +
+      `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-weight:700;color:var(--navy);">
+        <span>Total (${selected.length} job${selected.length === 1 ? '' : 's'})</span>
+        <span class="num">${fmtMoney(total)}</span>
+      </div>`;
+    }
+    const errEl = document.getElementById('sbx-modal-error');
+    if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+    document.getElementById('sandbox-checkout-modal')?.classList.add('open');
+  }
+
+  function closeSandboxCheckoutModal() {
+    document.getElementById('sandbox-checkout-modal')?.classList.remove('open');
+  }
+
+  function _makeSandboxToken() {
+    const arr = new Uint8Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    const hex = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    return `sandbox_tok_${hex}`;
+  }
+
+  async function submitSandboxApproval(paymentMethod) {
+    const selected = _pendingApprovals.filter(a => _selectedPendingIds.has(a.job_id));
+    if (!selected.length) return;
+    const errEl = document.getElementById('sbx-modal-error');
+    if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+    // Validate fake card inputs strictly client-side; NEVER transmit PAN, expiry, or CVC
+    let last4 = '4242';
+    if (paymentMethod === 'sandbox_card') {
+      const digits = (document.getElementById('sbx-card-num')?.value || '').replace(/\D/g, '');
+      const exp = (document.getElementById('sbx-card-exp')?.value || '').trim();
+      const cvc = (document.getElementById('sbx-card-cvc')?.value || '').replace(/\D/g, '');
+      if (digits.length < 4) {
+        if (errEl) { errEl.textContent = 'Enter any test card number (at least 4 digits).'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(exp)) {
+        if (errEl) { errEl.textContent = 'Use MM/YY format for the test expiry date.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (cvc.length < 3 || cvc.length > 4) {
+        if (errEl) { errEl.textContent = 'Enter a 3 or 4 digit test CVC.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      last4 = digits.slice(-4);
+    } else if (paymentMethod === 'sandbox_google_pay') {
+      last4 = '0001';
+    } else if (paymentMethod === 'sandbox_apple_pay') {
+      last4 = '0002';
+    }
+
+    const sandboxToken = _makeSandboxToken();
+    const btns = ['sbx-card-submit', 'sbx-gpay-btn', 'sbx-apay-btn'].map(id => document.getElementById(id)).filter(Boolean);
+    btns.forEach(b => { b.disabled = true; });
+
+    try {
+      const totalCents = selected.reduce((s, a) => s + Number(a.quoted_cents || 0), 0);
+      let labelMethod = paymentMethod === 'sandbox_google_pay'
+        ? 'Google Pay (Sandbox)'
+        : (paymentMethod === 'sandbox_apple_pay' ? 'Apple Pay (Sandbox)' : `Test Card •••• ${last4}`);
+
+      if (demoMode) {
+        const doneIds = new Set(selected.map(a => a.job_id));
+        _pendingApprovals = _pendingApprovals.filter(a => !doneIds.has(a.job_id));
+        _selectedPendingIds.clear();
+        renderPendingApprovals();
+        closeSandboxCheckoutModal();
+        const banner = document.getElementById('approval-confirm-banner');
+        const text = document.getElementById('approval-confirm-text');
+        if (banner && text) {
+          text.innerHTML = `<strong>Demo Approval Confirmed!</strong> Approved ${selected.length} item${selected.length === 1 ? '' : 's'} totaling <strong>${fmtMoney(totalCents)}</strong> via ${escHtml(labelMethod)}. (Local demo simulation — no charge.)`;
+          banner.classList.remove('hidden');
+        }
+        toast(`Approved ${selected.length} demo item${selected.length === 1 ? '' : 's'}.`);
+        return;
+      }
+
+      const res = await apiFetch('/api/sandbox/approve-charge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          job_ids: selected.map(a => a.job_id),
+          payment_method: paymentMethod,
+          test_last4: last4,
+          sandbox_token: sandboxToken,
+          billing_mode: _getSelectedBillingMode()
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || 'Sandbox approval failed.');
+
+      closeSandboxCheckoutModal();
+      const banner = document.getElementById('approval-confirm-banner');
+      const text = document.getElementById('approval-confirm-text');
+      if (banner && text) {
+        text.innerHTML = `<strong>Sandbox Payment Approved!</strong> Approved ${(d.approved_job_ids || selected).length} job${selected.length === 1 ? '' : 's'} totaling <strong>${fmtMoney(d.total_cents || totalCents)}</strong> via ${escHtml(labelMethod)} (ref: <code>${escHtml(d.payment_id || '')}</code>).`;
+        banner.classList.remove('hidden');
+      }
+      _selectedPendingIds.clear();
+      toast('Sandbox charge approved — refreshing workspace...');
+      if (typeof loadJob === 'function' && currentJobId) await loadJob();
+      await loadBillingTab();
+    } catch (err) {
+      if (errEl) { errEl.textContent = err.message || 'Could not approve charge.'; errEl.classList.remove('hidden'); }
+    } finally {
+      btns.forEach(b => { b.disabled = false; });
+    }
+  }
+
+  /* =====================================================================
+     Cloud File Imports: Google Drive Picker (drive.file) & Dropbox Chooser
+     Reads public config from GET /api/config/public (zero hardcoded keys).
+     ===================================================================== */
+  async function loadCloudImportConfig() {
+    try {
+      const r = await fetch(`${API_BASE}/api/config/public`);
+      if (r.ok) {
+        const cfg = await r.json();
+        _publicIntegrations = cfg.integrations || {};
+      }
+    } catch (_) {
+      _publicIntegrations = _publicIntegrations || {};
+    }
+    const driveBtn = document.getElementById('upload-drive-btn');
+    const dropboxBtn = document.getElementById('upload-dropbox-btn');
+    const ints = _publicIntegrations || {};
+    if (driveBtn) {
+      if (!ints.google_drive_enabled && ints.google_drive_picker_api_key === null) {
+        driveBtn.disabled = true;
+        driveBtn.title = 'Google Drive Picker ready — configure GOOGLE_PICKER_API_KEY and GOOGLE_CLIENT_ID in backend .env';
+        driveBtn.textContent = 'Google Drive (setup needed)';
+      } else {
+        driveBtn.disabled = false;
+        driveBtn.title = 'Pick PDF statements or receipt photos via Google Drive Picker (drive.file scope)';
+        driveBtn.textContent = 'Import from Google Drive';
+      }
+    }
+    if (dropboxBtn) {
+      if (!ints.dropbox_enabled) {
+        dropboxBtn.disabled = true;
+        dropboxBtn.title = 'Dropbox Chooser ready — add DROPBOX_APP_KEY to backend .env to enable';
+        dropboxBtn.textContent = 'Dropbox (add DROPBOX_APP_KEY)';
+      } else {
+        dropboxBtn.disabled = false;
+        dropboxBtn.title = 'Import PDF statements, receipt images, or CSVs directly from Dropbox';
+        dropboxBtn.textContent = 'Import from Dropbox';
+      }
+    }
+  }
+
+  async function importFromGoogleDrive() {
+    if (demoMode) { toast('Sign in to import real files from Google Drive.'); return; }
+    if (!_publicIntegrations) await loadCloudImportConfig();
+    const logEl = document.getElementById('upload-log');
+    const btn = document.getElementById('upload-drive-btn');
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = 'Opening Google Drive...'; }
+      let cfg = _publicIntegrations || {};
+      if (!cfg.google_drive_picker_api_key || !cfg.google_oauth_client_id) {
+        const cr = await apiFetch('/api/integrations/google-drive/config');
+        if (cr.ok) {
+          const d = await cr.json();
+          cfg = {
+            google_drive_picker_api_key: d.api_key,
+            google_oauth_client_id: d.client_id,
+            google_project_number: d.project_number,
+            google_drive_enabled: d.enabled
+          };
+        }
+      }
+      if (!cfg.google_drive_picker_api_key || !cfg.google_oauth_client_id) {
+        toast('Google Drive Picker is not configured yet.');
+        return;
+      }
+      await Promise.all([
+        loadScriptOnce('https://accounts.google.com/gsi/client'),
+        loadScriptOnce('https://apis.google.com/js/api.js')
+      ]);
+      await new Promise((resolve, reject) => gapi.load('picker', { callback: resolve, onerror: reject }));
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cfg.google_oauth_client_id,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: async (tokResp) => {
+          if (tokResp.error || !tokResp.access_token) {
+            toast('Google Drive authorization cancelled.');
+            return;
+          }
+          const docsView = new google.picker.DocsView()
+            .setIncludeFolders(true)
+            .setSelectFolderEnabled(false)
+            .setMimeTypes('application/pdf,image/jpeg,image/png,image/webp,text/csv');
+          const picker = new google.picker.PickerBuilder()
+            .setAppId(cfg.google_project_number || '317045978779')
+            .setOAuthToken(tokResp.access_token)
+            .setDeveloperKey(cfg.google_drive_picker_api_key)
+            .enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
+            .addView(docsView)
+            .setCallback(async (data) => {
+              if (data.action !== google.picker.Action.PICKED) return;
+              const docs = (data.docs || []).map(doc => ({
+                file_id: doc.id,
+                name: doc.name,
+                mime_type: doc.mimeType
+              }));
+              if (!docs.length) return;
+              const row = document.createElement('div');
+              row.style.cssText = 'font-size:13px;padding:6px 0;color:var(--muted);';
+              row.textContent = `Importing ${docs.length} file(s) from Google Drive...`;
+              if (logEl) logEl.prepend(row);
+              try {
+                const res = await apiFetch('/api/uploads/import/google-drive', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    job_id: currentJobId || null,
+                    access_token: tokResp.access_token,
+                    files: docs
+                  })
+                });
+                const out = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(out.detail || 'Drive import failed.');
+                const okCount = (out.imported || []).length;
+                const errCount = (out.errors || []).length;
+                row.style.color = errCount ? '#B45309' : '#0F766E';
+                row.textContent = `Google Drive: imported ${okCount} file(s)${errCount ? `, ${errCount} skipped` : ''}.`;
+                await loadPendingApprovals();
+                if (typeof loadJob === 'function' && currentJobId) await loadJob();
+              } catch (err) {
+                row.style.color = '#DC2626';
+                row.textContent = `Google Drive import failed: ${err.message}`;
+              }
+            })
+            .build();
+          picker.setVisible(true);
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: '' });
+    } catch (err) {
+      toast('Could not open Google Drive Picker: ' + (err.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Import from Google Drive'; }
+    }
+  }
+
+  function _loadDropboxScript(appKey) {
+    if (window.Dropbox && typeof window.Dropbox.choose === 'function') return Promise.resolve();
+    if (_dropboxScriptPromise) return _dropboxScriptPromise;
+    _dropboxScriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://www.dropbox.com/static/api/2/dropins.js';
+      s.id = 'dropboxjs';
+      s.setAttribute('data-app-key', appKey);
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load Dropbox Chooser script.'));
+      document.head.appendChild(s);
+    });
+    return _dropboxScriptPromise;
+  }
+
+  async function importFromDropbox() {
+    if (demoMode) { toast('Sign in to import real files from Dropbox.'); return; }
+    if (!_publicIntegrations) await loadCloudImportConfig();
+    const ints = _publicIntegrations || {};
+    if (!ints.dropbox_enabled || !ints.dropbox_app_key) {
+      toast('Dropbox Chooser is not configured yet — add DROPBOX_APP_KEY to backend .env.');
+      return;
+    }
+    const logEl = document.getElementById('upload-log');
+    try {
+      await _loadDropboxScript(ints.dropbox_app_key);
+      window.Dropbox.choose({
+        linkType: 'direct',
+        multiselect: true,
+        extensions: ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.heic', '.csv'],
+        success: async (files) => {
+          if (!files || !files.length) return;
+          const row = document.createElement('div');
+          row.style.cssText = 'font-size:13px;padding:6px 0;color:var(--muted);';
+          row.textContent = `Importing ${files.length} file(s) from Dropbox...`;
+          if (logEl) logEl.prepend(row);
+          try {
+            const payloadFiles = files.map(f => ({ url: f.link, name: f.name, size: f.bytes || null }));
+            const res = await apiFetch('/api/uploads/import/dropbox', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ job_id: currentJobId || null, files: payloadFiles })
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(out.detail || 'Dropbox import failed.');
+            const okCount = (out.imported || []).length;
+            const errCount = (out.errors || []).length;
+            row.style.color = errCount ? '#B45309' : '#0F766E';
+            row.textContent = `Dropbox: imported ${okCount} file(s)${errCount ? `, ${errCount} skipped` : ''}.`;
+            await loadPendingApprovals();
+            if (typeof loadJob === 'function' && currentJobId) await loadJob();
+          } catch (err) {
+            row.style.color = '#DC2626';
+            row.textContent = `Dropbox import failed: ${err.message}`;
+          }
+        },
+        cancel: () => {}
+      });
+    } catch (err) {
+      toast('Could not open Dropbox Chooser: ' + (err.message || err));
+    }
+  }
+
+  // Hydrate integration button states and pending badge gently after page load
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => { try { loadCloudImportConfig(); } catch (_) {} }, 250);
+  });
 
   async function viewReceiptImage(id, title) {
     const modal = document.getElementById('ocr-page-modal');
