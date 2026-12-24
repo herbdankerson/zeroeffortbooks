@@ -259,6 +259,10 @@
           </div>
         </div>
 
+        <div class="callout">
+          <strong>Two ways to connect your AI:</strong> Use the <strong>hosted Client MCP</strong> (<code>https://mcp.zeroeffortbooks.com/mcp</code>) for anywhere, non-browser chatbots like Gemini, ChatGPT, and Claude &mdash; or use the built-in <strong>in-browser WebMCP</strong> layer on <a href="portal.html"><code>portal.html</code></a> (<code>navigator.modelContext</code>) for browser-based agents. WebMCP exposes strictly read-only status, job, receipt, review-queue, and billing-summary checks plus a safe upload-tab focus helper; billing setting changes, plan switches, checkout/payment actions, and account/credential controls are excluded for safety.
+        </div>
+
         <div class="callout-teal">
           <strong>Why Drive Picker &amp; Portal uploads stay private:</strong> When you connect Google Drive inside the Client Portal, we use the non-sensitive <code>drive.file</code> scope, which accesses <em>only</em> the specific folder or files you pick — never your full Drive. File transfers happen server-to-server into your encrypted vault, so raw bank statement PDFs never enter your chatbot's prompt history.
         </div>

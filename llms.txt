@@ -33,3 +33,9 @@
 - Authentication: OAuth 2.1 with PKCE (Google sign-in, scoped strictly to the authenticated client account)
 - Compatible with Gemini, ChatGPT, Claude, and other MCP-compatible custom connectors.
 - Available tools: `list_my_jobs`, `get_my_receipts`, `get_my_review_queue`, `get_my_billing_summary`, `create_upload_link`.
+
+## In-Browser WebMCP (Client Portal)
+- Supported on `https://zeroeffortbooks.com/portal.html` via progressive enhancement (`navigator.modelContext`, loaded from `zeb-webmcp.js`).
+- Zero setup required for browser-based AI agents; browsers without WebMCP run identically with zero console errors.
+- Available tools: `zeb_get_portal_status`, `zeb_list_jobs`, `zeb_get_receipts`, `zeb_get_review_queue`, `zeb_get_billing_summary` (read-only), and `zeb_open_uploads` (safe UI tab focus helper).
+- Safety boundary: billing setting changes, plan switches, checkout/payment actions, account deletion, and password/OAuth/credential controls are strictly excluded.
