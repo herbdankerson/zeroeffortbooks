@@ -16,8 +16,8 @@
 - [QuickBooks (.qbo) Export](https://zeroeffortbooks.com/quickbooks-qbo-export.html): Generating standard OFX/QBO Web Connect files from PDFs.
 - [FAQ](https://zeroeffortbooks.com/faq.html): Pricing, privacy, PDF encryption/shredding, OCR handling, and billing rules.
 - [How It Works & Tutorial](https://zeroeffortbooks.com/tutorial.html): Step-by-step client guide.
-- [BYO Chatbot & MCP Setup](https://zeroeffortbooks.com/byo-chatbot.html): Hosted OAuth 2.1 Client MCP setup (plus Drive Picker privacy details) and optional folder-scoped Docker + Cloudflare Tunnel companion.
-- [Client Portal](https://zeroeffortbooks.com/portal.html): Authenticated upload, review, export, billing, and vault shredding portal.
+- [BYO Chatbot & MCP Setup](https://zeroeffortbooks.com/byo-chatbot.html): Zero-install Hosted OAuth 2.1 Client MCP setup, browser-native Approved Local Folder sync (plus Google Drive Picker / Dropbox Chooser), and in-browser WebMCP.
+- [Client Portal](https://zeroeffortbooks.com/portal.html): Authenticated upload, review, export, billing, MCP & Connections, and vault shredding portal.
 - [Terms of Service](https://zeroeffortbooks.com/terms.html)
 - [Privacy Policy](https://zeroeffortbooks.com/privacy.html)
 

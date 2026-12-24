@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BYO Chatbot &amp; MCP Setup | ZeroEffortBooks</title>
-  <meta name="description" content="Connect Gemini, ChatGPT, or Claude to ZeroEffortBooks via our hosted OAuth 2.1 Client MCP server or an optional folder-scoped Docker + Cloudflare Tunnel companion.">
+  <meta name="description" content="Connect Gemini, ChatGPT, or Claude to ZeroEffortBooks with zero installs: hosted OAuth 2.1 Client MCP, browser-native Approved Local Folder sync, and in-browser WebMCP.">
   <link rel="canonical" href="https://zeroeffortbooks.com/byo-chatbot.html">
   <meta property="og:title" content="BYO Chatbot &amp; MCP Setup | ZeroEffortBooks">
-  <meta property="og:description" content="Connect Gemini, ChatGPT, or Claude to ZeroEffortBooks using hosted Client MCP (zero setup) or an optional self-hosted, folder-scoped Docker companion.">
+  <meta property="og:description" content="Connect Gemini, ChatGPT, or Claude to ZeroEffortBooks with zero installs: hosted Client MCP, Approved Local Folder sync in Chrome/Edge, and in-browser WebMCP.">
   <meta property="og:url" content="https://zeroeffortbooks.com/byo-chatbot.html">
   <meta property="og:type" content="article">
   <script type="application/ld+json">
@@ -16,7 +16,7 @@
     "@type": "TechArticle",
     "headline": "BYO Chatbot & MCP Setup Guide for ZeroEffortBooks",
     "url": "https://zeroeffortbooks.com/byo-chatbot.html",
-    "description": "How to connect Gemini, ChatGPT, or Claude to ZeroEffortBooks via the hosted OAuth 2.1 + PKCE Client MCP server or an optional folder-scoped Docker companion behind Cloudflare Tunnel.",
+    "description": "Zero-install ways to connect AI assistants and local statement folders to ZeroEffortBooks: Hosted OAuth 2.1 + PKCE Client MCP, browser-native Approved Local Folder sync, and in-browser WebMCP.",
     "publisher": {
       "@type": "Organization",
       "name": "ZeroEffortBooks",
@@ -224,7 +224,8 @@
         <p class="lead">Connect Gemini, ChatGPT, or Claude directly to your ZeroEffortBooks workspace using the open Model Context Protocol (MCP). Check job statuses, receipts, review queues, and billing summaries — without pasting raw bank statements into a chat window.</p>
         <div class="cta-row">
           <a href="#option-1" class="btn btn-blue">Option 1: Hosted MCP (Recommended)</a>
-          <a href="#option-2" class="btn btn-outline">Option 2: Self-Host Companion</a>
+          <a href="#option-2" class="btn btn-outline">Option 2: Approved Local Folder</a>
+          <a href="#option-3" class="btn btn-outline">Option 3: In-Browser WebMCP</a>
           <a href="portal.html?tab=uploads#uploads" class="btn btn-outline">Open Upload Portal</a>
         </div>
       </div>
@@ -312,84 +313,65 @@
 
     <section class="section" id="option-2" style="background:var(--bg-soft);">
       <div class="container">
-        <span class="badge badge-optional">Optional &middot; Power Users</span>
-        <h2>Option 2 &mdash; Self-Host a Folder-Scoped MCP Companion</h2>
-        <p class="sub">Self-hosting is completely optional &mdash; most users only need Option 1 above. If you prefer keeping statement PDFs in a single local folder on your own machine and exposing a read-only companion to your AI assistant over HTTPS, run it in a sandboxed Docker container behind Cloudflare Tunnel.</p>
+        <span class="badge badge-recommended">Zero Install &middot; Browser Native</span>
+        <h2>Option 2 &mdash; Approved Local Folder (Browser Sync)</h2>
+        <p class="sub">No Docker, no VPN, and no desktop app required. Open <strong>Portal &rarr; MCP &amp; Connections</strong> and approve a single local folder containing your PDF statements, CSVs, or receipt photos right inside your browser.</p>
 
-        <div class="callout">
-          <strong>Strict folder sandbox:</strong> The container runs non-root (<code>1000:1000</code>), mounts <em>only</em> your chosen statements directory read-only (<code>./statements:/data/statements:ro</code>), and locks OAuth sign-in strictly to your own <code>OWNER_EMAIL</code>. No other folders on your computer are accessible.
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Choose &amp; Approve Folder</h3>
+            <p>In Chrome or Edge, click <strong>Choose &amp; Approve Folder</strong> to grant read-only access using the browser File System Access API. Safari and Firefox gracefully use a standard session folder picker.</p>
+          </div>
+          <div class="card">
+            <h3>2. Review Detected Files</h3>
+            <p>ZeroEffortBooks lists supported PDF, CSV, and image filenames with file sizes. No file contents are read or uploaded until you click <strong>Upload Selected / Sync Folder</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>3. Same Secure Pipeline</h3>
+            <p>Selected files go straight into your existing encrypted job and approval workflow. Click <strong>Remove Folder</strong> anytime to clear the saved browser handle.</p>
+          </div>
         </div>
 
-        <div class="step-card">
-          <h3><span class="step-num">1</span> Create a dedicated folder for statements</h3>
-          <p>Create a local folder containing only the statement PDFs you want your companion container to see, plus a directory for encrypted OAuth state.</p>
-<pre><code>mkdir -p ~/zeb-statements/statements ~/zeb-statements/oauth_state
-cd ~/zeb-statements</code></pre>
+        <div class="callout" style="margin-top:20px;">
+          <strong>Privacy promise:</strong> ZeroEffortBooks only reads your approved folder while the portal tab is open &mdash; no Docker, VPN, or app install required. Prefer cloud-synced folders? Use the built-in <strong>Google Drive Picker</strong> or <strong>Dropbox Chooser</strong> on the <strong>Upload Statements</strong> tab.
         </div>
 
-        <div class="step-card">
-          <h3><span class="step-num">2</span> Add a non-root <code>docker-compose.yml</code></h3>
-          <p>Save the following Compose file in <code>~/zeb-statements/docker-compose.yml</code>. Replace the placeholder values with your own Google OAuth client credentials, domain, and email address.</p>
-<pre><code>services:
-  zeb-companion:
-    image: ghcr.io/your-org/zeb-local-companion:latest
-    container_name: zeb-companion
-    user: "1000:1000"
-    restart: unless-stopped
-    environment:
-      ZEB_API_URL: https://api.zeroeffortbooks.com
-      OWNER_EMAIL: you@yourdomain.com
-      GOOGLE_CLIENT_ID: your-google-client-id.apps.googleusercontent.com
-      GOOGLE_CLIENT_SECRET: your-google-client-secret
-      MCP_PUBLIC_URL: https://zeb-local.yourdomain.com
-      STATEMENTS_DIR: /data/statements
-      OAUTH_STATE_DIR: /data/oauth_state
-    volumes:
-      - ./statements:/data/statements:ro
-      - ./oauth_state:/data/oauth_state
-    ports:
-      - "127.0.0.1:8123:8123"</code></pre>
-          <p style="margin-top:10px;">Start the container with:</p>
-<pre><code>docker compose up -d</code></pre>
+        <div class="cta-row" style="margin-top:18px;">
+          <a href="portal.html?tab=mcp#mcp" class="btn btn-blue">Open MCP &amp; Connections</a>
+          <a href="portal.html?tab=uploads#uploads" class="btn btn-outline">Open Drive &amp; Dropbox Pickers</a>
         </div>
+      </div>
+    </section>
 
-        <div class="step-card">
-          <h3><span class="step-num">3</span> Expose it safely with Cloudflare Tunnel</h3>
-          <p>Cloudflare Tunnel gives you automatic HTTPS on your own subdomain with zero open router ports and no port-forwarding required.</p>
-<pre><code># 1. Authenticate cloudflared with your Cloudflare account
-cloudflared tunnel login
+    <section class="section" id="option-3">
+      <div class="container">
+        <span class="badge badge-optional">Zero Setup &middot; Progressive Enhancement</span>
+        <h2>Option 3 &mdash; In-Browser WebMCP</h2>
+        <p class="sub">When you open the Client Portal in a WebMCP-capable browser, <code>portal.html</code> automatically registers safe, account-scoped tools via <code>navigator.modelContext</code> so browser agents can help answer questions without copying data out of your tab.</p>
 
-# 2. Create a named tunnel
-cloudflared tunnel create zeb-local
-
-# 3. Route DNS for your chosen subdomain
-cloudflared tunnel route dns zeb-local zeb-local.yourdomain.com</code></pre>
-          <p style="margin-top:10px;">Create <code>~/.cloudflared/config.yml</code> pointing ingress to your local loopback port (replace <code>&lt;TUNNEL_UUID&gt;</code> and <code>&lt;port&gt;</code> with your values; keep the 404 rule last):</p>
-<pre><code>tunnel: &lt;TUNNEL_UUID&gt;
-credentials-file: /home/you/.cloudflared/&lt;TUNNEL_UUID&gt;.json
-
-ingress:
-  - hostname: zeb-local.yourdomain.com
-    service: http://127.0.0.1:&lt;port&gt;
-  - service: http_status:404</code></pre>
-          <p style="margin-top:10px;">Run the tunnel directly (or run <code>cloudflared tunnel --no-autoupdate run zeb-local</code> as a Docker sidecar):</p>
-<pre><code>cloudflared tunnel run zeb-local</code></pre>
-        </div>
-
-        <div class="step-card">
-          <h3><span class="step-num">4</span> Connect your tunnel URL to Gemini, ChatGPT, or Claude</h3>
-          <ul>
-            <li>Add <code>https://zeb-local.yourdomain.com/mcp</code> as a custom MCP connector in your AI assistant.</li>
-            <li>Make sure <code>https://zeb-local.yourdomain.com/auth/callback</code> is listed as an authorized redirect URI on your Google OAuth client.</li>
-            <li>Sign in with Google using the exact address set in <code>OWNER_EMAIL</code> (<code>you@yourdomain.com</code>). Any other Google account is rejected.</li>
-          </ul>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Exposed Read-Only Tools</h3>
+            <ul style="margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px;">
+              <li><code>zeb_get_portal_status</code> &mdash; current workspace overview</li>
+              <li><code>zeb_list_jobs</code> &mdash; bookkeeping jobs &amp; statuses</li>
+              <li><code>zeb_get_receipts</code> &mdash; uploaded receipts &amp; match flags</li>
+              <li><code>zeb_get_review_queue</code> &mdash; items needing confirmation</li>
+              <li><code>zeb_get_billing_summary</code> &mdash; read-only billing summary</li>
+              <li><code>zeb_open_uploads</code> &mdash; safe UI tab focus helper</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Human-Click-Only Safety Boundary</h3>
+            <p>Billing edits, plan switches, checkouts, payments, account deletion, and disconnecting/revoking AI clients are <strong>strictly excluded</strong> from both Hosted MCP and In-Browser WebMCP. Manage or revoke connected assistants anytime in <a href="portal.html?tab=mcp#mcp">Portal &rarr; MCP &amp; Connections</a>.</p>
+          </div>
         </div>
 
         <div class="cta-row" style="margin-top:22px;">
           <a href="tutorial.html" class="btn btn-outline">Read Full Tutorial</a>
           <a href="faq.html" class="btn btn-outline">Browse FAQ</a>
           <a href="pricing.html" class="btn btn-outline">View Pricing</a>
-          <a href="portal.html" class="btn btn-blue">Open Client Portal</a>
+          <a href="portal.html?tab=mcp#mcp" class="btn btn-blue">Open Portal &rarr; MCP &amp; Connections</a>
         </div>
       </div>
     </section>
