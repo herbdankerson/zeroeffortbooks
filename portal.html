@@ -834,7 +834,7 @@
             <input type="radio" name="billing_mode" id="bm-radio-annual" value="annual" onchange="onBillingModeUiChange()">
             <span>
               <strong style="color:var(--navy);display:block;">Annual ($59 / account / year)</strong>
-              <span style="font-size:13px;color:var(--muted);">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers only the tax year(s) you explicitly select.</span>
+              <span style="font-size:13px;color:var(--muted);">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span>
             </span>
           </label>
         </div>
@@ -850,15 +850,10 @@
           </div>
         </div>
 
-        <div id="bm-years-wrap" class="field">
-          <label>Tax Year(s) to Cover on Annual</label>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--navy);">
-            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2024" onchange="updateBillingQuote()"> 2024</label>
-            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2025" onchange="updateBillingQuote()"> 2025</label>
-            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2026" checked onchange="updateBillingQuote()"> 2026</label>
-            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" class="bm-year-cb" value="2027" onchange="updateBillingQuote()"> 2027</label>
-          </div>
-        </div>
+        <!-- Manual Tax Year(s) selector removed: accounts and tax years are detected automatically from uploaded statements -->
+        <p id="bm-years-note" style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45;">
+          Accounts and tax years are detected automatically from your uploaded statements. Unpaid years prompt you before processing.
+        </p>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
           <div>
@@ -2942,10 +2937,8 @@
     const mode = _getSelectedBillingMode();
     const cPayg = document.getElementById('bm-card-payg');
     const cAnn = document.getElementById('bm-card-annual');
-    const yrsWrap = document.getElementById('bm-years-wrap');
     if (cPayg) cPayg.style.borderColor = mode === 'payg' ? '#1D5BFF' : '#E2E8F0';
     if (cAnn) cAnn.style.borderColor = mode === 'annual' ? '#1D5BFF' : '#E2E8F0';
-    if (yrsWrap) yrsWrap.classList.toggle('hidden', mode !== 'annual');
     updateBillingQuote();
   }
 
@@ -2954,8 +2947,7 @@
     const mode = _getSelectedBillingMode();
     const accts = Math.max(1, parseInt(document.getElementById('bm-accounts')?.value || '1', 10));
     const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts')?.value || '0', 10));
-    const years = Array.from(document.querySelectorAll('.bm-year-cb:checked')).map(cb => Number(cb.value));
-    const yrCount = Math.max(1, years.length);
+    const yrCount = 1;
     const p = _getPortalPricing();
     const rcptCents = _calcTieredReceiptsCents(rcpts);
     const stmtCents = mode === 'annual' ? (accts * yrCount * p.annualCents) : (accts * p.firstCents);
@@ -3057,7 +3049,6 @@
     const mode = _getSelectedBillingMode();
     const accts = Math.max(1, parseInt(document.getElementById('bm-accounts').value || '1', 10));
     const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts').value || '0', 10));
-    const years = Array.from(document.querySelectorAll('.bm-year-cb:checked')).map(cb => Number(cb.value));
     const btn = document.getElementById('bm-save-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     try {
@@ -3066,7 +3057,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           billing_mode: mode,
-          tax_years: years.length ? years : [2026],
+          tax_years: [],
           annual_accounts: accts,
           receipts_estimate: rcpts,
           auto_bill_monthly: false
