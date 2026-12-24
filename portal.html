@@ -638,8 +638,11 @@
         <h1 id="page-title">Overview &amp; Documents</h1>
         <p id="page-subtitle">Encrypted bookkeeping workspace with penny-exact balance verification.</p>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" id="take-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Take Tour</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div role="group" aria-label="Tour and tutorial" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="take-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Take Tour</button>
+          <a href="tutorial.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Full Tutorial &rarr;</a>
+        </div>
         <button type="button" class="btn btn-outline btn-sm" onclick="refreshCurrentJob()">Refresh</button>
         <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">+ Upload PDFs</button>
       </div>
@@ -653,7 +656,6 @@
             <h2 style="color:#0B1B34;margin:0 0 2px;">Welcome! Getting Started in 4 Steps</h2>
             <p style="font-size:13px;color:#475569;margin:0;">You are in a <strong>Free Preview</strong> workspace until a paid plan covers your statement dates.</p>
           </div>
-          <a href="tutorial.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="background:#FFFFFF;">Full Tutorial &rarr;</a>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:13px;color:#1E3A8A;">
           <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
