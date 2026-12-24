@@ -573,6 +573,29 @@
     .kind-utility_bill { background: #DCFCE7; color: #166534; }
     .kind-purchase { background: #F1F5F9; color: #334155; }
 
+  
+    /* UX Overhaul: Review Report Section Cards, Trips, P2P & Vendors Directory */
+    .ux-sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0 14px;}
+    .ux-sec-card{border:1px solid var(--border-strong);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;transition:all .15s;}
+    .ux-sec-card:hover{border-color:#2563EB;background:#F8FAFC;}
+    .ux-sec-card.active{border-color:#1E40AF;background:#EFF6FF;box-shadow:0 0 0 1px #1E40AF;}
+    .ux-sec-title{font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.03em;}
+    .ux-sec-count{font-size:22px;font-weight:700;color:#0F172A;margin-top:4px;}
+    .ux-sec-sub{font-size:11.5px;color:#64748B;margin-top:2px;}
+    .ux-trip-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;margin-bottom:10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;}
+    .ux-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#F1F5F9;color:#334155;margin-right:4px;}
+    .ux-pill-blue{background:#DBEAFE;color:#1E40AF;}
+    .ux-pill-green{background:#DCFCE7;color:#166534;}
+    .ux-pill-amber{background:#FEF3C7;color:#92400E;}
+    .ux-pill-red{background:#FEE2E2;color:#991B1B;}
+    .ux-pill-purple{background:#F3E8FF;color:#6B21A8;}
+    .ux-btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+    .ux-filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+    .ux-filter-bar input,.ux-filter-bar select{padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;background:#fff;}
+    .ux-table{width:100%;border-collapse:collapse;font-size:13px;}
+    .ux-table th,.ux-table td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle;}
+    .ux-table th{font-size:11.5px;text-transform:uppercase;color:#64748B;font-weight:600;background:#F8FAFC;}
+
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
@@ -696,6 +719,9 @@
         <button type="button" class="nav-item" data-tab="review" onclick="switchTab('review')">
           <span>Needs Review</span>
           <span id="nav-review-badge" class="badge badge-amber">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="vendors" onclick="switchTab('vendors')">
+          <span>Vendors</span>
         </button>
         <button type="button" class="nav-item" data-tab="exports" onclick="switchTab('exports')">
           <span>Exports &amp; Vault</span>
@@ -847,7 +873,20 @@
 
     <!-- NEEDS REVIEW TAB -->
     <div id="panel-review" class="stack hidden">
-      <div id="new-format-banner" class="hidden" style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div class="card" id="ux-review-report-card">
+        <div class="section-head">
+          <div>
+            <h2>Review Report by Section</h2>
+            <div id="ux-review-report-sub" style="font-size:13px;color:var(--muted);">Loading structured review report...</div>
+          </div>
+          <div class="ux-btn-row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadStructuredReviewReport()">Refresh Report</button>
+          </div>
+        </div>
+        <div id="ux-sec-cards" class="ux-sec-grid"></div>
+        <div id="ux-sec-detail" style="margin-top:10px;"></div>
+      </div>
+            <div id="new-format-banner" class="hidden" style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <div style="font-size:13.5px;color:#1E3A8A;line-height:1.45;">
           <strong>New Format Detected — Review Cropped Lines &amp; Confirm</strong>
           <div id="new-format-banner-detail" style="font-size:12.5px;color:#1D4ED8;margin-top:2px;">Compare the cropped lines below against your PDF, then confirm to save this layout for zero-AI future runs.</div>
@@ -889,6 +928,52 @@
     </div>
 
     <!-- EXPORTS & VAULT TAB -->
+    <div id="panel-vendors" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Vendors Directory</h2>
+            <div id="ux-vendors-sub" style="font-size:13px;color:var(--muted);">Set Business vs Personal rules once and filter by city or date range.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadVendorsDirectory()">Refresh</button>
+        </div>
+        <div class="ux-filter-bar">
+          <input id="uv-search" type="search" placeholder="Search vendor or city..." oninput="debounceLoadVendors()" style="min-width:200px;">
+          <input id="uv-cities" type="text" placeholder="Cities (comma-separated)..." title="e.g. Portland, Venice, Norwalk" style="min-width:190px;">
+          <input id="uv-date-from" type="date" title="From date">
+          <input id="uv-date-to" type="date" title="To date">
+          <select id="uv-label" onchange="loadVendorsDirectory()">
+            <option value="">All Labels</option>
+            <option value="unlabeled">Unlabeled</option>
+            <option value="business">Business</option>
+            <option value="personal">Personal</option>
+            <option value="transfer">Transfers / P2P</option>
+          </select>
+          <select id="uv-sort" onchange="loadVendorsDirectory()">
+            <option value="count">Sort: Txn Count</option>
+            <option value="total">Sort: Total Spend</option>
+            <option value="last_date">Sort: Most Recent</option>
+            <option value="vendor">Sort: Name (A-Z)</option>
+          </select>
+          <button type="button" class="btn btn-navy btn-sm" onclick="loadVendorsDirectory()">Apply</button>
+        </div>
+        <div class="table-wrap">
+          <table class="ux-table">
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Location</th>
+                <th>Count</th>
+                <th>Total</th>
+                <th>Category / Label</th>
+                <th>1-Click Rule</th>
+              </tr>
+            </thead>
+            <tbody id="uv-tbody"><tr><td colspan="6" style="color:var(--muted);">Open Vendors tab to load directory.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     <div id="panel-exports" class="stack hidden">
       <div id="exports-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
         <strong>Free Preview Account:</strong> Excel, QuickBooks, CSV, TSV, and JSON exports require an active paid plan. You can preview sample exports in the Demo Workspace.
@@ -2746,7 +2831,7 @@
     if (res.ok) { const d = await res.json(); toast(`Shredded ${d.files_shredded} PDF(s).`); await refreshCurrentJob(); }
   }
 
-  const VALID_PORTAL_TABS = ['overview','uploads','review','exports','billing','account','mcp'];
+  const VALID_PORTAL_TABS = ['overview','uploads','review','vendors','exports','billing','account','mcp'];
   const VALID_BILLING_PLANS = ['payg','annual'];
   const ZEB_TARGET_TAB_KEY = 'zeb_target_tab';
   const ZEB_TARGET_PLAN_KEY = 'zeb_target_plan';
@@ -2798,6 +2883,7 @@
       overview: ['Overview & Documents', 'Encrypted bookkeeping workspace with penny-exact balance verification.'],
       uploads: ['Upload Statements', 'Drop PDF statements for instant extraction and reconciliation.'],
       review: ['Needs Review', 'Confirm flagged vendors once so future statements categorize automatically.'],
+      vendors: ['Vendors Directory', 'Filter vendors by city and date range, then toggle Business vs Personal rules in one click.'],
       exports: ['Exports & Vault', 'Download CPA-ready packs and shred raw PDFs upon approval.'],
       billing: ['Billing & Payments', 'Choose Pay-As-You-Go or Annual ($59/account/yr), see what you paid for, and review charge timing.'],
       account: ['Account & Data', 'Manage your profile, Postgres preferences, linked logins, legal agreements, and data deletion.'],
@@ -2807,6 +2893,8 @@
     document.getElementById('page-subtitle').textContent = titles[tab][1];
     if (tab === 'billing' && typeof loadBillingTab === 'function') loadBillingTab();
     if (tab === 'review' && typeof loadReceipts === 'function') loadReceipts();
+    if (tab === 'review' && typeof loadStructuredReviewReport === 'function') loadStructuredReviewReport();
+    if (tab === 'vendors' && typeof loadVendorsDirectory === 'function') loadVendorsDirectory();
     if (tab === 'mcp' && typeof loadMcpTab === 'function') loadMcpTab();
   }
 
@@ -4712,6 +4800,276 @@
     </div>
   </div>
 </div>
+
+<script>
+(function() {
+  let uxReportData = null;
+  let uxActiveSection = 'trips';
+  let uxVendorTimer = null;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = c => '$' + (Math.abs(Number(c || 0)) / 100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const smoney = c => (Number(c || 0) < 0 ? '-' : '') + money(c);
+
+  function pillForCatBy(cb) {
+    const v = String(cb || 'uncategorized');
+    if (v === 'rule') return '<span class="ux-pill ux-pill-green">Rule</span>';
+    if (v === 'mechanical_nlp') return '<span class="ux-pill ux-pill-blue">NLP</span>';
+    if (v === 'vector_match') return '<span class="ux-pill ux-pill-purple">Vector</span>';
+    if (v === 'llm_review') return '<span class="ux-pill ux-pill-amber">LLM Review</span>';
+    return '<span class="ux-pill">' + esc(v) + '</span>';
+  }
+  function pillForConf(c) {
+    const n = Number(c || 0);
+    if (n >= 0.85) return '<span class="ux-pill ux-pill-green">' + Math.round(n*100) + '%</span>';
+    if (n >= 0.60) return '<span class="ux-pill ux-pill-amber">' + Math.round(n*100) + '%</span>';
+    return '<span class="ux-pill ux-pill-red">' + Math.round(n*100) + '%</span>';
+  }
+
+  window.loadStructuredReviewReport = async function() {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    const sub = document.getElementById('ux-review-report-sub');
+    if (sub) sub.textContent = 'Loading structured review report...';
+    try {
+      const q = (typeof currentJobId !== 'undefined' && currentJobId) ? `?job_id=${encodeURIComponent(currentJobId)}` : '';
+      const res = await apiFetch('/api/review/report' + q);
+      if (!res || !res.ok) { if (sub) sub.textContent = 'Unable to load report.'; return; }
+      uxReportData = await res.json();
+      const s = uxReportData.summary || {};
+      const secs = uxReportData.sections || {};
+      if (sub) sub.textContent = `${s.total_txns || 0} txns · ${s.needs_review_count || 0} needs review · ${s.internal_transfer_count || 0} internal transfers · ${s.confirmed_count || 0} approved`;
+      const cards = [
+        {key:'trips', title:'Auto-Detected Trips', count:(secs.trips||{}).count||0, sub:'Out-of-state clusters'},
+        {key:'p2p_transfers', title:'P2P & Transfers', count:(secs.p2p_transfers||{}).count||0, sub:'Label counterparties'},
+        {key:'duplicates', title:'Duplicates', count:(secs.duplicates||{}).count||0, sub:'Exact match groups'},
+        {key:'recurring', title:'Recurring Bills', count:(secs.recurring||{}).count||0, sub:'3+ months active'},
+        {key:'fees_atm_refunds', title:'Fees / ATM / Refunds', count:(secs.fees_atm_refunds||{}).count||0, sub:'Bank & hold items'},
+        {key:'ambiguous', title:'Low-Conf / Ambiguous', count:(secs.ambiguous||{}).count||0, sub:'Needs confirmation'},
+      ];
+      document.getElementById('ux-sec-cards').innerHTML = cards.map(c =>
+        `<button type="button" class="ux-sec-card ${uxActiveSection===c.key?'active':''}" onclick="selectUxSection('${c.key}')">
+          <div class="ux-sec-title">${esc(c.title)}</div>
+          <div class="ux-sec-count">${c.count}</div>
+          <div class="ux-sec-sub">${esc(c.sub)}</div>
+        </button>`
+      ).join('');
+      renderUxSectionDetail();
+    } catch (e) {
+      if (sub) sub.textContent = 'Error loading review report.';
+    }
+  };
+
+  window.selectUxSection = function(key) {
+    uxActiveSection = key;
+    document.querySelectorAll('.ux-sec-card').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('onclick')?.includes(`'${key}'`));
+    });
+    renderUxSectionDetail();
+  };
+
+  window.approveUxSection = async function(sec) {
+    const body = { job_id: (typeof currentJobId !== 'undefined' && currentJobId) ? currentJobId : null };
+    const res = await apiFetch(`/api/review/sections/${encodeURIComponent(sec)}/approve`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body),
+    });
+    if (res && res.ok) await loadStructuredReviewReport();
+  };
+
+  window.labelUxTrip = async function(tripKey, label) {
+    const autoEl = document.getElementById('trip-auto-' + tripKey.replace(/[^a-zA-Z0-9]/g,'_'));
+    const autoTag = autoEl ? autoEl.checked : true;
+    const res = await apiFetch(`/api/trips/${encodeURIComponent(tripKey)}/label`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ label, auto_tag_expenses: autoTag }),
+    });
+    if (res && res.ok) await loadStructuredReviewReport();
+  };
+
+  window.labelUxP2P = async function(cp, cls) {
+    const res = await apiFetch('/api/review/p2p/label', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ counterparty: cp, classification: cls, save_rule: true }),
+    });
+    if (res && res.ok) await loadStructuredReviewReport();
+  };
+
+  window.labelUxTxn = async function(tid, payload) {
+    const res = await apiFetch(`/api/review/transactions/${encodeURIComponent(tid)}/label`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(Object.assign({confirmed:true}, payload)),
+    });
+    if (res && res.ok) await loadStructuredReviewReport();
+  };
+
+  function renderUxSectionDetail() {
+    const box = document.getElementById('ux-sec-detail');
+    if (!box || !uxReportData) return;
+    const secs = uxReportData.sections || {};
+    const sec = secs[uxActiveSection] || {items:[]};
+    const items = sec.items || [];
+
+    if (uxActiveSection === 'trips') {
+      if (!items.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;">No out-of-state trips detected yet.</div>'; return; }
+      box.innerHTML = items.slice(0, 25).map(t => {
+        const safeId = t.trip_key.replace(/[^a-zA-Z0-9]/g,'_');
+        const lblPill = t.label === 'business' ? '<span class="ux-pill ux-pill-green">Business Trip</span>'
+                      : t.label === 'personal' ? '<span class="ux-pill ux-pill-amber">Personal Trip</span>'
+                      : '<span class="ux-pill">Unlabeled</span>';
+        return `<div class="ux-trip-card">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${esc(t.state)} · ${esc((t.cities||[]).slice(0,5).join(', '))} ${lblPill}</div>
+            <div style="font-size:12.5px;color:#475569;margin-top:3px;">${esc(t.date_from)} to ${esc(t.date_to)} (${t.trip_days}d · ${t.txn_count} txns) · Total ${money(t.total_spend_cents)}</div>
+            <div style="font-size:12px;color:#64748B;margin-top:4px;">
+              Meals ${money(t.meals_cents)} · Lodging ${money(t.lodging_cents)} · Travel ${money(t.travel_cents)} · Fuel ${money(t.fuel_cents)} · Other ${money(t.other_cents)}
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#334155;margin-top:6px;">
+              <input type="checkbox" id="trip-auto-${safeId}" checked> Auto-tag inside-trip meals, transport, lodging &amp; fuel
+            </label>
+          </div>
+          <div class="ux-btn-row">
+            <button type="button" class="btn btn-navy btn-sm" onclick="labelUxTrip('${esc(t.trip_key)}','business')">Business</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="labelUxTrip('${esc(t.trip_key)}','personal')">Personal</button>
+          </div>
+        </div>`;
+      }).join('');
+      return;
+    }
+
+    if (uxActiveSection === 'p2p_transfers') {
+      box.innerHTML = `<div class="ux-btn-row" style="margin-bottom:8px;justify-content:space-between;">
+          <div style="font-size:13px;color:#475569;">Choose Business, Personal, or Internal Transfer per counterparty:</div>
+          <button type="button" class="btn btn-blue btn-sm" onclick="approveUxSection('p2p_transfers')">Approve All P2P</button>
+        </div>
+        <div class="table-wrap"><table class="ux-table"><thead><tr><th>Counterparty</th><th>Dates</th><th>Txns</th><th>Net</th><th>Tag</th><th>Action</th></tr></thead><tbody>` +
+        (items.length ? items.slice(0,50).map(r => `<tr>
+          <td><strong>${esc(r.counterparty)}</strong></td>
+          <td>${esc(r.first_date)} – ${esc(r.last_date)}</td>
+          <td>${r.txn_count}</td>
+          <td>${smoney(r.net_cents)}</td>
+          <td><span class="ux-pill ${r.current_tag==='Business'?'ux-pill-green':r.current_tag==='Personal'?'ux-pill-amber':''}">${esc(r.current_tag||'Needs Label')}</span></td>
+          <td class="ux-btn-row">
+            <button type="button" class="btn btn-navy btn-sm" onclick="labelUxP2P('${esc(r.counterparty)}','business')">Business</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="labelUxP2P('${esc(r.counterparty)}','personal')">Personal</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="labelUxP2P('${esc(r.counterparty)}','internal_transfer')">Internal</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No P2P items.</td></tr>') +
+        `</tbody></table></div>`;
+      return;
+    }
+
+    if (uxActiveSection === 'duplicates') {
+      box.innerHTML = `<div class="ux-btn-row" style="margin-bottom:8px;justify-content:space-between;">
+          <div style="font-size:13px;color:#475569;">Exact same date, vendor &amp; amount groups:</div>
+          <button type="button" class="btn btn-blue btn-sm" onclick="approveUxSection('duplicates')">Approve All Duplicates</button>
+        </div>
+        <div class="table-wrap"><table class="ux-table"><thead><tr><th>Date</th><th>Vendor</th><th>Amount</th><th>Copies</th><th>Status</th></tr></thead><tbody>` +
+        (items.length ? items.slice(0,50).map(d => `<tr>
+          <td>${esc(d.txn_date)}</td><td><strong>${esc(d.vendor_norm)}</strong></td><td>${smoney(d.amount_cents)}</td><td>${d.dup_count}x</td>
+          <td>${d.all_confirmed?'<span class="ux-pill ux-pill-green">Approved</span>':'<span class="ux-pill ux-pill-amber">Review</span>'}</td>
+        </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">No duplicate groups.</td></tr>') +
+        `</tbody></table></div>`;
+      return;
+    }
+
+    if (uxActiveSection === 'recurring') {
+      box.innerHTML = `<div class="ux-btn-row" style="margin-bottom:8px;justify-content:space-between;">
+          <div style="font-size:13px;color:#475569;">Active across 3+ distinct months:</div>
+          <button type="button" class="btn btn-blue btn-sm" onclick="approveUxSection('recurring')">Approve All Recurring</button>
+        </div>
+        <div class="table-wrap"><table class="ux-table"><thead><tr><th>Vendor</th><th>Months</th><th>Txns</th><th>Avg</th><th>Flags</th></tr></thead><tbody>` +
+        (items.length ? items.slice(0,50).map(r => `<tr>
+          <td><strong>${esc(r.vendor_norm)}</strong><div style="font-size:11.5px;color:#64748B;">${esc(r.schedule_c_category)}</div></td>
+          <td>${r.distinct_months}</td><td>${r.txn_count}</td><td>${money(r.avg_abs_cents)}</td>
+          <td>${r.is_saas_or_utility?'<span class="ux-pill ux-pill-blue">SaaS/Util</span>':''}${r.potential_price_change?'<span class="ux-pill ux-pill-amber">Price Δ</span>':''}</td>
+        </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">No recurring vendors.</td></tr>') +
+        `</tbody></table></div>`;
+      return;
+    }
+
+    const secBtnLabel = uxActiveSection === 'fees_atm_refunds' ? 'Approve All Fees/ATM/Refunds' : 'Approve All Ambiguous';
+    box.innerHTML = `<div class="ux-btn-row" style="margin-bottom:8px;justify-content:space-between;">
+        <div style="font-size:13px;color:#475569;">Showing up to 50 items — approve individual charges or the whole section:</div>
+        <button type="button" class="btn btn-blue btn-sm" onclick="approveUxSection('${uxActiveSection}')">${secBtnLabel}</button>
+      </div>
+      <div class="table-wrap"><table class="ux-table"><thead><tr><th>Date</th><th>Vendor / Location</th><th>Amount</th><th>Badges</th><th>Action</th></tr></thead><tbody>` +
+      (items.length ? items.slice(0,50).map(t => `<tr>
+        <td>${esc(t.txn_date)}</td>
+        <td><strong>${esc(t.vendor_norm)}</strong>${t.city?`<div style="font-size:11.5px;color:#64748B;">${esc(t.city)}, ${esc(t.state||'')}</div>`:''}</td>
+        <td>${smoney(t.amount_cents)}</td>
+        <td><span class="ux-pill">${esc(t.tx_kind)}</span>${pillForCatBy(t.categorized_by)}${pillForConf(t.confidence)}${t.is_transfer?'<span class="ux-pill ux-pill-purple">Transfer</span>':''}</td>
+        <td class="ux-btn-row">
+          <button type="button" class="btn btn-navy btn-sm" onclick="labelUxTxn('${esc(t.id)}',{tx_tag:'Business'})">Biz</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="labelUxTxn('${esc(t.id)}',{tx_tag:'Personal'})">Pers</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="labelUxTxn('${esc(t.id)}',{confirmed:true})">OK</button>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">All clear!</td></tr>') +
+      `</tbody></table></div>`;
+  }
+
+  window.debounceLoadVendors = function() {
+    clearTimeout(uxVendorTimer);
+    uxVendorTimer = setTimeout(() => loadVendorsDirectory(), 250);
+  };
+
+  window.loadVendorsDirectory = async function() {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    const tb = document.getElementById('uv-tbody');
+    const sub = document.getElementById('ux-vendors-sub');
+    if (tb) tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Loading vendors...</td></tr>';
+    const qs = new URLSearchParams();
+    const srch = (document.getElementById('uv-search')?.value || '').trim();
+    const cities = (document.getElementById('uv-cities')?.value || '').trim();
+    const df = document.getElementById('uv-date-from')?.value || '';
+    const dt = document.getElementById('uv-date-to')?.value || '';
+    const lbl = document.getElementById('uv-label')?.value || '';
+    const srt = document.getElementById('uv-sort')?.value || 'count';
+    if (srch) qs.set('search', srch);
+    if (cities) qs.set('cities', cities);
+    if (df) qs.set('date_from', df);
+    if (dt) qs.set('date_to', dt);
+    if (lbl) qs.set('label', lbl);
+    qs.set('sort', srt);
+    const res = await apiFetch('/api/vendors?' + qs.toString());
+    if (!res || !res.ok) { if (tb) tb.innerHTML = '<tr><td colspan="6" style="color:#991B1B;">Failed to load vendors.</td></tr>'; return; }
+    const data = await res.json();
+    const rows = data.vendors || [];
+    if (sub) sub.textContent = `${rows.length} vendor(s) shown`;
+    const cats = ['Supplies','Meals & Entertainment','Travel & Transport','Auto & Fuel','Software & Subscriptions','Utilities','Bank & Service Fees','Contract Labor / Business P2P','Personal / Non-Business','Other / Non-Expense','Transfer / Repayment'];
+    tb.innerHTML = rows.length ? rows.map((v, i) => `<tr>
+      <td><strong>${esc(v.vendor_norm)}</strong><div style="font-size:11.5px;color:#64748B;">${esc(v.first_date)} – ${esc(v.last_date)}</div></td>
+      <td>${v.top_city ? esc(v.top_city + (v.top_state ? ', '+v.top_state : '')) : '—'}</td>
+      <td>${v.txn_count}</td>
+      <td>${money(v.total_abs_cents)}</td>
+      <td>
+        <select id="uv-cat-${i}" style="padding:4px 6px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+          ${cats.map(c => `<option value="${esc(c)}" ${c===v.schedule_c_category?'selected':''}>${esc(c)}</option>`).join('')}
+        </select>
+        <div style="margin-top:3px;"><span class="ux-pill ${v.tx_tag==='Business'?'ux-pill-green':v.tx_tag==='Personal'?'ux-pill-amber':''}">${esc(v.tx_tag||'Unlabeled')}</span><span class="ux-pill">${esc(v.tx_kind)}</span></div>
+      </td>
+      <td class="ux-btn-row">
+        <button type="button" class="btn btn-navy btn-sm" onclick="labelUxVendor('${esc(v.vendor_norm)}','business',${i})">Business</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="labelUxVendor('${esc(v.vendor_norm)}','personal',${i})">Personal</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="labelUxVendor('${esc(v.vendor_norm)}','transfer',${i})">Transfer</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No matching vendors.</td></tr>';
+  };
+
+  window.labelUxVendor = async function(vn, cls, idx) {
+    const cat = document.getElementById('uv-cat-' + idx)?.value || null;
+    const res = await apiFetch('/api/vendors/label', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ vendor_norm: vn, classification: cls, schedule_c_category: cat, apply_existing: true }),
+    });
+    if (res && res.ok) await loadVendorsDirectory();
+  };
+})();
+</script>
 
 </body>
 </html>
