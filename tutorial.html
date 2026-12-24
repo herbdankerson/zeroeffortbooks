@@ -235,38 +235,44 @@
         </div>
 
         <div class="step-card">
-          <h2><span class="step-num">3</span> Upload PDFs or receipt photos</h2>
+          <h2><span class="step-num">3</span> Upload PDFs, receipts, cloud files, or a local folder</h2>
           <ul>
-            <li><strong>Direct PDF Upload:</strong> Drag bank, credit card, or Cash App PDFs onto the <strong>Uploads</strong> tab (or pick files manually). Statements are encrypted at rest during processing.</li>
-            <li><strong>Receipt Photos:</strong> Upload JPG, PNG, WebP, or HEIC photos. They are normalized to small encrypted PNGs, read locally with Tesseract OCR, checked for duplicates, and matched against statement lines (±3 days).</li>
-            <li><strong>Local-First Parsing:</strong> Clean digital PDFs run deterministically with zero AI calls. Scanned or low-text pages fall back to local Tesseract OCR with cropped side-by-side review.</li>
+            <li><strong>Direct PDF Upload:</strong> Drag bank, credit card, or Cash App PDFs onto the <strong>Uploads</strong> tab (or pick files manually). Statements are AES-encrypted on arrival.</li>
+            <li><strong>Google Drive Picker &amp; Dropbox Chooser:</strong> Import statements or receipt photos directly from Google Drive (<code>drive.file</code> scope) or Dropbox Chooser &mdash; ZeroEffortBooks only sees the exact files you pick, never your whole drive.</li>
+            <li><strong>Approved Local Folder (Browser Sync):</strong> In <strong>MCP &amp; Connections</strong>, pick a local folder in your browser to scan and upload PDFs/receipts while the tab is open. No Docker, VPN, or desktop install required.</li>
+            <li><strong>Receipt Photos &amp; Local-First Parsing:</strong> Photos (JPG, PNG, WebP, HEIC) convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and &plusmn;3 day statement matching. Clean digital PDFs run deterministically with zero AI calls.</li>
           </ul>
         </div>
 
         <div class="step-card">
-          <h2><span class="step-num">4</span> Review transactions &amp; balance tie-out</h2>
+          <h2><span class="step-num">4</span> Approve pending charges, review &amp; tie out balances</h2>
           <ul>
-            <li>Open <strong>Needs Review</strong> after processing completes to inspect any flagged categories or cropped OCR lines.</li>
-            <li>Approved vendor rules save automatically so future statements categorize cleanly.</li>
-            <li>Check <strong>Overview &amp; Documents</strong> to confirm <strong>Balance Tie-Out Variance</strong> shows <strong>$0.00</strong> for each detected account.</li>
+            <li><strong>Pending Approvals &amp; Human-Click Billing:</strong> Any stacked charges wait on the <strong>Billing</strong> tab for your explicit click to approve. Connected AI assistants can never trigger charges or change your billing settings.</li>
+            <li><strong>Review Queue &amp; Merchant Rules:</strong> Open <strong>Needs Review</strong> to approve items, recategorize flagged vendors, approve new bank layouts, or clear OCR lines. Every vendor choice saves a merchant rule so future statements categorize automatically.</li>
+            <li><strong>Balance Tie-Out:</strong> Check <strong>Overview &amp; Documents</strong> to confirm <strong>Balance Tie-Out Variance</strong> shows <strong>$0.00</strong> for each detected account.</li>
           </ul>
         </div>
 
         <div class="step-card">
-          <h2><span class="step-num">5</span> Export your books &amp; shred raw PDFs</h2>
+          <h2><span class="step-num">5</span> Export all 5 formats &amp; shred raw PDFs</h2>
+          <p>All job exports and your full account backup live together on the <strong>Exports</strong> tab (and in your <strong>Default Export Format</strong> preference):</p>
           <ul>
             <li><strong>Excel Tax-Ready Pack (.xlsx):</strong> Categorized ledger, IRS Schedule C summary totals, and transfer audit trail.</li>
-            <li><strong>QuickBooks Web Connect (.qbo):</strong> Standard import file for QuickBooks Online or Desktop.</li>
+            <li><strong>QuickBooks Web Connect (.qbo):</strong> Standard OFX/QBO bank import file for QuickBooks Online or Desktop.</li>
             <li><strong>Clean CSV Ledger (.csv):</strong> Flat UTF-8 transaction export.</li>
+            <li><strong>Clean TSV Ledger (.tsv):</strong> Tab-delimited UTF-8 export for Google Sheets, pandas, or Excel paste.</li>
+            <li><strong>Structured JSON (.json) &amp; Full Account Backup (.json):</strong> Typed ledger with exact integer cents, plus a complete machine-readable backup of your profile, rules, jobs, and transactions.</li>
           </ul>
-          <p style="margin-top:10px;">Once you download your exports, click <strong>Approve &amp; Shred PDFs</strong> to cryptographically overwrite and permanently delete raw PDFs from the encrypted vault while keeping your ledger.</p>
+          <p style="margin-top:10px;">Once your exports check out, click <strong>Approve &amp; Shred PDFs</strong> to cryptographically overwrite and permanently delete raw PDFs from the encrypted vault while keeping your ledger intact.</p>
         </div>
 
         <div class="step-card">
-          <h2><span class="step-num">6</span> Optional: connect your AI assistant (MCP) &amp; manage data</h2>
+          <h2><span class="step-num">6</span> MCP &amp; Connections, WebMCP &amp; Danger Zone</h2>
           <ul>
-            <li><strong>Client MCP Server (BYO Chatbot):</strong> Connect Gemini, ChatGPT, or Claude to <strong><span data-zeb-config="site.public_mcp_url">https://mcp.zeroeffortbooks.com/mcp</span></strong> using OAuth 2.1 with PKCE (Google sign-in) for <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, <code>get_my_billing_summary</code>, and <code>create_upload_link</code>. See the full <a href="byo-chatbot.html">BYO Chatbot &amp; MCP Setup Guide</a> for hosted Drive Picker privacy details and the optional folder-scoped Docker + Cloudflare Tunnel companion.</li>
-            <li><strong>Self-Serve Data Controls:</strong> Inside <strong>Account &amp; Data</strong>, export a JSON copy of your records, purge all vault PDFs, or permanently delete your account.</li>
+            <li><strong>Hosted Client MCP Server (BYO Chatbot):</strong> Connect Gemini, ChatGPT, or Claude to <strong><span data-zeb-config="site.public_mcp_url">https://mcp.zeroeffortbooks.com/mcp</span></strong> using OAuth 2.1 with PKCE (Google sign-in) for <code>list_my_jobs</code>, <code>get_my_receipts</code>, <code>get_my_review_queue</code>, <code>get_my_billing_summary</code>, and <code>create_upload_link</code>. View or revoke authorized AI clients anytime right inside <strong>MCP &amp; Connections</strong>. See the <a href="byo-chatbot.html">BYO Chatbot &amp; MCP Setup Guide</a> for setup details.</li>
+            <li><strong>In-Browser WebMCP:</strong> Supported browsers can inspect live workspace context directly in the active portal tab through WebMCP, with zero extra tokens.</li>
+            <li><strong>Privacy &amp; Danger Zone:</strong> Destructive controls (shredding all vault PDFs across all tax years or permanently deleting your account and GoTrue login identity) stay strictly isolated inside <strong>Account &amp; Data &rarr; Danger Zone</strong>.</li>
+            <li><strong>Interactive Portal Tour:</strong> Click <strong>Replay Tour</strong> in the portal top bar anytime to step through every tab interactively.</li>
           </ul>
         </div>
 

@@ -1118,13 +1118,13 @@
         <div class="section-head">
           <div>
             <h2>Cloud Storage Connections</h2>
-            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Connect Google Drive or Dropbox once to import PDF statements and receipt photos directly — encrypted on arrival.</p>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Import PDF statements and receipt photos directly from Google Drive or Dropbox &mdash; scoped strictly to the files you pick and encrypted on arrival.</p>
           </div>
-          <span class="badge badge-teal">Scoped Access</span>
+          <span id="mcp-cloud-status-badge" class="badge badge-teal">Scoped Access</span>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <button type="button" id="mcp-connect-drive-btn" class="btn btn-outline btn-sm" onclick="connectGoogleDrive()">+ Connect Google Drive (drive.file)</button>
-          <button type="button" id="mcp-connect-dropbox-btn" class="btn btn-outline btn-sm" disabled title="Dropbox Chooser ready — add DROPBOX_APP_KEY to backend .env to enable" style="opacity:0.65;cursor:not-allowed;">Dropbox Chooser (add DROPBOX_APP_KEY)</button>
+          <button type="button" id="mcp-connect-drive-btn" class="btn btn-outline btn-sm" onclick="importFromGoogleDrive()">Import from Google Drive (drive.file)</button>
+          <button type="button" id="mcp-connect-dropbox-btn" class="btn btn-outline btn-sm" onclick="importFromDropbox()">Import from Dropbox</button>
           <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">Go to Uploads &rarr;</button>
         </div>
       </div>
@@ -1202,19 +1202,6 @@
         </div>
       </div>
 
-      <!-- 4. Cloud-Synced Folder Shortcuts -->
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h3>Cloud-Synced Folders</h3>
-            <p class="sub" style="margin:2px 0 0;font-size:13px;color:var(--muted);">Prefer Google Drive or Dropbox? Jump directly to our built-in cloud pickers on the Upload Statements tab.</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('uploads')">Open Google Drive Picker &rarr;</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('uploads')">Open Dropbox Chooser &rarr;</button>
-        </div>
-      </div>
     </div>
   </main>
 </div>
@@ -2812,61 +2799,55 @@
       tab: 'overview',
       selectors: ['#onboarding-card', '.kpi-grid'],
       title: 'Welcome to your bookkeeping workspace',
-      body: 'Track net activity, extracted transactions, and balance verification at a glance. Everything stays strictly bookkeeping-only with encrypted statement storage.'
+      body: 'Track net activity, extracted transactions, and balance tie-out at a glance. Everything stays strictly bookkeeping-only with AES-encrypted statement storage.'
     },
     {
       tab: 'uploads',
-      selectors: ['#dropzone'],
-      title: 'Upload PDF statements anytime',
-      body: 'Drop bank/card/Cash App PDFs or receipt photos (JPG, PNG, WebP, HEIC). Photos convert to small encrypted PNGs for local OCR, duplicate flags, and ±3 day statement matching.'
+      selectors: ['#dropzone', '#cloud-import-row'],
+      title: 'Upload PDFs, receipts, or cloud files',
+      body: 'Drag and drop bank/card/Cash App PDFs or receipt photos (JPG, PNG, WebP, HEIC), or import straight from Google Drive Picker (drive.file) and Dropbox Chooser. Files are encrypted on arrival.'
+    },
+    {
+      tab: 'billing',
+      selectors: ['#pending-approvals', '#billing-plan-card'],
+      title: 'Approve charges & manage your plan',
+      body: 'Review stacked pending charges and click Approve with your own hand — AI assistants can never trigger billing changes. Switch between Pay-As-You-Go ($10 first / $6 repeat) and Annual ($59/account/yr).'
     },
     {
       tab: 'review',
       selectors: ['#txns-tbody select', '#panel-review .table-wrap'],
-      title: 'Review Schedule C categories once',
-      body: 'Pick the IRS Schedule C category for any flagged vendor. Your choice auto-saves a rule so future statements categorize automatically.'
+      title: 'Review categories & balance tie-out',
+      body: 'Approve items, recategorize flagged vendors, and check running balance verification. Every vendor choice saves a merchant rule so future statements categorize automatically.'
     },
     {
       tab: 'review',
       selectors: ['#approve-format-btn', '#approve-all-ocr-btn'],
-      title: 'Approve layouts & OCR lines',
-      body: 'When a new bank layout appears, click Approve & Save Format so future uploads run with zero AI calls. Use Approve All OCR to clear checked lines in one click.'
+      title: 'Approve bank layouts & OCR lines',
+      body: 'When a new bank layout appears, click Approve & Save Format so future uploads run with zero AI calls. Use Approve All OCR to clear checked receipt lines in one click.'
     },
     {
       tab: 'exports',
-      selectors: ['.export-grid'],
-      title: 'Download CPA-ready exports',
-      body: 'Export a formatted Excel tax pack (.xlsx), QuickBooks Web Connect (.qbo), or clean CSV ledger (.csv) whenever your review is done.'
+      selectors: ['#panel-exports .export-grid'],
+      title: 'All 5 export formats + full JSON backup',
+      body: 'Download Excel (.xlsx), QuickBooks (.qbo), CSV (.csv), TSV (.tsv), or structured JSON (.json), plus your Full Account Data Export (.json) right below — all consolidated on Exports.'
     },
     {
       tab: 'exports',
       selectors: ['#purge-btn'],
-      title: 'Approve & shred raw PDFs',
-      body: 'Once your exports look right, cryptographically overwrite and permanently delete all encrypted PDFs stored in your vault for this workspace.'
+      title: 'Approve tax year & shred raw PDFs',
+      body: 'Once your exports check out, cryptographically overwrite and permanently delete all encrypted PDFs stored in your vault for the selected tax year.'
     },
     {
-      tab: 'billing',
-      selectors: ['#billing-plan-card'],
-      title: 'Choose Pay-As-You-Go or Annual',
-      body: 'Pick Pay-As-You-Go ($10 first / $6 repeat statement per account) or Annual ($59/account/yr, saves $17/yr). Receipts are $15/100 (first 200), then $10/100.'
-    },
-    {
-      tab: 'billing',
-      selectors: ['#billing-paid-card', '#billing-card-setup'],
-      title: 'Billing, history & charge timing',
-      body: 'See paid tax years, billed statement counts, receipts used, and Square Checkout card setup here. Unpaid years on Annual are blocked cleanly — never auto-billed monthly.'
+      tab: 'mcp',
+      selectors: ['#mcp-cloud-storage-card'],
+      title: 'MCP, cloud pickers & local folder sync',
+      body: 'Connect Google Drive or Dropbox, copy the hosted read-only Client MCP URL (mcp.zeroeffortbooks.com/mcp), view or revoke connected AI clients, sync an Approved Local Folder in-browser, or use WebMCP.'
     },
     {
       tab: 'account',
-      selectors: ['#connect-drive-btn'],
-      title: 'Optional Google Drive Picker',
-      body: 'Connect only the specific statement files or folders you choose using Google Drive Picker (drive.file scope) — never full-Drive access.'
-    },
-    {
-      tab: 'account',
-      selectors: ['#account-data-actions', '#account-tour-card'],
-      title: 'Data controls & Replay Tour',
-      body: 'Export all your data (.json), shred all vault PDFs, permanently delete your account, or click Replay Tour above anytime to walk through again.'
+      selectors: ['#account-data-actions'],
+      title: 'Danger Zone & Replay Tour',
+      body: 'Destructive controls (shredding all PDFs or permanently deleting your account) stay isolated in the Danger Zone. Click Replay Tour in the top bar anytime to run this guide again.'
     }
   ];
 
@@ -3687,27 +3668,55 @@
     }
     const driveBtn = document.getElementById('upload-drive-btn');
     const dropboxBtn = document.getElementById('upload-dropbox-btn');
+    const mcpDriveBtn = document.getElementById('mcp-connect-drive-btn');
+    const mcpDropboxBtn = document.getElementById('mcp-connect-dropbox-btn');
+    const mcpCloudBadge = document.getElementById('mcp-cloud-status-badge');
     const ints = _publicIntegrations || {};
+    const driveReady = !!(ints.google_drive_enabled || ints.google_drive_picker_api_key);
+    const dropboxReady = !!ints.dropbox_enabled;
+
     if (driveBtn) {
-      if (!ints.google_drive_enabled && ints.google_drive_picker_api_key === null) {
-        driveBtn.disabled = true;
-        driveBtn.title = 'Google Drive Picker ready — configure GOOGLE_PICKER_API_KEY and GOOGLE_CLIENT_ID in backend .env';
-        driveBtn.textContent = 'Google Drive (setup needed)';
-      } else {
-        driveBtn.disabled = false;
-        driveBtn.title = 'Pick PDF statements or receipt photos via Google Drive Picker (drive.file scope)';
-        driveBtn.textContent = 'Import from Google Drive';
-      }
+      driveBtn.disabled = !driveReady;
+      driveBtn.title = driveReady
+        ? 'Pick PDF statements or receipt photos via Google Drive Picker (drive.file scope)'
+        : 'Google Drive Picker ready — configure GOOGLE_PICKER_API_KEY and GOOGLE_CLIENT_ID in backend .env';
+      driveBtn.textContent = driveReady ? 'Import from Google Drive' : 'Google Drive (setup needed)';
+    }
+    if (mcpDriveBtn) {
+      mcpDriveBtn.disabled = !driveReady;
+      mcpDriveBtn.style.opacity = driveReady ? '' : '0.65';
+      mcpDriveBtn.style.cursor = driveReady ? '' : 'not-allowed';
+      mcpDriveBtn.title = driveReady
+        ? 'Pick PDF statements or receipt photos via Google Drive Picker (drive.file scope)'
+        : 'Google Drive Picker not configured yet';
+      mcpDriveBtn.textContent = driveReady ? 'Google Drive Picker (Ready)' : 'Google Drive (setup needed)';
     }
     if (dropboxBtn) {
-      if (!ints.dropbox_enabled) {
-        dropboxBtn.disabled = true;
-        dropboxBtn.title = 'Dropbox Chooser ready — add DROPBOX_APP_KEY to backend .env to enable';
-        dropboxBtn.textContent = 'Dropbox (add DROPBOX_APP_KEY)';
+      dropboxBtn.disabled = !dropboxReady;
+      dropboxBtn.title = dropboxReady
+        ? 'Import PDF statements, receipt images, or CSVs directly from Dropbox'
+        : 'Dropbox Chooser ready — add DROPBOX_APP_KEY to backend .env to enable';
+      dropboxBtn.textContent = dropboxReady ? 'Import from Dropbox' : 'Dropbox (add DROPBOX_APP_KEY)';
+    }
+    if (mcpDropboxBtn) {
+      mcpDropboxBtn.disabled = !dropboxReady;
+      mcpDropboxBtn.style.opacity = dropboxReady ? '' : '0.65';
+      mcpDropboxBtn.style.cursor = dropboxReady ? '' : 'not-allowed';
+      mcpDropboxBtn.title = dropboxReady
+        ? 'Import PDF statements, receipt images, or CSVs directly from Dropbox'
+        : 'Dropbox Chooser not configured yet';
+      mcpDropboxBtn.textContent = dropboxReady ? 'Dropbox Chooser (Ready)' : 'Dropbox (setup needed)';
+    }
+    if (mcpCloudBadge) {
+      if (driveReady && dropboxReady) {
+        mcpCloudBadge.className = 'badge badge-green';
+        mcpCloudBadge.textContent = 'Drive & Dropbox Ready';
+      } else if (driveReady || dropboxReady) {
+        mcpCloudBadge.className = 'badge badge-teal';
+        mcpCloudBadge.textContent = driveReady ? 'Google Drive Ready' : 'Dropbox Ready';
       } else {
-        dropboxBtn.disabled = false;
-        dropboxBtn.title = 'Import PDF statements, receipt images, or CSVs directly from Dropbox';
-        dropboxBtn.textContent = 'Import from Dropbox';
+        mcpCloudBadge.className = 'badge badge-slate';
+        mcpCloudBadge.textContent = 'Setup Pending';
       }
     }
   }
