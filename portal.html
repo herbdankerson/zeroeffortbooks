@@ -476,6 +476,103 @@
       }
     }
 
+  
+    /* Smart Review: Grouped Vendor Clusters & Enlargeable OCR Line Crops */
+    .zeb-crop-thumb {
+      display: none;
+      width: 260px;
+      max-width: 100%;
+      min-height: 36px;
+      height: auto;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      background: #fff;
+      padding: 3px;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .zeb-crop-thumb:hover {
+      border-color: var(--blue);
+      box-shadow: 0 2px 10px rgba(29,91,255,0.18);
+    }
+    #ocr-hover-preview {
+      position: fixed;
+      z-index: 9998;
+      pointer-events: none;
+      display: none;
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      box-shadow: 0 18px 45px rgba(15,23,42,0.28);
+      padding: 8px;
+      max-width: min(760px, 90vw);
+    }
+    #ocr-hover-preview img {
+      display: block;
+      width: 680px;
+      max-width: 100%;
+      height: auto;
+      image-rendering: -webkit-optimize-contrast;
+      border-radius: 4px;
+    }
+    .vendor-cluster-list { display: flex; flex-direction: column; gap: 12px; }
+    .vendor-cluster-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+    .vendor-cluster-card:hover { border-color: #93C5FD; }
+    .vendor-cluster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .vendor-meta-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .vendor-rule-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .vendor-rule-bar select,
+    .vendor-rule-bar input[type="date"],
+    .vendor-rule-bar input[type="text"] {
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    .kind-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .kind-temp_auth_hold { background: #FEF3C7; color: #92400E; }
+    .kind-repayment { background: #EDE9FE; color: #5B21B6; }
+    .kind-p2p_transfer { background: #DBEAFE; color: #1E40AF; }
+    .kind-utility_bill { background: #DCFCE7; color: #166534; }
+    .kind-purchase { background: #F1F5F9; color: #334155; }
+
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
@@ -764,15 +861,19 @@
       </div>
       <div class="card">
         <div class="section-head">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <h2>Transaction Review &amp; Category Rules</h2>
-            <button type="button" id="filter-review-btn" class="btn btn-navy btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
+            <button type="button" id="view-grouped-btn" class="btn btn-navy btn-sm" onclick="setReviewViewMode('grouped')">Grouped by Vendor</button>
+            <button type="button" id="view-rows-btn" class="btn btn-outline btn-sm" onclick="setReviewViewMode('rows')">Individual Rows</button>
+            <button type="button" id="filter-review-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
             <button type="button" id="filter-all-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(false)">All Transactions</button>
             <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
           </div>
-          <input id="txn-search" type="search" placeholder="Filter vendor or description..." oninput="renderTransactions()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:230px;">
+          <input id="txn-search" type="search" placeholder="Filter vendor, city, or description..." oninput="renderReviewActive()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:240px;">
         </div>
-        <div class="table-wrap">
+        <div id="vendor-groups-summary" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+        <div id="vendor-groups-container" class="vendor-cluster-list"></div>
+        <div id="rows-table-wrap" class="table-wrap hidden">
           <table>
             <thead><tr><th>Source Line / OCR</th><th>Date &amp; Description</th><th>Amount</th><th>Category / Status</th><th>Review</th></tr></thead>
             <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
@@ -2518,7 +2619,7 @@
       const stBadge = st === 'approved' ? '<span class="badge badge-teal">Approved</span>' : (st === 'flagged' ? '<span class="badge" style="background:#FEE2E2;color:#991B1B;">Flagged</span>' : '<span class="badge badge-slate">Pending</span>');
       const amtVal = (Number(t.amount_cents || 0) / 100).toFixed(2);
       const cropHtml = t.crop_path
-        ? `<img id="crop-img-${escHtml(t.id)}" alt="Source line crop" style="display:none;max-width:260px;height:auto;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;background:#fff;">`
+        ? `<img id="crop-img-${escHtml(t.id)}" class="zeb-crop-thumb" alt="Source line crop (hover or click to zoom)" title="Hover to zoom · Click to enlarge" onmouseenter="showCropHover(event, this)" onmousemove="moveCropHover(event)" onmouseleave="hideCropHover()" onclick="openOcrZoomModal('${escHtml(t.id)}', ${Number(t.source_page||1)}, this.src, '${escHtml((t.description||'').slice(0,80))}')">`
         : `<div style="font-size:11.5px;color:var(--light);margin-bottom:4px;">${demoMode ? 'Sample row (live uploads auto-crop PDF lines)' : 'No line crop'}</div>`;
       const pageBtn = (!demoMode && t.source_file)
         ? `<button type="button" class="btn btn-outline btn-sm" style="font-size:11.5px;padding:3px 8px;" onclick="openOcrPageModal('${escHtml(t.id)}', ${Number(t.source_page||1)})">Full Page p.${Number(t.source_page||1)}</button>`
@@ -4307,6 +4408,314 @@
   </div>
 </div>
 
-<script src="zeb-webmcp.js" defer></script>
+<script src="zeb-webmcp.js" defer>
+  /* =====================================================================
+     Smart Review: Grouped Vendor Lumping, Scoped Rule Builder & OCR Zoom
+     ===================================================================== */
+  let reviewViewMode = 'grouped';
+  let currentVendorGroups = [];
+  let currentVendorLocations = [];
+  let _zoomTxnId = null;
+  let _zoomPageNum = 1;
+
+  const ZEB_TX_TAGS = ['Business', 'Personal', 'Transfer / Repayment', 'Ignore / Temp Hold'];
+  const ZEB_KIND_LABELS = {
+    temp_auth_hold: 'Temp Auth Hold',
+    repayment: 'Repayment',
+    p2p_transfer: 'P2P Transfer',
+    utility_bill: 'Utility Bill',
+    purchase: 'Purchase'
+  };
+
+  function _fmtCents(c) {
+    const n = Number(c || 0) / 100;
+    return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function showCropHover(ev, imgEl) {
+    if (!imgEl || !imgEl.src) return;
+    const pop = document.getElementById('ocr-hover-preview');
+    const hi = document.getElementById('ocr-hover-img');
+    if (!pop || !hi) return;
+    hi.src = imgEl.src;
+    pop.style.display = 'block';
+    moveCropHover(ev);
+  }
+  function moveCropHover(ev) {
+    const pop = document.getElementById('ocr-hover-preview');
+    if (!pop || pop.style.display === 'none') return;
+    const pad = 18;
+    let x = ev.clientX + pad;
+    let y = ev.clientY + pad;
+    if (x + 700 > window.innerWidth) x = Math.max(12, window.innerWidth - 716);
+    if (y + 180 > window.innerHeight) y = Math.max(12, ev.clientY - 170);
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+  }
+  function hideCropHover() {
+    const pop = document.getElementById('ocr-hover-preview');
+    if (pop) pop.style.display = 'none';
+  }
+  function openOcrZoomModal(txnId, pageNum, srcUrl, label) {
+    if (!srcUrl) return;
+    hideCropHover();
+    _zoomTxnId = txnId;
+    _zoomPageNum = pageNum || 1;
+    const modal = document.getElementById('ocr-zoom-modal');
+    const zi = document.getElementById('ocr-zoom-img');
+    const zt = document.getElementById('ocr-zoom-title');
+    if (zi) zi.src = srcUrl;
+    if (zt) zt.textContent = label ? `Source OCR Crop — ${label}` : `Source OCR Crop (p.${_zoomPageNum})`;
+    if (modal) modal.classList.add('open');
+  }
+  function closeOcrZoomModal() {
+    const modal = document.getElementById('ocr-zoom-modal');
+    if (modal) modal.classList.remove('open');
+  }
+  function openFullPageFromZoom() {
+    closeOcrZoomModal();
+    if (_zoomTxnId) openOcrPageModal(_zoomTxnId, _zoomPageNum);
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      closeOcrZoomModal();
+      hideCropHover();
+    }
+  });
+
+  function setReviewViewMode(mode) {
+    reviewViewMode = (mode === 'rows') ? 'rows' : 'grouped';
+    const gBtn = document.getElementById('view-grouped-btn');
+    const rBtn = document.getElementById('view-rows-btn');
+    const gWrap = document.getElementById('vendor-groups-container');
+    const gSum = document.getElementById('vendor-groups-summary');
+    const rWrap = document.getElementById('rows-table-wrap');
+    if (gBtn) gBtn.className = reviewViewMode === 'grouped' ? 'btn btn-navy btn-sm' : 'btn btn-outline btn-sm';
+    if (rBtn) rBtn.className = reviewViewMode === 'rows' ? 'btn btn-navy btn-sm' : 'btn btn-outline btn-sm';
+    if (gWrap) gWrap.classList.toggle('hidden', reviewViewMode !== 'grouped');
+    if (gSum) gSum.classList.toggle('hidden', reviewViewMode !== 'grouped');
+    if (rWrap) rWrap.classList.toggle('hidden', reviewViewMode !== 'rows');
+    renderReviewActive();
+  }
+
+  function renderReviewActive() {
+    if (reviewViewMode === 'grouped') {
+      renderVendorGroups();
+    } else {
+      renderTransactions();
+    }
+  }
+
+  async function loadVendorGroups() {
+    if (demoMode || !currentJobId) return;
+    try {
+      const res = await apiFetch(`/api/jobs/${currentJobId}/vendors?only_review=${onlyReview ? 'true' : 'false'}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      currentVendorGroups = d.vendors || [];
+      currentVendorLocations = d.locations || [];
+      renderVendorGroups();
+    } catch (_) {}
+  }
+
+  function _onScopeChange(idx) {
+    const sel = document.getElementById(`vg-scope-${idx}`);
+    const dWrap = document.getElementById(`vg-dates-${idx}`);
+    const cWrap = document.getElementById(`vg-city-${idx}`);
+    if (!sel) return;
+    const v = sel.value;
+    if (dWrap) dWrap.style.display = (v === 'date_range') ? 'inline-flex' : 'none';
+    if (cWrap) cWrap.style.display = (v === 'in_city' || v === 'outside_city') ? 'inline-flex' : 'none';
+  }
+
+  function renderVendorGroups() {
+    const box = document.getElementById('vendor-groups-container');
+    const sumEl = document.getElementById('vendor-groups-summary');
+    if (!box) return;
+    if (demoMode && !currentVendorGroups.length) {
+      box.innerHTML = '<div style="color:var(--muted);font-size:13.5px;padding:12px;">Switch to Individual Rows in Demo mode, or sign in to view live grouped vendor clusters.</div>';
+      return;
+    }
+    const q = (document.getElementById('txn-search')?.value || '').trim().toLowerCase();
+    const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length) ? currentJobData.categories : DEFAULT_CATEGORIES;
+    let groups = currentVendorGroups.slice();
+    if (q) {
+      groups = groups.filter(g =>
+        (g.vendor_norm || '').toLowerCase().includes(q) ||
+        (g.locations || []).some(l => l.toLowerCase().includes(q)) ||
+        (g.sample_description || '').toLowerCase().includes(q)
+      );
+    }
+    const totalTxns = groups.reduce((s, g) => s + Number(g.txn_count || 0), 0);
+    if (sumEl) {
+      sumEl.textContent = `${groups.length} vendor cluster(s) covering ${totalTxns} transaction(s) — apply a rule once to categorize & approve the whole group.`;
+    }
+    if (!groups.length) {
+      box.innerHTML = '<div style="color:var(--muted);font-size:13.5px;padding:14px;">No vendor clusters match the current filter.</div>';
+      return;
+    }
+
+    const locOptions = currentVendorLocations.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('');
+    box.innerHTML = groups.map((g, idx) => {
+      const curCat = (g.categories && g.categories[0]) || 'Uncategorized';
+      const catOpts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c =>
+        `<option value="${escHtml(c)}" ${c === curCat ? 'selected' : ''}>${escHtml(c)}</option>`
+      ).join('');
+      const curTag = (g.tx_tags && g.tx_tags[0]) || '';
+      const tagOpts = '<option value="">Tag (optional)</option>' + ZEB_TX_TAGS.map(t =>
+        `<option value="${escHtml(t)}" ${t === curTag ? 'selected' : ''}>${escHtml(t)}</option>`
+      ).join('');
+      const kindBadges = (g.tx_kinds || []).map(k =>
+        `<span class="kind-badge kind-${escHtml(k)}">${escHtml(ZEB_KIND_LABELS[k] || k)}</span>`
+      ).join('');
+      const locBadges = (g.locations || []).slice(0, 5).map(l =>
+        `<span class="badge badge-slate" style="font-size:11px;">${escHtml(l)}</span>`
+      ).join('') + ((g.locations || []).length > 5 ? `<span style="font-size:11px;color:var(--muted);">+${g.locations.length - 5} more</span>` : '');
+      const statusBadge = g.pending_count === 0
+        ? `<span class="badge badge-teal">All ${g.approved_count} Approved</span>`
+        : `<span class="badge" style="background:#FEF3C7;color:#92400E;">${g.pending_count} Pending / ${g.approved_count} Approved</span>`;
+      const netColor = Number(g.net_total_cents || 0) >= 0 ? '#0F766E' : '#1E293B';
+      const cropId = `vgroup-crop-${idx}`;
+      const cropBtn = g.sample_crop_available && g.sample_txn_id
+        ? `<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+             <img id="${cropId}" data-txn-id="${escHtml(g.sample_txn_id)}" class="zeb-crop-thumb" alt="Sample OCR crop" title="Hover to zoom · Click to enlarge" onmouseenter="showCropHover(event, this)" onmousemove="moveCropHover(event)" onmouseleave="hideCropHover()" onclick="openOcrZoomModal('${escHtml(g.sample_txn_id)}', ${Number(g.sample_source_page||1)}, this.src, '${escHtml(g.vendor_norm)}')">
+             <button type="button" class="btn btn-outline btn-sm" style="font-size:11px;padding:2px 8px;" onclick="openOcrPageModal('${escHtml(g.sample_txn_id)}', ${Number(g.sample_source_page||1)})">Full Page p.${Number(g.sample_source_page||1)}</button>
+           </div>`
+        : '';
+
+      return `<div class="vendor-cluster-card" data-vendor="${escHtml(g.vendor_norm)}">
+        <div class="vendor-cluster-top">
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:15.5px;color:var(--navy);">${escHtml(g.vendor_norm)}</strong>
+              <span class="badge badge-blue">${Number(g.txn_count)} txn${Number(g.txn_count) === 1 ? '' : 's'}</span>
+              <span style="font-family:var(--mono,monospace);font-weight:700;font-size:14.5px;color:${netColor};">${_fmtCents(g.net_total_cents)}</span>
+              ${statusBadge}
+            </div>
+            <div class="vendor-meta-row">
+              ${kindBadges}
+              ${locBadges}
+              <span style="color:var(--muted);">${escHtml(g.min_date)} &rarr; ${escHtml(g.max_date)}</span>
+            </div>
+          </div>
+          ${cropBtn}
+        </div>
+        <div class="vendor-rule-bar">
+          <select id="vg-cat-${idx}" aria-label="Category">${catOpts}</select>
+          <select id="vg-tag-${idx}" aria-label="Tag">${tagOpts}</select>
+          <select id="vg-scope-${idx}" aria-label="Rule scope" onchange="_onScopeChange(${idx})">
+            <option value="all">All matching vendor (${Number(g.txn_count)})</option>
+            <option value="date_range">Within date range</option>
+            <option value="in_city">In city / state</option>
+            <option value="outside_city">Outside city / state</option>
+          </select>
+          <span id="vg-dates-${idx}" style="display:none;gap:4px;align-items:center;">
+            <input type="date" id="vg-dfrom-${idx}" value="${escHtml(g.min_date)}">
+            <span style="font-size:12px;color:var(--muted);">to</span>
+            <input type="date" id="vg-dto-${idx}" value="${escHtml(g.max_date)}">
+          </span>
+          <span id="vg-city-${idx}" style="display:none;gap:4px;align-items:center;">
+            <select id="vg-loc-${idx}"><option value="">Pick city, state...</option>${locOptions}</select>
+          </span>
+          <button type="button" class="btn btn-blue btn-sm" onclick="applyVendorClusterRule(${idx}, '${escHtml(g.vendor_norm.replace(/'/g, "\\'"))}')">Apply &amp; Approve</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Lazily load sample crop PNGs for visible vendor clusters (capped to first 25 for crisp speed)
+    groups.slice(0, 25).forEach((g, idx) => {
+      if (!g.sample_crop_available || !g.sample_txn_id) return;
+      const el = document.getElementById(`vgroup-crop-${idx}`);
+      if (!el) return;
+      if (cropBlobCache[g.sample_txn_id]) {
+        el.src = cropBlobCache[g.sample_txn_id];
+        el.style.display = 'block';
+      } else {
+        apiFetch(`/api/transactions/${g.sample_txn_id}/crop`).then(async r => {
+          if (!r.ok) return;
+          const url = URL.createObjectURL(await r.blob());
+          cropBlobCache[g.sample_txn_id] = url;
+          el.src = url;
+          el.style.display = 'block';
+        }).catch(() => {});
+      }
+    });
+  }
+
+  async function applyVendorClusterRule(idx, vendorNorm) {
+    if (demoMode || !currentJobId) { toast('Sign in to save vendor rules.'); return; }
+    const cat = document.getElementById(`vg-cat-${idx}`)?.value || 'Uncategorized';
+    const tag = document.getElementById(`vg-tag-${idx}`)?.value || null;
+    const scope = document.getElementById(`vg-scope-${idx}`)?.value || 'all';
+    const payload = {
+      vendor_norm: vendorNorm,
+      category: cat,
+      tx_tag: tag || null,
+      scope_type: scope,
+      approve: true
+    };
+    if (scope === 'date_range') {
+      payload.date_from = document.getElementById(`vg-dfrom-${idx}`)?.value || null;
+      payload.date_to = document.getElementById(`vg-dto-${idx}`)?.value || null;
+    } else if (scope === 'in_city' || scope === 'outside_city') {
+      const loc = document.getElementById(`vg-loc-${idx}`)?.value || '';
+      if (!loc) { toast('Select a city/state first.'); return; }
+      const parts = loc.split(',').map(s => s.trim());
+      payload.city_filter = parts[0] || null;
+      payload.state_filter = parts[1] || null;
+    }
+    const res = await apiFetch(`/api/jobs/${currentJobId}/rules/bulk-apply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok) {
+      toast(`Rule saved — updated ${out.matched_count} transaction(s) for ${vendorNorm}.`);
+      await loadVendorGroups();
+      if (typeof refreshCurrentJob === 'function') await refreshCurrentJob();
+    } else {
+      toast(out.detail || 'Could not apply rule.');
+    }
+  }
+
+  // Hook loadVendorGroups right into setTxnFilter & job refresh seamlessly
+  const _origSetTxnFilter = (typeof setTxnFilter === 'function') ? setTxnFilter : null;
+  if (_origSetTxnFilter) {
+    setTxnFilter = function(flag) {
+      _origSetTxnFilter(flag);
+      if (reviewViewMode === 'grouped') loadVendorGroups();
+    };
+  }
+  const _origRefreshCurrentJob = (typeof refreshCurrentJob === 'function') ? refreshCurrentJob : null;
+  if (_origRefreshCurrentJob) {
+    refreshCurrentJob = async function() {
+      const out = await _origRefreshCurrentJob();
+      try { await loadVendorGroups(); } catch (_) {}
+      return out;
+    };
+  }
+
+</script>
+
+<!-- OCR HOVER ZOOM PREVIEW -->
+<div id="ocr-hover-preview" aria-hidden="true"><img id="ocr-hover-img" alt="Zoomed OCR line crop preview"></div>
+
+<!-- OCR CLICK-TO-ENLARGE LIGHTBOX -->
+<div class="modal-backdrop" id="ocr-zoom-modal" style="z-index:260;" onclick="if(event.target===this) closeOcrZoomModal()">
+  <div class="modal-box" style="max-width:min(960px,95vw);width:920px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+      <h3 id="ocr-zoom-title" style="margin:0;font-size:16px;">Source OCR Line Crop</h3>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="ocr-zoom-fullpage-btn" class="btn btn-outline btn-sm" onclick="openFullPageFromZoom()">Full Page</button>
+        <button type="button" class="btn btn-navy btn-sm" onclick="closeOcrZoomModal()">Close (Esc)</button>
+      </div>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:12px;overflow:auto;text-align:center;">
+      <img id="ocr-zoom-img" alt="Enlarged OCR line crop" style="max-width:100%;width:860px;height:auto;image-rendering:-webkit-optimize-contrast;border-radius:4px;background:#fff;">
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
