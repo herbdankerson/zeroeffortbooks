@@ -830,8 +830,8 @@
         </div>
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF statements or receipt photos" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
           <h3>Drop Bank Statement PDFs &amp; Receipt Photos here</h3>
-          <p>Accepts <strong>PDF</strong> bank/card/Cash App statements and <strong>receipt photos (JPG, PNG, WebP, HEIC)</strong>. Photos convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and ±3 day statement matching.</p>
-          <input id="file-input" type="file" accept=".pdf,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <p>Accepts <strong>PDF</strong> bank/card/Cash App statements, <strong>CSV</strong> Cash App exports, and <strong>receipt photos (JPG, PNG, WebP, HEIC)</strong>. Photos convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and ±3 day statement matching.</p>
+          <input id="file-input" type="file" accept=".pdf,application/pdf,.csv,text/csv,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
           <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDFs or Receipt Photos</button>
         </div>
         <div id="cloud-import-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
