@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="zeb">
-  <rect width="32" height="32" rx="7.5" fill="#0B1B34"/>
-  <!-- Top ledger bar -->
-  <rect x="6.5" y="7" width="19" height="4.2" rx="1.4" fill="#1D5BFF"/>
-  <!-- Folded diagonal ribbon -->
-  <polygon points="19.6,11.2 25.5,11.2 12.4,20.8 6.5,20.8" fill="#60A5FA"/>
-  <!-- Bottom ledger bar -->
-  <rect x="6.5" y="20.8" width="19" height="4.2" rx="1.4" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="zeb">
+  <rect width="32" height="32" rx="7" fill="#1D5BFF"/>
+  <polygon fill="#FFFFFF" points="6.5,7.8 24.4,7.8 22.1,10.0 6.5,10.0"/>
+  <polygon fill="#FFFFFF" points="6.5,11.3 20.7,11.3 6.5,24.2 6.5,21.0 14.8,13.5 6.5,13.5"/>
+  <polygon fill="#FFFFFF" points="25.5,7.8 25.5,11.0 17.2,18.5 25.5,18.5 25.5,20.7 11.3,20.7"/>
+  <polygon fill="#FFFFFF" points="9.9,22.0 25.5,22.0 25.5,24.2 7.6,24.2"/>
 </svg>
