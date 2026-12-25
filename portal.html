@@ -16,8 +16,8 @@
       --blue: #1D5BFF;
       --blue-hover: #1447D6;
       --blue-tint: #EEF4FF;
-      --teal: #0D9488;
-      --teal-tint: #F0FDFA;
+      --teal: #1D5BFF;
+      --teal-tint: #EEF4FF;
       --amber: #B45309;
       --amber-tint: #FEF3C7;
       --red: #B91C1C;
@@ -177,7 +177,7 @@
     .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .alert { padding: 10px 12px; border-radius: 9px; font-size: 13.5px; margin-bottom: 14px; font-weight: 500; }
     .alert-err { background: var(--red-tint); color: var(--red); border: 1px solid #FECACA; }
-    .alert-ok { background: var(--teal-tint); color: var(--teal); border: 1px solid #99F6E4; }
+    .alert-ok { background: var(--teal-tint); color: var(--teal); border: 1px solid #BFDBFE; }
 
     .app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
     aside {
@@ -570,7 +570,7 @@
     .kind-temp_auth_hold { background: #FEF3C7; color: #92400E; }
     .kind-repayment { background: #EDE9FE; color: #5B21B6; }
     .kind-p2p_transfer { background: #DBEAFE; color: #1E40AF; }
-    .kind-utility_bill { background: #DCFCE7; color: #166534; }
+    .kind-utility_bill { background: #EEF4FF; color: #1D5BFF; }
     .kind-purchase { background: #F1F5F9; color: #334155; }
 
   
@@ -585,7 +585,7 @@
     .ux-trip-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;margin-bottom:10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;}
     .ux-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#F1F5F9;color:#334155;margin-right:4px;}
     .ux-pill-blue{background:#DBEAFE;color:#1E40AF;}
-    .ux-pill-green{background:#DCFCE7;color:#166534;}
+    .ux-pill-green{background:#EEF4FF;color:#1D5BFF;}
     .ux-pill-amber{background:#FEF3C7;color:#92400E;}
     .ux-pill-red{background:#FEE2E2;color:#991B1B;}
     .ux-pill-purple{background:#F3E8FF;color:#6B21A8;}
@@ -595,6 +595,79 @@
     .ux-table{width:100%;border-collapse:collapse;font-size:13px;}
     .ux-table th,.ux-table td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle;}
     .ux-table th{font-size:11.5px;text-transform:uppercase;color:#64748B;font-weight:600;background:#F8FAFC;}
+
+  
+    /* === Cluster Review Cards, Rules Audit & Portal Assistant Drawer === */
+    .zeb-cluster-progress { margin-bottom: 16px; }
+    .zeb-cluster-progress-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .zeb-cluster-stat-num { font-size: 20px; font-weight: 700; color: var(--navy); margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .zeb-cluster-stat-label { font-size: 13.5px; color: var(--muted); }
+    .zeb-cluster-stat-divider { width: 1px; height: 18px; background: var(--border-strong); }
+    .zeb-progress-track { width: 100%; height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .zeb-progress-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.18s ease; }
+
+    .zeb-cluster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+    .zeb-cluster-card { display: flex; flex-direction: column; gap: 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .zeb-cluster-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .zeb-cluster-vendor { font-size: 15.5px; font-weight: 700; color: var(--navy); margin: 0 0 5px; word-break: break-word; }
+    .zeb-cluster-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .zeb-cluster-dates { font-size: 12.5px; color: var(--light); }
+    .zeb-cluster-amount { font-size: 15.5px; font-weight: 700; color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .zeb-cluster-samples { margin: 0; padding: 8px 10px; list-style: none; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-mist); display: flex; flex-direction: column; gap: 4px; }
+    .zeb-cluster-samples li { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zeb-cluster-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .zeb-cluster-ask-btn { align-self: flex-start; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 5px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+    .zeb-cluster-ask-btn:hover { background: var(--blue-tint); color: var(--blue); }
+
+    .zeb-audit-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .zeb-audit-input { flex: 1; min-width: 220px; max-width: 380px; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 9px; font-size: 14px; background: #fff; color: var(--text); }
+    .zeb-audit-select { padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 9px; font-size: 14px; background: #fff; color: var(--navy); font-weight: 500; }
+    .zeb-subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .zeb-subtab { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border-strong); background: #fff; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .zeb-subtab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .zeb-subtab .cnt { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: var(--bg-mist); color: var(--navy); font-variant-numeric: tabular-nums; }
+    .zeb-subtab.active .cnt { background: rgba(255,255,255,0.22); color: #fff; }
+    .zeb-pill-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .zeb-band-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .zeb-band-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .zeb-json-pre { margin: 6px 0 0; padding: 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-mist); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45; overflow-x: auto; max-height: 280px; color: var(--navy); }
+    .alert-blue { background: var(--blue-tint); color: var(--navy); border: 1px solid #BFDBFE; }
+
+    /* Collapsible Portal Assistant Drawer */
+    .zeb-chat-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(410px, 100vw);
+      background: #fff;
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 32px rgba(11, 27, 52, 0.14);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+      transform: translateX(0);
+      transition: transform 0.2s ease;
+    }
+    .zeb-chat-drawer.closed { transform: translateX(100%); pointer-events: none; }
+    .zeb-chat-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: #fff; }
+    .zeb-chat-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .zeb-chat-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; color: var(--navy); }
+    .zeb-chat-thread-select { width: 100%; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-mist); color: var(--navy); font-size: 13px; font-weight: 500; }
+    .zeb-chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 11px; overscroll-behavior: contain; }
+    .zeb-chat-msg { max-width: 90%; padding: 10px 13px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .zeb-chat-msg-user { align-self: flex-end; background: var(--blue); color: #fff; border-radius: 13px 13px 4px 13px; }
+    .zeb-chat-msg-asst { align-self: flex-start; background: var(--bg-mist); color: var(--text); border: 1px solid var(--border); border-radius: 13px 13px 13px 4px; }
+    .zeb-chat-starters { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .zeb-chat-starter { width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-mist); color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
+    .zeb-chat-starter:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+    .zeb-chat-composer-wrap { padding: 12px 14px; border-top: 1px solid var(--border); background: #fff; }
+    .zeb-chat-composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: #fff; }
+    .zeb-chat-composer:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.12); }
+    .zeb-chat-textarea { flex: 1; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font-size: 13.5px; line-height: 1.45; max-height: 120px; padding: 4px 0; }
+    .zeb-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 80; box-shadow: var(--shadow-md); }
+    @media (max-width: 640px) { .zeb-cluster-grid { grid-template-columns: 1fr; } }
 
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -736,6 +809,13 @@
         <button type="button" class="nav-item" data-tab="mcp" onclick="switchTab('mcp')">
           <span>MCP &amp; Connections</span>
         </button>
+        <button type="button" class="nav-item" data-tab="my-rules" onclick="switchTab('my-rules')">
+          <span>My Rules</span>
+        </button>
+        <button type="button" id="nav-global-rules" class="nav-item hidden" data-tab="global-rules" onclick="switchTab('global-rules')">
+          <span>Global Rules</span>
+          <span class="badge badge-blue">Owner</span>
+        </button>
       </nav>
     </div>
 
@@ -744,6 +824,7 @@
         <strong id="sidebar-name">Client</strong>
         <span id="sidebar-email">client@example.com</span>
       </div>
+      <button type="button" class="btn btn-blue btn-sm btn-full" style="margin-bottom:8px;" onclick="togglePortalChat()">Portal Assistant</button>
       <button type="button" class="btn btn-outline btn-sm btn-full" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);" onclick="signOut()">Sign Out</button>
     </div>
   </aside>
@@ -873,6 +954,40 @@
 
     <!-- NEEDS REVIEW TAB -->
     <div id="panel-review" class="stack hidden">
+      <div class="card" id="zeb-cluster-review-card">
+        <div class="section-head">
+          <div>
+            <h2>Quick Cluster Review</h2>
+            <div style="font-size:13px;color:var(--muted);">Approve repeated vendors in one tap to save a rule immediately (0 LLM tokens). Use Ask / Split only for custom conditions.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadClusterReviewCards()">Refresh Clusters</button>
+        </div>
+
+        <div class="zeb-cluster-progress" aria-label="Review queue progress">
+          <div class="zeb-cluster-progress-stats">
+            <div><span id="cr-clusters-remaining" class="zeb-cluster-stat-num num">0</span><span class="zeb-cluster-stat-label">clusters remaining</span></div>
+            <div class="zeb-cluster-stat-divider" aria-hidden="true"></div>
+            <div><span id="cr-rows-remaining" class="zeb-cluster-stat-num num">0</span><span class="zeb-cluster-stat-label">review rows left</span></div>
+            <span id="cr-cleared-badge" class="badge badge-blue num hidden">0 cleared this session</span>
+          </div>
+          <div class="zeb-progress-track" role="progressbar" aria-label="Cluster review progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="cr-progress-bar-wrap">
+            <div id="cr-progress-fill" class="zeb-progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div id="cr-confirm-banner" class="alert alert-blue hidden" role="status" aria-live="polite"></div>
+        <div id="cr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
+
+        <div class="zeb-audit-toolbar">
+          <input id="cr-search-input" type="search" class="zeb-audit-input" placeholder="Filter vendor clusters or sample descriptions…" aria-label="Filter vendor clusters" autocomplete="off" oninput="renderClusterReviewCards()">
+          <span id="cr-count-pill" class="badge badge-slate num" style="margin-left:auto;">0 loaded</span>
+        </div>
+
+        <div id="cr-cards-grid" class="zeb-cluster-grid">
+          <div style="font-size:13.5px;color:var(--muted);">Loading review clusters…</div>
+        </div>
+      </div>
+
       <div class="card" id="ux-review-report-card">
         <div class="section-head">
           <div>
@@ -1025,9 +1140,9 @@
 
     <!-- BILLING & PAYMENTS TAB -->
     <div id="panel-billing" class="stack hidden">
-      <div id="approval-confirm-banner" class="hidden" style="background:#ECFDF5;border:1px solid #10B981;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#065F46;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div id="approval-confirm-banner" class="hidden" style="background:#ECFDF5;border:1px solid #1D5BFF;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#065F46;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div id="approval-confirm-text"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="border-color:#10B981;color:#065F46;" onclick="document.getElementById('approval-confirm-banner').classList.add('hidden')">Dismiss</button>
+        <button type="button" class="btn btn-outline btn-sm" style="border-color:#1D5BFF;color:#065F46;" onclick="document.getElementById('approval-confirm-banner').classList.add('hidden')">Dismiss</button>
       </div>
 
       <div class="card" id="pending-approvals-card">
@@ -1384,7 +1499,144 @@
       </div>
 
     </div>
+
+    <!-- MY RULES AUDIT TAB -->
+    <div id="panel-my-rules" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Saved Vendor Rules</h2>
+            <div style="font-size:13px;color:var(--muted);">Audit your cross-account sorting rules and remove any that no longer apply. Create new rules via Quick Cluster Review, the Portal Assistant, or your connected AI client.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue btn-sm" onclick="openPortalChatWithPrompt('Help me create a new vendor categorization rule.', true)">Add Rule in Chat</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadMyRulesAudit()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="mr-params-grid" class="kpi-grid hidden" style="margin-bottom:16px;"></div>
+        <div id="mr-status-banner" class="alert alert-blue hidden" role="status" aria-live="polite"></div>
+        <div id="mr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
+
+        <div class="zeb-audit-toolbar">
+          <input id="mr-search" type="search" class="zeb-audit-input" placeholder="Search vendor, category, city, or tag…" aria-label="Search my vendor rules" autocomplete="off" oninput="renderMyRulesAudit()">
+          <select id="mr-scope-filter" class="zeb-audit-select" aria-label="Filter by rule scope" onchange="renderMyRulesAudit()">
+            <option value="">All scopes</option>
+          </select>
+          <select id="mr-cat-filter" class="zeb-audit-select" aria-label="Filter by Schedule C category" onchange="renderMyRulesAudit()">
+            <option value="">All categories</option>
+          </select>
+          <span id="mr-count-pill" class="badge badge-slate num" style="margin-left:auto;">0 rules</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor Match</th>
+                <th>Scope</th>
+                <th>Assigned Schedule C Category</th>
+                <th>Created</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="mr-tbody">
+              <tr><td colspan="5" style="color:var(--muted);">Loading your vendor rules…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- OWNER-ONLY BACKEND GLOBAL RULES AUDIT TAB -->
+    <div id="panel-global-rules" class="stack hidden">
+      <div id="gr-forbidden-card" class="card hidden" role="alert">
+        <h2 style="margin-bottom:6px;color:var(--red);">403 — Owner Access Required</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Global backend recognizers are restricted to the ZeroEffortBooks owner account. Your signed-in account does not have permission to view this tab.</p>
+      </div>
+
+      <div id="gr-content-card" class="card">
+        <div class="section-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2>Backend Global Rules Audit</h2>
+              <span class="badge badge-navy" style="background:var(--navy);color:#fff;">Owner Only</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">Read-only audit across shared rail patterns, global vendor aliases, and learned statement format parsers.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadOwnerGlobalRules()">Refresh</button>
+        </div>
+
+        <div id="gr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
+
+        <div class="zeb-subtabs" role="tablist" aria-label="Global recognizer tables">
+          <button type="button" role="tab" id="gr-subtab-rails" class="zeb-subtab" onclick="setGlobalRulesSubTab('rails')">global_rail_patterns <span id="gr-cnt-rails" class="cnt">0</span></button>
+          <button type="button" role="tab" id="gr-subtab-aliases" class="zeb-subtab active" onclick="setGlobalRulesSubTab('aliases')">global_vendor_aliases <span id="gr-cnt-aliases" class="cnt">0</span></button>
+          <button type="button" role="tab" id="gr-subtab-formats" class="zeb-subtab" onclick="setGlobalRulesSubTab('formats')">learned_formats <span id="gr-cnt-formats" class="cnt">0</span></button>
+        </div>
+
+        <div class="zeb-audit-toolbar">
+          <input id="gr-search" type="search" class="zeb-audit-input" placeholder="Search global recognizers…" aria-label="Search global recognizers" autocomplete="off" oninput="renderOwnerGlobalRules()">
+          <select id="gr-fmt-verified" class="zeb-audit-select hidden" aria-label="Filter learned formats by verification" onchange="renderOwnerGlobalRules()">
+            <option value="all">All formats</option>
+            <option value="verified">Verified only</option>
+            <option value="unverified">Unverified only</option>
+          </select>
+          <span id="gr-shown-pill" class="badge badge-slate num" style="margin-left:auto;">0 rows</span>
+        </div>
+
+        <div id="gr-band-pills" class="zeb-pill-group" role="group" aria-label="Filter aliases by confidence band">
+          <button type="button" class="zeb-band-pill active" data-band="all" onclick="setGlobalAliasBand('all')">All bands <span id="gr-band-all" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="high" onclick="setGlobalAliasBand('high')">&gt;= 0.85 <span id="gr-band-high" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="mid" onclick="setGlobalAliasBand('mid')">0.72 – 0.84 <span id="gr-band-mid" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="low" onclick="setGlobalAliasBand('low')">0.50 – 0.71 <span id="gr-band-low" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="under50" onclick="setGlobalAliasBand('under50')">&lt; 0.50 / null <span id="gr-band-under50" class="num">(0)</span></button>
+        </div>
+
+        <div class="table-wrap" id="gr-table-container">
+          <div style="font-size:13.5px;color:var(--muted);">Loading backend global rules…</div>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <!-- FLOATING ASSISTANT LAUNCHER & COLLAPSIBLE PORTAL ASSISTANT CHAT DRAWER -->
+  <button type="button" id="zeb-chat-fab" class="btn btn-blue zeb-chat-fab" onclick="togglePortalChat(true)" aria-label="Open Portal Assistant">
+    Portal Assistant
+  </button>
+
+  <section id="zeb-chat-drawer" class="zeb-chat-drawer closed" aria-label="ZeroEffortBooks Portal Assistant" aria-hidden="true">
+    <div class="zeb-chat-head">
+      <div class="zeb-chat-head-row">
+        <div class="zeb-chat-title">
+          <span>Portal Assistant</span>
+          <span id="zeb-chat-job-badge" class="badge badge-blue">Active Job</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="startNewPortalChatThread()">New</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant">Close</button>
+        </div>
+      </div>
+      <select id="zeb-chat-thread-select" class="zeb-chat-thread-select" aria-label="Switch saved conversation thread" onchange="onSelectPortalChatThread(this.value)">
+        <option value="">New conversation…</option>
+      </select>
+    </div>
+
+    <div id="zeb-chat-error" class="alert alert-err hidden" style="margin:10px 14px 0;" role="alert" aria-live="polite"></div>
+
+    <div id="zeb-chat-messages" class="zeb-chat-messages" aria-live="polite"></div>
+
+    <div class="zeb-chat-composer-wrap">
+      <form class="zeb-chat-composer" onsubmit="submitPortalChatForm(event)">
+        <textarea id="zeb-chat-input" class="zeb-chat-textarea" rows="2" placeholder="Ask about vendors, add a custom rule, or check billing…" aria-label="Message Portal Assistant" onkeydown="handlePortalChatKeydown(event)"></textarea>
+        <button type="submit" id="zeb-chat-send-btn" class="btn btn-blue btn-sm">Send</button>
+      </form>
+      <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--light);">
+        <span id="zeb-chat-usage-note">Persisted portal thread</span>
+        <span>Tax-prep assistant</span>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- MANDATORY TERMS & PRIVACY GATE (for Google OAuth / legacy accounts without recorded legal_acceptance) -->
@@ -2059,6 +2311,8 @@
         switchTab(initialTab);
       }
       await loadIdentities();
+      if (typeof probeOwnerGlobalRules === 'function') probeOwnerGlobalRules();
+      if (typeof refreshPortalChatThreads === 'function') refreshPortalChatThreads();
       if (!targetTab) {
         maybeAutoStartTour();
       }
@@ -2831,7 +3085,7 @@
     if (res.ok) { const d = await res.json(); toast(`Shredded ${d.files_shredded} PDF(s).`); await refreshCurrentJob(); }
   }
 
-  const VALID_PORTAL_TABS = ['overview','uploads','review','vendors','exports','billing','account','mcp'];
+  const VALID_PORTAL_TABS = ['overview','uploads','review','vendors','exports','billing','account','mcp','my-rules','global-rules'];
   const VALID_BILLING_PLANS = ['payg','annual'];
   const ZEB_TARGET_TAB_KEY = 'zeb_target_tab';
   const ZEB_TARGET_PLAN_KEY = 'zeb_target_plan';
@@ -2874,7 +3128,7 @@
   }
 
   function switchTab(tab) {
-    ['overview','uploads','review','exports','billing','account','mcp'].forEach(t => {
+    ['overview','uploads','review','vendors','exports','billing','account','mcp','my-rules','global-rules'].forEach(t => {
       document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
       const btn = document.querySelector(`.nav-item[data-tab="${t}"]`);
       if (btn) btn.classList.toggle('active', t === tab);
@@ -2887,7 +3141,9 @@
       exports: ['Exports & Vault', 'Download CPA-ready packs and shred raw PDFs upon approval.'],
       billing: ['Billing & Payments', 'Choose Pay-As-You-Go or Annual ($59/account/yr), see what you paid for, and review charge timing.'],
       account: ['Account & Data', 'Manage your profile, Postgres preferences, linked logins, legal agreements, and data deletion.'],
-      mcp: ['MCP & Connections', 'Connect AI assistants via hosted Client MCP or sync an approved local folder right in your browser.']
+      mcp: ['MCP & Connections', 'Connect AI assistants via hosted Client MCP or sync an approved local folder right in your browser.'],
+      'my-rules': ['My Rules', 'Audit your saved cross-account vendor rules and remove any that no longer apply.'],
+      'global-rules': ['Backend Global Rules Audit', 'Owner-only read-only audit of global rail patterns, vendor aliases, and learned statement formats.']
     };
     document.getElementById('page-title').textContent = titles[tab][0];
     document.getElementById('page-subtitle').textContent = titles[tab][1];
@@ -2896,6 +3152,9 @@
     if (tab === 'review' && typeof loadStructuredReviewReport === 'function') loadStructuredReviewReport();
     if (tab === 'vendors' && typeof loadVendorsDirectory === 'function') loadVendorsDirectory();
     if (tab === 'mcp' && typeof loadMcpTab === 'function') loadMcpTab();
+    if (tab === 'review' && typeof loadClusterReviewCards === 'function') loadClusterReviewCards();
+    if (tab === 'my-rules' && typeof loadMyRulesAudit === 'function') loadMyRulesAudit();
+    if (tab === 'global-rules' && typeof loadOwnerGlobalRules === 'function') loadOwnerGlobalRules();
   }
 
   function openNewJobModal() { if (!demoMode) document.getElementById('new-job-modal').classList.add('open'); }
@@ -5091,6 +5350,698 @@
     });
     if (res && res.ok) await loadVendorsDirectory();
   };
+})();
+</script>
+
+
+<script>
+(function () {
+  /* =====================================================================
+   * Integrated Portal Modules:
+   *  1. Quick Cluster Review Cards (GET /api/review/clusters + POST /api/rules/my)
+   *  2. My Rules Audit (GET /api/rules/my + DELETE /api/rules/my/{rule_id})
+   *  3. Owner-Only Global Rules Audit (GET /api/admin/global-rules, 403-safe)
+   *  4. Portal Assistant Chat Drawer (/api/chat/conversations & /api/chat/messages)
+   * Zero MCP URLs or API keys in browser; uses portal.html apiFetch() & currentJobId.
+   * ===================================================================== */
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fmtMoney(cents) {
+    var v = Number(cents || 0) / 100;
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(String(iso).length === 10 ? iso + 'T00:00:00' : iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+  }
+
+  /* ---------- 1. QUICK CLUSTER REVIEW CARDS ---------- */
+  var crState = {
+    clusters: [],
+    clustersRemaining: 0,
+    rowsRemaining: 0,
+    initialClusters: 0,
+    clearedSession: 0,
+    savingVendor: null
+  };
+
+  var CR_FALLBACK_CATS = ['Supplies', 'Office Expenses', 'Meals', 'Travel', 'Personal / Non-Business'];
+
+  function crExtractSamples(c) {
+    var raw = c.sample_descriptions || c.samples || [];
+    return raw.slice(0, 2).map(function (it) {
+      if (typeof it === 'string') return it.trim();
+      var d = (it && it.description ? String(it.description) : '').trim();
+      if (!d) return '';
+      return it.amount_cents != null ? d + ' (' + fmtMoney(it.amount_cents) + ')' : d;
+    }).filter(Boolean);
+  }
+
+  function crBuildCategoryOptions(c) {
+    var raw = c.suggested_categories || c.category_options || [];
+    var topHint = (c.suggested_category || c.top_hint || '').trim() || null;
+    var norm = [];
+    raw.forEach(function (entry) {
+      if (typeof entry === 'string') {
+        var s = entry.trim();
+        if (s && norm.indexOf(s) === -1) norm.push(s);
+      } else if (entry && typeof entry === 'object') {
+        var cat = (entry.category || '').trim();
+        if (entry.is_top_hint && cat && !topHint) topHint = cat;
+        if (cat && norm.indexOf(cat) === -1) norm.push(cat);
+      }
+    });
+    if (!topHint && norm.length) topHint = norm[0];
+    var ordered = [];
+    if (topHint) ordered.push(topHint);
+    norm.forEach(function (x) { if (ordered.indexOf(x) === -1) ordered.push(x); });
+    CR_FALLBACK_CATS.forEach(function (fb) {
+      if (ordered.length < 5 && ordered.indexOf(fb) === -1) ordered.push(fb);
+    });
+    return { topHint: topHint, options: ordered.slice(0, 5) };
+  }
+
+  function crUpdateProgressUI() {
+    var cEl = document.getElementById('cr-clusters-remaining');
+    var rEl = document.getElementById('cr-rows-remaining');
+    var bEl = document.getElementById('cr-cleared-badge');
+    var fEl = document.getElementById('cr-progress-fill');
+    var wEl = document.getElementById('cr-progress-bar-wrap');
+    if (cEl) cEl.textContent = Number(crState.clustersRemaining || 0).toLocaleString();
+    if (rEl) rEl.textContent = Number(crState.rowsRemaining || 0).toLocaleString();
+    if (bEl) {
+      if (crState.clearedSession > 0) {
+        bEl.textContent = crState.clearedSession.toLocaleString() + ' cleared this session';
+        bEl.classList.remove('hidden');
+      } else {
+        bEl.classList.add('hidden');
+      }
+    }
+    var pct = crState.initialClusters > 0
+      ? Math.min(100, Math.round(((crState.initialClusters - crState.clustersRemaining) / crState.initialClusters) * 100))
+      : 0;
+    if (fEl) fEl.style.width = pct + '%';
+    if (wEl) wEl.setAttribute('aria-valuenow', String(pct));
+  }
+
+  window.renderClusterReviewCards = function () {
+    crUpdateProgressUI();
+    var grid = document.getElementById('cr-cards-grid');
+    var pill = document.getElementById('cr-count-pill');
+    if (!grid) return;
+    var q = (document.getElementById('cr-search-input')?.value || '').trim().toLowerCase();
+    var filtered = crState.clusters.filter(function (c) {
+      if (!q) return true;
+      var v = (c.vendor_norm || c.vendor || '').toLowerCase();
+      var s = crExtractSamples(c).join(' ').toLowerCase();
+      var h = (c.suggested_category || c.top_hint || '').toLowerCase();
+      return v.indexOf(q) !== -1 || s.indexOf(q) !== -1 || h.indexOf(q) !== -1;
+    });
+    if (pill) pill.textContent = 'Showing ' + filtered.length + ' of ' + crState.clusters.length + ' loaded';
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border-strong);border-radius:10px;">' +
+        (crState.clusters.length === 0 ? 'All review clusters cleared for this view.' : 'No clusters match your filter.') +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function (c, idx) {
+      var vendor = (c.vendor_norm || c.vendor || 'Unknown Vendor').trim();
+      var samples = crExtractSamples(c);
+      var built = crBuildCategoryOptions(c);
+      var start = fmtDate(c.date_min || c.first_date);
+      var end = fmtDate(c.date_max || c.last_date);
+      var range = (start !== '—' && end !== '—' && start !== end) ? (start + ' – ' + end) : (start !== '—' ? start : end);
+      var saving = crState.savingVendor === vendor;
+      var btns = built.options.map(function (cat) {
+        var isTop = Boolean(built.topHint && cat === built.topHint);
+        return '<button type="button" class="btn ' + (isTop ? 'btn-blue' : 'btn-outline') + ' btn-sm" ' +
+          (crState.savingVendor ? 'disabled ' : '') +
+          'onclick="assignClusterRule(' + idx + ', \'' + escHtml(cat).replace(/'/g, '&#39;') + '\')">' +
+          (saving && isTop ? 'Saving…' : escHtml(cat)) +
+          '</button>';
+      }).join('');
+      var sampleHtml = samples.length
+        ? '<ul class="zeb-cluster-samples" aria-label="Sample descriptions">' +
+            samples.map(function (s) { return '<li>' + escHtml(s) + '</li>'; }).join('') +
+          '</ul>'
+        : '';
+      return '<article class="zeb-cluster-card">' +
+        '<div class="zeb-cluster-card-head">' +
+          '<div style="min-width:0;">' +
+            '<h3 class="zeb-cluster-vendor">' + escHtml(vendor) + '</h3>' +
+            '<div class="zeb-cluster-meta">' +
+              '<span class="badge badge-slate num">' + Number(c.txn_count || 0).toLocaleString() + (Number(c.txn_count) === 1 ? ' txn' : ' txns') + '</span>' +
+              '<span class="zeb-cluster-dates">' + escHtml(range) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="zeb-cluster-amount">' + escHtml(fmtMoney(c.total_cents || 0)) + '</div>' +
+        '</div>' +
+        sampleHtml +
+        '<div class="zeb-cluster-btn-row">' + btns + '</div>' +
+        '<button type="button" class="zeb-cluster-ask-btn" onclick="askSplitClusterVendor(' + idx + ')">Ask / Split…</button>' +
+      '</article>';
+    }).join('');
+
+    window._crLastFiltered = filtered;
+  };
+
+  window.loadClusterReviewCards = async function () {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    var errEl = document.getElementById('cr-error-banner');
+    if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+    try {
+      var qs = '?limit=25' + (typeof currentJobId !== 'undefined' && currentJobId ? '&job_id=' + encodeURIComponent(currentJobId) : '');
+      var res = await apiFetch('/api/review/clusters' + qs);
+      if (!res || !res.ok) {
+        var msg = 'Review clusters unavailable (' + (res ? res.status : 'network') + ')';
+        try { var ej = await res.json(); if (ej && ej.detail) msg = ej.detail; } catch (_) {}
+        if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+        return;
+      }
+      var data = await res.json();
+      var list = data.clusters || [];
+      var remC = data.clusters_remaining != null ? data.clusters_remaining : (data.total_clusters != null ? data.total_clusters : list.length);
+      var remR = data.review_rows_remaining != null ? data.review_rows_remaining : (data.total_review_rows != null ? data.total_review_rows : list.reduce(function (a, b) { return a + Number(b.txn_count || 0); }, 0));
+      crState.clusters = list;
+      crState.clustersRemaining = remC;
+      crState.rowsRemaining = remR;
+      if (crState.initialClusters === 0 || remC > crState.initialClusters) crState.initialClusters = remC;
+      window.renderClusterReviewCards();
+    } catch (e) {
+      if (errEl) { errEl.textContent = 'Could not load review clusters.'; errEl.classList.remove('hidden'); }
+    }
+  };
+
+  window.assignClusterRule = async function (idx, category) {
+    var list = window._crLastFiltered || crState.clusters;
+    var c = list[idx];
+    if (!c || crState.savingVendor) return;
+    var vendor = (c.vendor_norm || c.vendor || '').trim();
+    var confEl = document.getElementById('cr-confirm-banner');
+    var errEl = document.getElementById('cr-error-banner');
+    if (errEl) errEl.classList.add('hidden');
+    crState.savingVendor = vendor;
+    window.renderClusterReviewCards();
+    try {
+      var res = await apiFetch('/api/rules/my', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vendor_norm: vendor,
+          schedule_c_category: category,
+          category: category,
+          scope_type: 'all',
+          apply_all_accounts: true,
+          apply_now: true,
+          job_id: (typeof currentJobId !== 'undefined' ? currentJobId : null)
+        })
+      });
+      if (!res || !res.ok) {
+        var msg = 'Failed to save rule.';
+        try { var ej = await res.json(); if (ej && ej.detail) msg = ej.detail; } catch (_) {}
+        throw new Error(msg);
+      }
+      var body = await res.json();
+      var cleared = body.rows_cleared ?? body.updated_rows ?? body.matched_rows ?? body.applied_count ?? Number(c.txn_count || 0);
+      crState.clusters = crState.clusters.filter(function (item) { return (item.vendor_norm || item.vendor) !== vendor; });
+      crState.clustersRemaining = Math.max(0, crState.clustersRemaining - 1);
+      crState.rowsRemaining = Math.max(0, crState.rowsRemaining - cleared);
+      crState.clearedSession += cleared;
+      if (confEl) {
+        confEl.innerHTML = 'Saved rule for <strong>' + escHtml(vendor) + '</strong> &rarr; <strong>' + escHtml(category) + '</strong> — <span class="num">' + Number(cleared).toLocaleString() + (Number(cleared) === 1 ? ' row' : ' rows') + ' cleared</span>.';
+        confEl.classList.remove('hidden');
+      }
+      var badge = document.getElementById('nav-review-badge');
+      if (badge) badge.textContent = String(crState.rowsRemaining);
+    } catch (err) {
+      if (errEl) { errEl.textContent = err.message || 'Could not save rule.'; errEl.classList.remove('hidden'); }
+    } finally {
+      crState.savingVendor = null;
+      window.renderClusterReviewCards();
+    }
+  };
+
+  window.askSplitClusterVendor = function (idx) {
+    var list = window._crLastFiltered || crState.clusters;
+    var c = list[idx];
+    if (!c) return;
+    var vendor = (c.vendor_norm || c.vendor || '').trim();
+    var draft = 'For vendor "' + vendor + '" (' + Number(c.txn_count || 0) + ' txns, ' + fmtMoney(c.total_cents || 0) + '): ';
+    window.openPortalChatWithPrompt(draft, false);
+  };
+
+  /* ---------- 2. MY RULES AUDIT TAB ---------- */
+  var mrState = { rules: [], params: null, confirmingId: null, deletingId: null };
+
+  window.loadMyRulesAudit = async function () {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    var errEl = document.getElementById('mr-error-banner');
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      var res = await apiFetch('/api/rules/my');
+      if (!res || !res.ok) throw new Error('Unable to load vendor rules (' + (res ? res.status : '') + ')');
+      var data = await res.json();
+      mrState.rules = data.rules || [];
+      mrState.params = data.categorization_params || null;
+
+      // Populate scope & category filters
+      var scopeSel = document.getElementById('mr-scope-filter');
+      var catSel = document.getElementById('mr-cat-filter');
+      var scopes = Array.from(new Set(mrState.rules.map(function (r) { return r.scope_type; }).filter(Boolean))).sort();
+      var cats = Array.from(new Set(mrState.rules.map(function (r) { return r.schedule_c_category; }).filter(Boolean))).sort();
+      if (scopeSel) {
+        var curS = scopeSel.value;
+        scopeSel.innerHTML = '<option value="">All scopes</option>' + scopes.map(function (s) { return '<option value="' + escHtml(s) + '">' + escHtml(s) + '</option>'; }).join('');
+        scopeSel.value = curS;
+      }
+      if (catSel) {
+        var curC = catSel.value;
+        catSel.innerHTML = '<option value="">All categories</option>' + cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+        catSel.value = curC;
+      }
+
+      var pGrid = document.getElementById('mr-params-grid');
+      if (pGrid && mrState.params && (mrState.params.home_city || mrState.params.home_state || mrState.params.confidence_threshold != null)) {
+        var loc = [mrState.params.home_city, mrState.params.home_state].filter(Boolean).join(', ') || 'Not set';
+        var thr = mrState.params.confidence_threshold != null ? Math.round(Number(mrState.params.confidence_threshold) * 100) + '%' : 'Default';
+        pGrid.innerHTML =
+          '<div class="card" style="box-shadow:none;"><div class="kpi-label">Active Rules</div><div class="kpi-val num">' + mrState.rules.length + '</div></div>' +
+          '<div class="card" style="box-shadow:none;"><div class="kpi-label">Home Location</div><div class="kpi-val" style="font-size:18px;">' + escHtml(loc) + '</div></div>' +
+          '<div class="card" style="box-shadow:none;"><div class="kpi-label">Confidence Threshold</div><div class="kpi-val num" style="font-size:18px;">' + escHtml(thr) + '</div></div>';
+        pGrid.classList.remove('hidden');
+      }
+      window.renderMyRulesAudit();
+    } catch (e) {
+      if (errEl) { errEl.textContent = e.message || 'Could not load rules.'; errEl.classList.remove('hidden'); }
+    }
+  };
+
+  window.renderMyRulesAudit = function () {
+    var tb = document.getElementById('mr-tbody');
+    var pill = document.getElementById('mr-count-pill');
+    if (!tb) return;
+    var q = (document.getElementById('mr-search')?.value || '').trim().toLowerCase();
+    var sf = document.getElementById('mr-scope-filter')?.value || '';
+    var cf = document.getElementById('mr-cat-filter')?.value || '';
+
+    var rows = mrState.rules.filter(function (r) {
+      if (sf && r.scope_type !== sf) return false;
+      if (cf && r.schedule_c_category !== cf) return false;
+      if (!q) return true;
+      return [r.vendor_norm, r.schedule_c_category, r.scope_type, r.city_filter, r.state_filter, r.travel_window_name, r.tx_tag, r.source]
+        .filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+
+    if (pill) pill.textContent = 'Showing ' + rows.length + ' of ' + mrState.rules.length;
+
+    if (!rows.length) {
+      tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px;">' +
+        (mrState.rules.length ? 'No rules match your filter.' : 'No vendor rules saved yet.') + '</td></tr>';
+      return;
+    }
+
+    tb.innerHTML = rows.map(function (r) {
+      var details = [];
+      if (r.date_from || r.date_to) details.push((r.date_from || '…') + ' to ' + (r.date_to || '…'));
+      if (r.city_filter) details.push('City: ' + r.city_filter);
+      if (r.state_filter) details.push('State: ' + r.state_filter);
+      if (r.travel_window_name) details.push('Trip: ' + r.travel_window_name);
+      if (r.apply_all_accounts) details.push('All accounts');
+      var confirming = String(mrState.confirmingId) === String(r.id);
+      var deleting = String(mrState.deletingId) === String(r.id);
+      var actionHtml = confirming
+        ? '<span style="display:inline-flex;gap:6px;">' +
+            '<button type="button" class="btn btn-danger btn-sm" ' + (deleting ? 'disabled ' : '') + 'onclick="confirmDeleteMyRule(\'' + escHtml(r.id) + '\')">' + (deleting ? 'Deleting…' : 'Confirm Delete') + '</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" ' + (deleting ? 'disabled ' : '') + 'onclick="cancelDeleteMyRule()">Cancel</button>' +
+          '</span>'
+        : '<button type="button" class="btn btn-outline btn-sm" onclick="askDeleteMyRule(\'' + escHtml(r.id) + '\')">Delete</button>';
+      return '<tr>' +
+        '<td><strong style="color:var(--navy);">' + escHtml(r.vendor_norm) + '</strong>' +
+          (r.source ? '<div style="font-size:12px;color:var(--light);">Source: ' + escHtml(r.source) + ' · Priority ' + escHtml(r.priority) + '</div>' : '') +
+        '</td>' +
+        '<td><span class="badge badge-slate">' + escHtml(r.scope_type || 'all') + '</span>' +
+          (details.length ? '<div style="font-size:12px;color:var(--muted);margin-top:4px;">' + escHtml(details.join(' · ')) + '</div>' : '') +
+        '</td>' +
+        '<td><span class="badge badge-blue">' + escHtml(r.schedule_c_category) + '</span></td>' +
+        '<td class="num" style="white-space:nowrap;color:var(--muted);">' + escHtml(fmtDate(r.created_at)) + '</td>' +
+        '<td style="text-align:right;white-space:nowrap;">' + actionHtml + '</td>' +
+      '</tr>';
+    }).join('');
+  };
+
+  window.askDeleteMyRule = function (id) { mrState.confirmingId = id; window.renderMyRulesAudit(); };
+  window.cancelDeleteMyRule = function () { mrState.confirmingId = null; window.renderMyRulesAudit(); };
+  window.confirmDeleteMyRule = async function (id) {
+    mrState.deletingId = id;
+    window.renderMyRulesAudit();
+    var stEl = document.getElementById('mr-status-banner');
+    var errEl = document.getElementById('mr-error-banner');
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      var res = await apiFetch('/api/rules/my/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (!res || !res.ok) throw new Error('Delete failed (' + (res ? res.status : '') + ')');
+      var removed = mrState.rules.find(function (r) { return String(r.id) === String(id); });
+      mrState.rules = mrState.rules.filter(function (r) { return String(r.id) !== String(id); });
+      mrState.confirmingId = null;
+      if (stEl) {
+        stEl.textContent = 'Deleted rule' + (removed ? ' for "' + removed.vendor_norm + '"' : '') + '.';
+        stEl.classList.remove('hidden');
+      }
+    } catch (e) {
+      if (errEl) { errEl.textContent = e.message || 'Could not delete rule.'; errEl.classList.remove('hidden'); }
+    } finally {
+      mrState.deletingId = null;
+      window.renderMyRulesAudit();
+    }
+  };
+
+  /* ---------- 3. OWNER-ONLY GLOBAL RULES AUDIT ---------- */
+  var grState = { data: null, subTab: 'aliases', band: 'all', expandedFormats: {} };
+
+  window.probeOwnerGlobalRules = async function () {
+    var navBtn = document.getElementById('nav-global-rules');
+    if (!navBtn) return;
+    navBtn.classList.add('hidden');
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    try {
+      var res = await apiFetch('/api/admin/global-rules?limit=1&offset=0');
+      if (res && res.ok) {
+        navBtn.classList.remove('hidden');
+      }
+    } catch (_) {
+      navBtn.classList.add('hidden');
+    }
+  };
+
+  window.loadOwnerGlobalRules = async function () {
+    var forb = document.getElementById('gr-forbidden-card');
+    var card = document.getElementById('gr-content-card');
+    var errEl = document.getElementById('gr-error-banner');
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      var res = await apiFetch('/api/admin/global-rules?limit=1000&offset=0');
+      if (res && res.status === 403) {
+        if (forb) forb.classList.remove('hidden');
+        if (card) card.classList.add('hidden');
+        return;
+      }
+      if (!res || !res.ok) throw new Error('Unable to load global rules (' + (res ? res.status : '') + ')');
+      if (forb) forb.classList.add('hidden');
+      if (card) card.classList.remove('hidden');
+      grState.data = await res.json();
+      var c = grState.data.counts || {};
+      var b = grState.data.alias_confidence_bands || {};
+      document.getElementById('gr-cnt-rails').textContent = String(c.global_rail_patterns ?? 0);
+      document.getElementById('gr-cnt-aliases').textContent = String(c.global_vendor_aliases ?? 0);
+      document.getElementById('gr-cnt-formats').textContent = String(c.learned_formats ?? 0);
+      document.getElementById('gr-band-all').textContent = '(' + (c.global_vendor_aliases ?? 0) + ')';
+      document.getElementById('gr-band-high').textContent = '(' + (b.high_85_plus ?? 0) + ')';
+      document.getElementById('gr-band-mid').textContent = '(' + (b.mid_72_84 ?? 0) + ')';
+      document.getElementById('gr-band-low').textContent = '(' + (b.low_50_71 ?? 0) + ')';
+      document.getElementById('gr-band-under50').textContent = '(' + (b.under_50_or_null ?? 0) + ')';
+      window.renderOwnerGlobalRules();
+    } catch (e) {
+      if (errEl) { errEl.textContent = e.message || 'Failed to load global rules.'; errEl.classList.remove('hidden'); }
+    }
+  };
+
+  window.setGlobalRulesSubTab = function (tab) {
+    grState.subTab = tab;
+    ['rails', 'aliases', 'formats'].forEach(function (t) {
+      var btn = document.getElementById('gr-subtab-' + t);
+      if (btn) btn.classList.toggle('active', t === tab);
+    });
+    document.getElementById('gr-band-pills')?.classList.toggle('hidden', tab !== 'aliases');
+    document.getElementById('gr-fmt-verified')?.classList.toggle('hidden', tab !== 'formats');
+    window.renderOwnerGlobalRules();
+  };
+
+  window.setGlobalAliasBand = function (band) {
+    grState.band = band;
+    document.querySelectorAll('#gr-band-pills .zeb-band-pill').forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-band') === band);
+    });
+    window.renderOwnerGlobalRules();
+  };
+
+  window.toggleGlobalFormatJson = function (id) {
+    grState.expandedFormats[id] = !grState.expandedFormats[id];
+    window.renderOwnerGlobalRules();
+  };
+
+  window.renderOwnerGlobalRules = function () {
+    var box = document.getElementById('gr-table-container');
+    var pill = document.getElementById('gr-shown-pill');
+    if (!box || !grState.data) return;
+    var q = (document.getElementById('gr-search')?.value || '').trim().toLowerCase();
+
+    if (grState.subTab === 'rails') {
+      var rails = (grState.data.global_rail_patterns || []).filter(function (r) {
+        if (!q) return true;
+        return [r.rail_name, r.pattern_type, r.pattern, r.tx_kind_default, r.notes].filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+      if (pill) pill.textContent = rails.length + ' / ' + (grState.data.counts?.global_rail_patterns ?? rails.length) + ' rows';
+      box.innerHTML = '<table><thead><tr><th>Rail</th><th>Type &amp; Pattern</th><th>Defaults</th><th>Priority</th><th>Status</th><th>Notes</th></tr></thead><tbody>' +
+        rails.map(function (r) {
+          return '<tr><td><strong>' + escHtml(r.rail_name) + '</strong></td>' +
+            '<td><span class="badge badge-slate" style="margin-right:6px;">' + escHtml(r.pattern_type) + '</span><code>' + escHtml(r.pattern) + '</code></td>' +
+            '<td>' + (r.tx_kind_default ? '<span class="badge badge-blue">' + escHtml(r.tx_kind_default) + '</span> ' : '') + (r.is_transfer_default ? '<span class="badge badge-slate">Transfer</span>' : '') + '</td>' +
+            '<td class="num">' + escHtml(r.priority) + '</td>' +
+            '<td><span class="badge ' + (r.active ? 'badge-blue' : 'badge-slate') + '">' + (r.active ? 'Active' : 'Inactive') + '</span></td>' +
+            '<td style="font-size:13px;color:var(--muted);">' + escHtml(r.notes || '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      return;
+    }
+
+    if (grState.subTab === 'aliases') {
+      var items = (grState.data.global_vendor_aliases?.items || []).filter(function (a) {
+        var c = a.confidence;
+        if (grState.band === 'high' && !(c != null && c >= 0.85)) return false;
+        if (grState.band === 'mid' && !(c != null && c >= 0.72 && c < 0.85)) return false;
+        if (grState.band === 'low' && !(c != null && c >= 0.50 && c < 0.72)) return false;
+        if (grState.band === 'under50' && !(c == null || c < 0.50)) return false;
+        if (!q) return true;
+        return [a.canonical_vendor, a.match_pattern, a.match_type, a.category_hint, a.created_by].filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+      if (pill) pill.textContent = items.length + ' / ' + (grState.data.counts?.global_vendor_aliases ?? items.length) + ' rows';
+      box.innerHTML = '<table><thead><tr><th>Canonical Vendor</th><th>Match Pattern</th><th>Category Hint</th><th style="text-align:right;">Confidence</th><th>Status</th><th>Updated</th></tr></thead><tbody>' +
+        items.slice(0, 250).map(function (a) {
+          return '<tr><td><strong>' + escHtml(a.canonical_vendor) + '</strong>' + (a.created_by ? '<div style="font-size:11.5px;color:var(--light);">' + escHtml(a.created_by) + '</div>' : '') + '</td>' +
+            '<td><span class="badge badge-slate" style="margin-right:6px;">' + escHtml(a.match_type) + '</span><code>' + escHtml(a.match_pattern) + '</code></td>' +
+            '<td>' + (a.category_hint ? '<span class="badge badge-blue">' + escHtml(a.category_hint) + '</span>' : '—') + '</td>' +
+            '<td class="num" style="text-align:right;">' + (a.confidence != null ? Number(a.confidence).toFixed(2) : 'null') + '</td>' +
+            '<td><span class="badge ' + (a.verified ? 'badge-blue' : 'badge-amber') + '">' + (a.verified ? 'Verified' : 'Unverified') + '</span></td>' +
+            '<td class="num" style="white-space:nowrap;color:var(--muted);">' + escHtml(fmtDate(a.updated_at)) + '</td></tr>';
+        }).join('') +
+        (items.length > 250 ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;">Showing first 250 matching rows — narrow your search or confidence band to inspect further.</td></tr>' : '') +
+        '</tbody></table>';
+      return;
+    }
+
+    var vf = document.getElementById('gr-fmt-verified')?.value || 'all';
+    var fmts = (grState.data.learned_formats || []).filter(function (f) {
+      if (vf === 'verified' && !f.verified) return false;
+      if (vf === 'unverified' && f.verified) return false;
+      if (!q) return true;
+      return [f.bank_name, f.fingerprint, f.sample_file, f.verified_by].filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    if (pill) pill.textContent = fmts.length + ' / ' + (grState.data.counts?.learned_formats ?? fmts.length) + ' rows';
+    box.innerHTML = '<table><thead><tr><th>Bank / Format</th><th>Fingerprint</th><th>Verification</th><th style="text-align:right;">Samples</th><th>Updated</th><th>Parser Spec</th></tr></thead><tbody>' +
+      fmts.map(function (f) {
+        var key = String(f.id);
+        var open = Boolean(grState.expandedFormats[key]);
+        return '<tr><td><strong>' + escHtml(f.bank_name || 'Unnamed Format') + '</strong>' + (f.sample_file ? '<div style="font-size:12px;color:var(--light);">' + escHtml(f.sample_file) + '</div>' : '') + '</td>' +
+          '<td><code>' + escHtml(f.fingerprint) + '</code></td>' +
+          '<td><span class="badge ' + (f.verified ? 'badge-blue' : 'badge-amber') + '">' + (f.verified ? 'Verified' : 'Pending') + '</span></td>' +
+          '<td class="num" style="text-align:right;">' + Number(f.sample_count || 0) + '</td>' +
+          '<td class="num" style="white-space:nowrap;color:var(--muted);">' + escHtml(fmtDate(f.updated_at)) + '</td>' +
+          '<td><button type="button" class="btn btn-outline btn-sm" onclick="toggleGlobalFormatJson(\'' + escHtml(key) + '\')">' + (open ? 'Hide JSON' : 'Inspect JSON') + '</button></td></tr>' +
+          (open ? '<tr><td colspan="6" style="background:var(--bg-mist);"><pre class="zeb-json-pre">' + escHtml(JSON.stringify(f.parser_spec || {}, null, 2)) + '</pre></td></tr>' : '');
+      }).join('') + '</tbody></table>';
+  };
+
+  /* ---------- 4. PORTAL ASSISTANT CHAT DRAWER ---------- */
+  var chatState = { open: false, conversations: [], activeConvId: null, messages: [], sending: false };
+  var CHAT_STARTERS = [
+    'Summarize what needs review',
+    'Show top uncategorized vendors',
+    'Check my billing summary',
+    'List my active vendor rules'
+  ];
+
+  function renderPortalChatMessages() {
+    var box = document.getElementById('zeb-chat-messages');
+    if (!box) return;
+    if (!chatState.messages.length) {
+      box.innerHTML = '<div style="margin:auto 0;">' +
+        '<h3 style="font-size:15.5px;margin-bottom:6px;">Ask about your books or rules</h3>' +
+        '<p style="margin:0;font-size:13px;color:var(--muted);">Threads persist automatically to your account.</p>' +
+        '<div class="zeb-chat-starters">' +
+          CHAT_STARTERS.map(function (p) {
+            return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(p).replace(/'/g, '&#39;') + '\')">' + escHtml(p) + '</button>';
+          }).join('') +
+        '</div></div>';
+      return;
+    }
+    box.innerHTML = chatState.messages.map(function (m) {
+      var cls = m.role === 'user' ? 'zeb-chat-msg zeb-chat-msg-user' : 'zeb-chat-msg zeb-chat-msg-asst';
+      return '<div class="' + cls + '">' + escHtml(m.content) + '</div>';
+    }).join('') + (chatState.sending ? '<div class="zeb-chat-msg zeb-chat-msg-asst" style="opacity:0.7;">Thinking…</div>' : '');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.togglePortalChat = function (forceOpen) {
+    var drawer = document.getElementById('zeb-chat-drawer');
+    var fab = document.getElementById('zeb-chat-fab');
+    if (!drawer) return;
+    chatState.open = typeof forceOpen === 'boolean' ? forceOpen : !chatState.open;
+    drawer.classList.toggle('closed', !chatState.open);
+    drawer.setAttribute('aria-hidden', chatState.open ? 'false' : 'true');
+    if (fab) fab.classList.toggle('hidden', chatState.open);
+    if (chatState.open) {
+      var badge = document.getElementById('zeb-chat-job-badge');
+      var curJob = (typeof jobsList !== 'undefined' && Array.isArray(jobsList)) ? jobsList.find(function (j) { return j.id === currentJobId; }) : null;
+      if (badge) badge.textContent = curJob ? ('TY ' + curJob.tax_year) : 'Active Job';
+      renderPortalChatMessages();
+      window.refreshPortalChatThreads();
+    }
+  };
+
+  window.openPortalChatWithPrompt = function (text, autoSend) {
+    window.togglePortalChat(true);
+    if (autoSend) {
+      window.sendPortalChatText(text);
+    } else {
+      var inp = document.getElementById('zeb-chat-input');
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    }
+  };
+
+  window.refreshPortalChatThreads = async function () {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    try {
+      var qs = (typeof currentJobId !== 'undefined' && currentJobId) ? ('?job_id=' + encodeURIComponent(currentJobId)) : '';
+      var res = await apiFetch('/api/chat/conversations' + qs);
+      if (!res || !res.ok) return;
+      var data = await res.json();
+      chatState.conversations = data.conversations || [];
+      var sel = document.getElementById('zeb-chat-thread-select');
+      if (sel) {
+        sel.innerHTML = '<option value="">New conversation…</option>' +
+          chatState.conversations.map(function (c) {
+            return '<option value="' + escHtml(c.id) + '">' + escHtml(c.title || ('Thread ' + String(c.id).slice(0, 8))) + '</option>';
+          }).join('');
+        sel.value = chatState.activeConvId || '';
+      }
+    } catch (_) {}
+  };
+
+  window.startNewPortalChatThread = function () {
+    chatState.activeConvId = null;
+    chatState.messages = [];
+    var sel = document.getElementById('zeb-chat-thread-select');
+    if (sel) sel.value = '';
+    renderPortalChatMessages();
+  };
+
+  window.onSelectPortalChatThread = async function (convId) {
+    if (!convId) { window.startNewPortalChatThread(); return; }
+    var errEl = document.getElementById('zeb-chat-error');
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      var res = await apiFetch('/api/chat/conversations/' + encodeURIComponent(convId));
+      if (!res || !res.ok) throw new Error('Could not load conversation.');
+      var data = await res.json();
+      chatState.activeConvId = data.conversation.id;
+      chatState.messages = (data.messages || []).map(function (m) { return { role: m.role, content: m.content }; });
+      renderPortalChatMessages();
+    } catch (e) {
+      if (errEl) { errEl.textContent = e.message || 'Unable to load thread.'; errEl.classList.remove('hidden'); }
+    }
+  };
+
+  window.sendPortalChatText = async function (text) {
+    var trimmed = String(text || '').trim();
+    if (!trimmed || chatState.sending) return;
+    var errEl = document.getElementById('zeb-chat-error');
+    var btn = document.getElementById('zeb-chat-send-btn');
+    if (errEl) errEl.classList.add('hidden');
+    chatState.sending = true;
+    if (btn) btn.disabled = true;
+    chatState.messages.push({ role: 'user', content: trimmed });
+    renderPortalChatMessages();
+    try {
+      var res = await apiFetch('/api/chat/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: trimmed,
+          conversation_id: chatState.activeConvId,
+          job_id: (typeof currentJobId !== 'undefined' ? currentJobId : null)
+        })
+      });
+      if (!res || !res.ok) {
+        var msg = 'Unable to send message (' + (res ? res.status : '') + ')';
+        try { var ej = await res.json(); if (ej && ej.detail) msg = ej.detail; } catch (_) {}
+        throw new Error(msg);
+      }
+      var data = await res.json();
+      chatState.activeConvId = data.conversation_id;
+      chatState.messages.push({ role: 'assistant', content: data.reply || '' });
+      var note = document.getElementById('zeb-chat-usage-note');
+      if (note && data.usage) {
+        var cr = data.usage.cache_read_tokens || 0;
+        note.textContent = cr > 0 ? ('Persisted thread · ' + cr.toLocaleString() + ' cached tokens') : 'Persisted thread';
+      }
+      window.refreshPortalChatThreads();
+    } catch (e) {
+      chatState.messages.pop();
+      if (errEl) { errEl.textContent = e.message || 'Unable to send message.'; errEl.classList.remove('hidden'); }
+    } finally {
+      chatState.sending = false;
+      if (btn) btn.disabled = false;
+      renderPortalChatMessages();
+    }
+  };
+
+  window.submitPortalChatForm = function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('zeb-chat-input');
+    if (!inp) return;
+    var txt = inp.value;
+    inp.value = '';
+    window.sendPortalChatText(txt);
+  };
+
+  window.handlePortalChatKeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      window.submitPortalChatForm(e);
+    }
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && chatState.open) {
+      window.togglePortalChat(false);
+    }
+  });
 })();
 </script>
 
