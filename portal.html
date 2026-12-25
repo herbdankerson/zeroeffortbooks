@@ -634,6 +634,97 @@
     .alert-blue { background: var(--blue-tint); color: var(--navy); border: 1px solid #BFDBFE; }
 
     /* Collapsible Portal Assistant Drawer */
+    /* Inline Review Notes Queue (strictly #1D5BFF / #0B1B34 / #FFFFFF + neutral slate) */
+    .zeb-notes-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-left: 6px;
+    }
+    .vendor-note-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vendor-note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .vendor-note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-tint);
+      border: 1px solid #BFDBFE;
+      color: var(--navy);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+    .vendor-note-chip-del {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .vendor-note-chip-del:hover { color: var(--red); }
+    .vendor-note-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .vendor-note-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #FFFFFF;
+    }
+    .vendor-note-input:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+      border-color: var(--blue);
+    }
+    .txn-note-inline {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .txn-note-form {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .txn-note-form input {
+      flex: 1;
+      min-width: 150px;
+      padding: 4px 7px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 12px;
+    }
     .zeb-chat-drawer {
       position: fixed;
       top: 0;
@@ -824,7 +915,7 @@
         <strong id="sidebar-name">Client</strong>
         <span id="sidebar-email">client@example.com</span>
       </div>
-      <button type="button" class="btn btn-blue btn-sm btn-full" style="margin-bottom:8px;" onclick="togglePortalChat()">Portal Assistant</button>
+      <button type="button" id="zeb-side-chat-btn" class="btn btn-blue btn-sm btn-full" style="margin-bottom:8px;" onclick="togglePortalChat()">Portal Assistant <span id="zeb-side-notes-badge" class="zeb-notes-pill hidden">0</span></button>
       <button type="button" class="btn btn-outline btn-sm btn-full" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);" onclick="signOut()">Sign Out</button>
     </div>
   </aside>
@@ -954,38 +1045,6 @@
 
     <!-- NEEDS REVIEW TAB -->
     <div id="panel-review" class="stack hidden">
-      <div class="card" id="zeb-cluster-review-card">
-        <div class="section-head">
-          <div>
-            <h2>Quick Cluster Review</h2>
-            <div style="font-size:13px;color:var(--muted);">Approve repeated vendors in one tap to save a rule immediately (0 LLM tokens). Use Ask / Split only for custom conditions.</div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadClusterReviewCards()">Refresh Clusters</button>
-        </div>
-
-        <div class="zeb-cluster-progress" aria-label="Review queue progress">
-          <div class="zeb-cluster-progress-stats">
-            <div><span id="cr-clusters-remaining" class="zeb-cluster-stat-num num">0</span><span class="zeb-cluster-stat-label">clusters remaining</span></div>
-            <div class="zeb-cluster-stat-divider" aria-hidden="true"></div>
-            <div><span id="cr-rows-remaining" class="zeb-cluster-stat-num num">0</span><span class="zeb-cluster-stat-label">review rows left</span></div>
-            <span id="cr-cleared-badge" class="badge badge-blue num hidden">0 cleared this session</span>
-          </div>
-          <div class="zeb-progress-track" role="progressbar" aria-label="Cluster review progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="cr-progress-bar-wrap">
-            <div id="cr-progress-fill" class="zeb-progress-fill" style="width:0%;"></div>
-          </div>
-        </div>
-
-        <div id="cr-confirm-banner" class="alert alert-blue hidden" role="status" aria-live="polite"></div>
-        <div id="cr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
-
-        <div class="zeb-audit-toolbar">
-          <input id="cr-search-input" type="search" class="zeb-audit-input" placeholder="Filter vendor clusters or sample descriptions…" aria-label="Filter vendor clusters" autocomplete="off" oninput="renderClusterReviewCards()">
-          <span id="cr-count-pill" class="badge badge-slate num" style="margin-left:auto;">0 loaded</span>
-        </div>
-
-        <div id="cr-cards-grid" class="zeb-cluster-grid">
-          <div style="font-size:13.5px;color:var(--muted);">Loading review clusters…</div>
-        </div>
       </div>
 
       <div class="card" id="ux-review-report-card">
@@ -1602,7 +1661,8 @@
 
   <!-- FLOATING ASSISTANT LAUNCHER & COLLAPSIBLE PORTAL ASSISTANT CHAT DRAWER -->
   <button type="button" id="zeb-chat-fab" class="btn btn-blue zeb-chat-fab" onclick="togglePortalChat(true)" aria-label="Open Portal Assistant">
-    Portal Assistant
+    <span>Portal Assistant</span>
+    <span id="zeb-fab-notes-badge" class="zeb-notes-pill hidden">0 notes</span>
   </button>
 
   <section id="zeb-chat-drawer" class="zeb-chat-drawer closed" aria-label="ZeroEffortBooks Portal Assistant" aria-hidden="true">
@@ -1613,6 +1673,7 @@
           <span id="zeb-chat-job-badge" class="badge badge-blue">Active Job</span>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-blue btn-sm hidden" onclick="sendPortalChatText('Read my notes')">Read notes</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="startNewPortalChatThread()">New</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant">Close</button>
         </div>
@@ -2859,7 +2920,7 @@
     });
     const callout = document.getElementById('plan-upgrade-callout');
     if (callout && active) {
-      callout.innerHTML = `<span style="color:#0F766E;font-weight:600;">Your ${escHtml(tierLabel)} is active. Statements dated within your coverage window can be uploaded, reviewed, and exported.</span>`;
+      callout.innerHTML = `<span style="color:#1D5BFF;font-weight:600;">Your ${escHtml(tierLabel)} is active. Statements dated within your coverage window can be uploaded, reviewed, and exported.</span>`;
     }
   }
 
@@ -2963,6 +3024,7 @@
         <td style="min-width:210px;vertical-align:top;">
           <input id="ocr-date-${escHtml(t.id)}" type="date" value="${escHtml(String(t.txn_date||'').slice(0,10))}" style="padding:4px 6px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;margin-bottom:4px;">
           <input id="ocr-desc-${escHtml(t.id)}" type="text" value="${escHtml(t.description||'')}" style="width:100%;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;">
+          ${typeof renderTxnRowNoteBlock === 'function' ? renderTxnRowNoteBlock(t.id, t.vendor_norm || '') : ''}
         </td>
         <td style="vertical-align:top;white-space:nowrap;">
           <input id="ocr-amt-${escHtml(t.id)}" type="number" step="0.01" value="${amtVal}" style="width:100px;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;font-family:var(--mono,monospace);">
@@ -2975,6 +3037,7 @@
           <div style="display:flex;flex-direction:column;gap:5px;">
             <button type="button" class="btn btn-blue btn-sm" onclick="saveOcrReview('${escHtml(t.id)}','approved')">Approve</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="saveOcrReview('${escHtml(t.id)}','flagged')">Flag</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleTxnNoteInput('${escHtml(t.id)}')">+ Note</button>
           </div>
         </td>
       </tr>`;
@@ -3152,7 +3215,7 @@
     if (tab === 'review' && typeof loadStructuredReviewReport === 'function') loadStructuredReviewReport();
     if (tab === 'vendors' && typeof loadVendorsDirectory === 'function') loadVendorsDirectory();
     if (tab === 'mcp' && typeof loadMcpTab === 'function') loadMcpTab();
-    if (tab === 'review' && typeof loadClusterReviewCards === 'function') loadClusterReviewCards();
+    if (tab === 'review' && typeof loadMyReviewNotes === 'function') loadMyReviewNotes();
     if (tab === 'my-rules' && typeof loadMyRulesAudit === 'function') loadMyRulesAudit();
     if (tab === 'global-rules' && typeof loadOwnerGlobalRules === 'function') loadOwnerGlobalRules();
   }
@@ -3723,7 +3786,7 @@
       const flags = [];
       if (r.is_duplicate) flags.push(`DUPLICATE: ${r.duplicate_reason || 'flagged'}`);
       if (r.matched_transaction_id) flags.push('MATCHED TO STATEMENT');
-      row.style.color = r.is_duplicate ? '#B45309' : '#0F766E';
+      row.style.color = r.is_duplicate ? '#B45309' : '#1D5BFF';
       row.textContent = `${file.name} → ${r.merchant || 'Receipt'} ${r.total_cents ? fmtMoney(r.total_cents) : ''} (${Math.round((r.normalized_bytes||0)/1024)} KB PNG${savedKb > 0 ? `, saved ${savedKb} KB` : ''})${flags.length ? ' — ' + flags.join(' · ') : ''}`;
       await loadReceipts();
     } catch (err) {
@@ -4237,7 +4300,7 @@
                 if (!res.ok) throw new Error(out.detail || 'Drive import failed.');
                 const okCount = (out.imported || []).length;
                 const errCount = (out.errors || []).length;
-                row.style.color = errCount ? '#B45309' : '#0F766E';
+                row.style.color = errCount ? '#B45309' : '#1D5BFF';
                 row.textContent = `Google Drive: imported ${okCount} file(s)${errCount ? `, ${errCount} skipped` : ''}.`;
                 await loadPendingApprovals();
                 if (typeof loadJob === 'function' && currentJobId) await loadJob();
@@ -4305,7 +4368,7 @@
             if (!res.ok) throw new Error(out.detail || 'Dropbox import failed.');
             const okCount = (out.imported || []).length;
             const errCount = (out.errors || []).length;
-            row.style.color = errCount ? '#B45309' : '#0F766E';
+            row.style.color = errCount ? '#B45309' : '#1D5BFF';
             row.textContent = `Dropbox: imported ${okCount} file(s)${errCount ? `, ${errCount} skipped` : ''}.`;
             await loadPendingApprovals();
             if (typeof loadJob === 'function' && currentJobId) await loadJob();
@@ -4825,6 +4888,7 @@
   }
 
   async function loadVendorGroups() {
+    if (typeof window.loadMyReviewNotes === 'function' && !window._zebNotesState.loaded) window.loadMyReviewNotes(false);
     if (demoMode || !currentJobId) return;
     try {
       const res = await apiFetch(`/api/jobs/${currentJobId}/vendors?only_review=${onlyReview ? 'true' : 'false'}`);
@@ -4866,7 +4930,11 @@
     }
     const totalTxns = groups.reduce((s, g) => s + Number(g.txn_count || 0), 0);
     if (sumEl) {
-      sumEl.textContent = `${groups.length} vendor cluster(s) covering ${totalTxns} transaction(s) — apply a rule once to categorize & approve the whole group.`;
+      const openN = (window._zebNotesState && window._zebNotesState.openCount) || 0;
+      const noteAction = openN > 0
+        ? ` &nbsp;&middot;&nbsp; <button type="button" class="btn btn-outline btn-sm" style="padding:2px 9px;font-size:12px;" onclick="openPortalChatWithPrompt('Read my notes', true)">${openN} note${openN === 1 ? '' : 's'} queued &mdash; Read with Assistant</button>`
+        : '';
+      sumEl.innerHTML = `${groups.length} vendor cluster(s) covering ${totalTxns} transaction(s) &mdash; apply a rule or leave a note for the assistant.${noteAction}`;
     }
     if (!groups.length) {
       box.innerHTML = '<div style="color:var(--muted);font-size:13.5px;padding:14px;">No vendor clusters match the current filter.</div>';
@@ -4892,7 +4960,7 @@
       const statusBadge = g.pending_count === 0
         ? `<span class="badge badge-teal">All ${g.approved_count} Approved</span>`
         : `<span class="badge" style="background:#FEF3C7;color:#92400E;">${g.pending_count} Pending / ${g.approved_count} Approved</span>`;
-      const netColor = Number(g.net_total_cents || 0) >= 0 ? '#0F766E' : '#1E293B';
+      const netColor = Number(g.net_total_cents || 0) >= 0 ? '#1D5BFF' : '#1E293B';
       const cropId = `vgroup-crop-${idx}`;
       const cropBtn = g.sample_crop_available && g.sample_txn_id
         ? `<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
@@ -4937,6 +5005,7 @@
           </span>
           <button type="button" class="btn btn-blue btn-sm" onclick="applyVendorClusterRule(${idx}, '${escHtml(g.vendor_norm.replace(/'/g, "\\'"))}')">Apply &amp; Approve</button>
         </div>
+        ${typeof renderVendorCardNoteBar === 'function' ? renderVendorCardNoteBar(idx, g.vendor_norm) : ''}
       </div>`;
     }).join('');
 
@@ -5386,221 +5455,197 @@
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
   }
 
-  /* ---------- 1. QUICK CLUSTER REVIEW CARDS ---------- */
-  var crState = {
-    clusters: [],
-    clustersRemaining: 0,
-    rowsRemaining: 0,
-    initialClusters: 0,
-    clearedSession: 0,
-    savingVendor: null
+  /* ---------- 1. UNIFIED REVIEW NOTES QUEUE (VENDOR CARDS & ROWS) ---------- */
+  window._zebNotesState = { notes: [], openCount: 0, loaded: false };
+
+  function updateNotesBadges() {
+    var count = window._zebNotesState.openCount || 0;
+    var fabBadge = document.getElementById('zeb-fab-notes-badge');
+    var sideBadge = document.getElementById('zeb-side-notes-badge');
+    var headBtn = document.getElementById('zeb-chat-read-notes-btn');
+    if (fabBadge) {
+      fabBadge.textContent = count + (count === 1 ? ' note' : ' notes');
+      fabBadge.classList.toggle('hidden', count === 0);
+    }
+    if (sideBadge) {
+      sideBadge.textContent = String(count);
+      sideBadge.classList.toggle('hidden', count === 0);
+    }
+    if (headBtn) {
+      headBtn.textContent = 'Read notes (' + count + ')';
+      headBtn.classList.toggle('hidden', count === 0);
+    }
+  }
+
+  window.renderVendorCardNoteBar = function (idx, vendorNorm) {
+    var vn = String(vendorNorm || '').trim().toLowerCase();
+    var vNotes = (window._zebNotesState.notes || []).filter(function (n) {
+      return n.status === 'open' && n.scope_type === 'vendor' && String(n.vendor_norm || '').trim().toLowerCase() === vn;
+    });
+    var chips = vNotes.length
+      ? '<div class="vendor-note-chips">' + vNotes.map(function (n) {
+          return '<span class="vendor-note-chip">' +
+            '<span><strong>Note:</strong> ' + escHtml(n.note_text) + '</span>' +
+            '<button type="button" class="vendor-note-chip-del" aria-label="Delete note" title="Delete note" onclick="deleteReviewNote(\'' + escHtml(n.id) + '\')">&times;</button>' +
+          '</span>';
+        }).join('') + '</div>'
+      : '';
+    var safeVn = encodeURIComponent(String(vendorNorm || ''));
+    return '<div class="vendor-note-bar">' +
+      chips +
+      '<div class="vendor-note-form">' +
+        '<input type="text" id="vg-note-input-' + idx + '" class="vendor-note-input" placeholder="Leave a note for the assistant (e.g. split Sarasota vs travel, personal after June)…" aria-label="Note for ' + escHtml(vendorNorm || 'vendor') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'));}">' +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="saveVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'))">Add Note</button>' +
+      '</div>' +
+    '</div>';
   };
 
-  var CR_FALLBACK_CATS = ['Supplies', 'Office Expenses', 'Meals', 'Travel', 'Personal / Non-Business'];
-
-  function crExtractSamples(c) {
-    var raw = c.sample_descriptions || c.samples || [];
-    return raw.slice(0, 2).map(function (it) {
-      if (typeof it === 'string') return it.trim();
-      var d = (it && it.description ? String(it.description) : '').trim();
-      if (!d) return '';
-      return it.amount_cents != null ? d + ' (' + fmtMoney(it.amount_cents) + ')' : d;
-    }).filter(Boolean);
-  }
-
-  function crBuildCategoryOptions(c) {
-    var raw = c.suggested_categories || c.category_options || [];
-    var topHint = (c.suggested_category || c.top_hint || '').trim() || null;
-    var norm = [];
-    raw.forEach(function (entry) {
-      if (typeof entry === 'string') {
-        var s = entry.trim();
-        if (s && norm.indexOf(s) === -1) norm.push(s);
-      } else if (entry && typeof entry === 'object') {
-        var cat = (entry.category || '').trim();
-        if (entry.is_top_hint && cat && !topHint) topHint = cat;
-        if (cat && norm.indexOf(cat) === -1) norm.push(cat);
-      }
+  window.renderTxnRowNoteBlock = function (txnId, vendorNorm) {
+    var tid = String(txnId || '');
+    var tNotes = (window._zebNotesState.notes || []).filter(function (n) {
+      return n.status === 'open' && n.scope_type === 'transaction' && String(n.transaction_id || '') === tid;
     });
-    if (!topHint && norm.length) topHint = norm[0];
-    var ordered = [];
-    if (topHint) ordered.push(topHint);
-    norm.forEach(function (x) { if (ordered.indexOf(x) === -1) ordered.push(x); });
-    CR_FALLBACK_CATS.forEach(function (fb) {
-      if (ordered.length < 5 && ordered.indexOf(fb) === -1) ordered.push(fb);
-    });
-    return { topHint: topHint, options: ordered.slice(0, 5) };
-  }
+    var chips = tNotes.length
+      ? '<div class="vendor-note-chips">' + tNotes.map(function (n) {
+          return '<span class="vendor-note-chip">' +
+            '<span><strong>Note:</strong> ' + escHtml(n.note_text) + '</span>' +
+            '<button type="button" class="vendor-note-chip-del" aria-label="Delete note" title="Delete note" onclick="deleteReviewNote(\'' + escHtml(n.id) + '\')">&times;</button>' +
+          '</span>';
+        }).join('') + '</div>'
+      : '';
+    var safeVn = encodeURIComponent(String(vendorNorm || ''));
+    return '<div class="txn-note-inline">' +
+      chips +
+      '<div id="txn-note-form-' + escHtml(tid) + '" class="txn-note-form hidden">' +
+        '<input type="text" id="txn-note-input-' + escHtml(tid) + '" placeholder="Note for this transaction…" aria-label="Transaction note" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'));}">' +
+        '<button type="button" class="btn btn-blue btn-sm" style="padding:4px 9px;font-size:11.5px;" onclick="saveTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'))">Save</button>' +
+      '</div>' +
+    '</div>';
+  };
 
-  function crUpdateProgressUI() {
-    var cEl = document.getElementById('cr-clusters-remaining');
-    var rEl = document.getElementById('cr-rows-remaining');
-    var bEl = document.getElementById('cr-cleared-badge');
-    var fEl = document.getElementById('cr-progress-fill');
-    var wEl = document.getElementById('cr-progress-bar-wrap');
-    if (cEl) cEl.textContent = Number(crState.clustersRemaining || 0).toLocaleString();
-    if (rEl) rEl.textContent = Number(crState.rowsRemaining || 0).toLocaleString();
-    if (bEl) {
-      if (crState.clearedSession > 0) {
-        bEl.textContent = crState.clearedSession.toLocaleString() + ' cleared this session';
-        bEl.classList.remove('hidden');
-      } else {
-        bEl.classList.add('hidden');
-      }
+  window.toggleTxnNoteInput = function (txnId) {
+    var wrap = document.getElementById('txn-note-form-' + txnId);
+    if (!wrap) return;
+    wrap.classList.toggle('hidden');
+    if (!wrap.classList.contains('hidden')) {
+      var inp = document.getElementById('txn-note-input-' + txnId);
+      if (inp) inp.focus();
     }
-    var pct = crState.initialClusters > 0
-      ? Math.min(100, Math.round(((crState.initialClusters - crState.clustersRemaining) / crState.initialClusters) * 100))
-      : 0;
-    if (fEl) fEl.style.width = pct + '%';
-    if (wEl) wEl.setAttribute('aria-valuenow', String(pct));
-  }
+  };
 
-  window.renderClusterReviewCards = function () {
-    crUpdateProgressUI();
-    var grid = document.getElementById('cr-cards-grid');
-    var pill = document.getElementById('cr-count-pill');
-    if (!grid) return;
-    var q = (document.getElementById('cr-search-input')?.value || '').trim().toLowerCase();
-    var filtered = crState.clusters.filter(function (c) {
-      if (!q) return true;
-      var v = (c.vendor_norm || c.vendor || '').toLowerCase();
-      var s = crExtractSamples(c).join(' ').toLowerCase();
-      var h = (c.suggested_category || c.top_hint || '').toLowerCase();
-      return v.indexOf(q) !== -1 || s.indexOf(q) !== -1 || h.indexOf(q) !== -1;
-    });
-    if (pill) pill.textContent = 'Showing ' + filtered.length + ' of ' + crState.clusters.length + ' loaded';
+  window.loadMyReviewNotes = async function (rerenderCards) {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    try {
+      var qs = (typeof currentJobId !== 'undefined' && currentJobId)
+        ? ('?job_id=' + encodeURIComponent(currentJobId) + '&status=open')
+        : '?status=open';
+      var res = await apiFetch('/api/notes/my' + qs);
+      if (!res || !res.ok) return;
+      var data = await res.json();
+      window._zebNotesState.notes = data.notes || [];
+      window._zebNotesState.openCount = Number(data.open_count || 0);
+      window._zebNotesState.loaded = true;
+      updateNotesBadges();
+      if (rerenderCards !== false) {
+        if (typeof renderVendorGroups === 'function' && document.getElementById('vendor-groups-container')) {
+          renderVendorGroups();
+        }
+        if (typeof renderTransactions === 'function' && document.getElementById('txns-tbody') && !document.getElementById('rows-table-wrap')?.classList.contains('hidden')) {
+          renderTransactions();
+        }
+      }
+      if (chatState && chatState.open && !chatState.messages.length) {
+        renderPortalChatMessages();
+      }
+    } catch (_) {}
+  };
 
-    if (!filtered.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border-strong);border-radius:10px;">' +
-        (crState.clusters.length === 0 ? 'All review clusters cleared for this view.' : 'No clusters match your filter.') +
-        '</div>';
+  window.saveVendorReviewNote = async function (idx, vendorNorm) {
+    var inp = document.getElementById('vg-note-input-' + idx);
+    if (!inp) return;
+    var text = (inp.value || '').trim();
+    if (!text) { inp.focus(); return; }
+    if (typeof demoMode !== 'undefined' && demoMode) {
+      if (typeof toast === 'function') toast('Sign in to save live notes to your assistant queue.');
       return;
     }
-
-    grid.innerHTML = filtered.map(function (c, idx) {
-      var vendor = (c.vendor_norm || c.vendor || 'Unknown Vendor').trim();
-      var samples = crExtractSamples(c);
-      var built = crBuildCategoryOptions(c);
-      var start = fmtDate(c.date_min || c.first_date);
-      var end = fmtDate(c.date_max || c.last_date);
-      var range = (start !== '—' && end !== '—' && start !== end) ? (start + ' – ' + end) : (start !== '—' ? start : end);
-      var saving = crState.savingVendor === vendor;
-      var btns = built.options.map(function (cat) {
-        var isTop = Boolean(built.topHint && cat === built.topHint);
-        return '<button type="button" class="btn ' + (isTop ? 'btn-blue' : 'btn-outline') + ' btn-sm" ' +
-          (crState.savingVendor ? 'disabled ' : '') +
-          'onclick="assignClusterRule(' + idx + ', \'' + escHtml(cat).replace(/'/g, '&#39;') + '\')">' +
-          (saving && isTop ? 'Saving…' : escHtml(cat)) +
-          '</button>';
-      }).join('');
-      var sampleHtml = samples.length
-        ? '<ul class="zeb-cluster-samples" aria-label="Sample descriptions">' +
-            samples.map(function (s) { return '<li>' + escHtml(s) + '</li>'; }).join('') +
-          '</ul>'
-        : '';
-      return '<article class="zeb-cluster-card">' +
-        '<div class="zeb-cluster-card-head">' +
-          '<div style="min-width:0;">' +
-            '<h3 class="zeb-cluster-vendor">' + escHtml(vendor) + '</h3>' +
-            '<div class="zeb-cluster-meta">' +
-              '<span class="badge badge-slate num">' + Number(c.txn_count || 0).toLocaleString() + (Number(c.txn_count) === 1 ? ' txn' : ' txns') + '</span>' +
-              '<span class="zeb-cluster-dates">' + escHtml(range) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="zeb-cluster-amount">' + escHtml(fmtMoney(c.total_cents || 0)) + '</div>' +
-        '</div>' +
-        sampleHtml +
-        '<div class="zeb-cluster-btn-row">' + btns + '</div>' +
-        '<button type="button" class="zeb-cluster-ask-btn" onclick="askSplitClusterVendor(' + idx + ')">Ask / Split…</button>' +
-      '</article>';
-    }).join('');
-
-    window._crLastFiltered = filtered;
-  };
-
-  window.loadClusterReviewCards = async function () {
-    if (typeof demoMode !== 'undefined' && demoMode) return;
-    var errEl = document.getElementById('cr-error-banner');
-    if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+    inp.disabled = true;
     try {
-      var qs = '?limit=25' + (typeof currentJobId !== 'undefined' && currentJobId ? '&job_id=' + encodeURIComponent(currentJobId) : '');
-      var res = await apiFetch('/api/review/clusters' + qs);
-      if (!res || !res.ok) {
-        var msg = 'Review clusters unavailable (' + (res ? res.status : 'network') + ')';
-        try { var ej = await res.json(); if (ej && ej.detail) msg = ej.detail; } catch (_) {}
-        if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
-        return;
-      }
-      var data = await res.json();
-      var list = data.clusters || [];
-      var remC = data.clusters_remaining != null ? data.clusters_remaining : (data.total_clusters != null ? data.total_clusters : list.length);
-      var remR = data.review_rows_remaining != null ? data.review_rows_remaining : (data.total_review_rows != null ? data.total_review_rows : list.reduce(function (a, b) { return a + Number(b.txn_count || 0); }, 0));
-      crState.clusters = list;
-      crState.clustersRemaining = remC;
-      crState.rowsRemaining = remR;
-      if (crState.initialClusters === 0 || remC > crState.initialClusters) crState.initialClusters = remC;
-      window.renderClusterReviewCards();
-    } catch (e) {
-      if (errEl) { errEl.textContent = 'Could not load review clusters.'; errEl.classList.remove('hidden'); }
-    }
-  };
-
-  window.assignClusterRule = async function (idx, category) {
-    var list = window._crLastFiltered || crState.clusters;
-    var c = list[idx];
-    if (!c || crState.savingVendor) return;
-    var vendor = (c.vendor_norm || c.vendor || '').trim();
-    var confEl = document.getElementById('cr-confirm-banner');
-    var errEl = document.getElementById('cr-error-banner');
-    if (errEl) errEl.classList.add('hidden');
-    crState.savingVendor = vendor;
-    window.renderClusterReviewCards();
-    try {
-      var res = await apiFetch('/api/rules/my', {
+      var res = await apiFetch('/api/notes/my', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          vendor_norm: vendor,
-          schedule_c_category: category,
-          category: category,
-          scope_type: 'all',
-          apply_all_accounts: true,
-          apply_now: true,
-          job_id: (typeof currentJobId !== 'undefined' ? currentJobId : null)
+          job_id: (typeof currentJobId !== 'undefined' ? currentJobId : null),
+          scope_type: 'vendor',
+          vendor_norm: vendorNorm,
+          note_text: text
         })
       });
       if (!res || !res.ok) {
-        var msg = 'Failed to save rule.';
-        try { var ej = await res.json(); if (ej && ej.detail) msg = ej.detail; } catch (_) {}
-        throw new Error(msg);
+        if (typeof toast === 'function') toast('Could not save note.');
+        return;
       }
-      var body = await res.json();
-      var cleared = body.rows_cleared ?? body.updated_rows ?? body.matched_rows ?? body.applied_count ?? Number(c.txn_count || 0);
-      crState.clusters = crState.clusters.filter(function (item) { return (item.vendor_norm || item.vendor) !== vendor; });
-      crState.clustersRemaining = Math.max(0, crState.clustersRemaining - 1);
-      crState.rowsRemaining = Math.max(0, crState.rowsRemaining - cleared);
-      crState.clearedSession += cleared;
-      if (confEl) {
-        confEl.innerHTML = 'Saved rule for <strong>' + escHtml(vendor) + '</strong> &rarr; <strong>' + escHtml(category) + '</strong> — <span class="num">' + Number(cleared).toLocaleString() + (Number(cleared) === 1 ? ' row' : ' rows') + ' cleared</span>.';
-        confEl.classList.remove('hidden');
-      }
-      var badge = document.getElementById('nav-review-badge');
-      if (badge) badge.textContent = String(crState.rowsRemaining);
-    } catch (err) {
-      if (errEl) { errEl.textContent = err.message || 'Could not save rule.'; errEl.classList.remove('hidden'); }
+      var data = await res.json();
+      if (data.note) window._zebNotesState.notes.push(data.note);
+      window._zebNotesState.openCount = Number(data.open_count || window._zebNotesState.notes.length);
+      updateNotesBadges();
+      if (typeof toast === 'function') toast('Note queued for assistant (' + window._zebNotesState.openCount + ' waiting).');
+      if (typeof renderVendorGroups === 'function') renderVendorGroups();
     } finally {
-      crState.savingVendor = null;
-      window.renderClusterReviewCards();
+      inp.disabled = false;
     }
   };
 
-  window.askSplitClusterVendor = function (idx) {
-    var list = window._crLastFiltered || crState.clusters;
-    var c = list[idx];
-    if (!c) return;
-    var vendor = (c.vendor_norm || c.vendor || '').trim();
-    var draft = 'For vendor "' + vendor + '" (' + Number(c.txn_count || 0) + ' txns, ' + fmtMoney(c.total_cents || 0) + '): ';
-    window.openPortalChatWithPrompt(draft, false);
+  window.saveTxnReviewNote = async function (txnId, vendorNorm) {
+    var inp = document.getElementById('txn-note-input-' + txnId);
+    if (!inp) return;
+    var text = (inp.value || '').trim();
+    if (!text) { inp.focus(); return; }
+    if (typeof demoMode !== 'undefined' && demoMode) {
+      if (typeof toast === 'function') toast('Sign in to save live notes to your assistant queue.');
+      return;
+    }
+    inp.disabled = true;
+    try {
+      var res = await apiFetch('/api/notes/my', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          job_id: (typeof currentJobId !== 'undefined' ? currentJobId : null),
+          scope_type: 'transaction',
+          transaction_id: txnId,
+          vendor_norm: vendorNorm || null,
+          note_text: text
+        })
+      });
+      if (!res || !res.ok) {
+        if (typeof toast === 'function') toast('Could not save note.');
+        return;
+      }
+      var data = await res.json();
+      if (data.note) window._zebNotesState.notes.push(data.note);
+      window._zebNotesState.openCount = Number(data.open_count || window._zebNotesState.notes.length);
+      updateNotesBadges();
+      if (typeof toast === 'function') toast('Row note queued (' + window._zebNotesState.openCount + ' waiting).');
+      if (typeof renderTransactions === 'function') renderTransactions();
+    } finally {
+      inp.disabled = false;
+    }
+  };
+
+  window.deleteReviewNote = async function (noteId) {
+    if (typeof demoMode !== 'undefined' && demoMode) return;
+    var qs = (typeof currentJobId !== 'undefined' && currentJobId) ? ('?job_id=' + encodeURIComponent(currentJobId)) : '';
+    var res = await apiFetch('/api/notes/my/' + encodeURIComponent(noteId) + qs, { method: 'DELETE' });
+    if (!res || !res.ok) return;
+    var data = await res.json();
+    window._zebNotesState.notes = (window._zebNotesState.notes || []).filter(function (n) { return n.id !== noteId; });
+    window._zebNotesState.openCount = Number(data.open_count || 0);
+    updateNotesBadges();
+    if (typeof renderVendorGroups === 'function') renderVendorGroups();
+    if (typeof renderTransactions === 'function' && !document.getElementById('rows-table-wrap')?.classList.contains('hidden')) {
+      renderTransactions();
+    }
   };
 
   /* ---------- 2. MY RULES AUDIT TAB ---------- */
@@ -5890,9 +5935,15 @@
         '<h3 style="font-size:15.5px;margin-bottom:6px;">Ask about your books or rules</h3>' +
         '<p style="margin:0;font-size:13px;color:var(--muted);">Threads persist automatically to your account.</p>' +
         '<div class="zeb-chat-starters">' +
-          CHAT_STARTERS.map(function (p) {
-            return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(p).replace(/'/g, '&#39;') + '\')">' + escHtml(p) + '</button>';
-          }).join('') +
+          (function () {
+            var nCount = (window._zebNotesState && window._zebNotesState.openCount) || 0;
+            var items = nCount > 0
+              ? [{ label: 'Read my notes (' + nCount + ' waiting)', send: 'Read my notes' }].concat(CHAT_STARTERS.map(function (p) { return { label: p, send: p }; }))
+              : [{ label: 'Read my notes', send: 'Read my notes' }].concat(CHAT_STARTERS.map(function (p) { return { label: p, send: p }; }));
+            return items.map(function (item) {
+              return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(item.send).replace(/'/g, '&#39;') + '\')">' + escHtml(item.label) + '</button>';
+            }).join('');
+          })() +
         '</div></div>';
       return;
     }
@@ -5917,6 +5968,7 @@
       if (badge) badge.textContent = curJob ? ('TY ' + curJob.tax_year) : 'Active Job';
       renderPortalChatMessages();
       window.refreshPortalChatThreads();
+      if (typeof window.loadMyReviewNotes === 'function') window.loadMyReviewNotes(true);
     }
   };
 
