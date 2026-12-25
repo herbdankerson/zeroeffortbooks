@@ -340,6 +340,15 @@
     .modal-backdrop.open { display: flex; }
     .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; box-shadow: var(--shadow-md); }
 
+        .review-progress-wrap { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .review-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--navy); font-weight: 600; }
+    .review-progress-track { width: 100%; height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .review-progress-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.25s ease; }
+    .review-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 13px; color: var(--navy); }
+    .review-filter-select { height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #FFFFFF; color: var(--navy); font-size: 12.5px; font-weight: 500; font-family: inherit; }
+    .vendor-note-form { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+    .vendor-note-form .vendor-note-input { flex: 1; min-width: 180px; }
+    .vendor-note-send-btn { white-space: nowrap; flex-shrink: 0; }
     .toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-md); z-index: 60; opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -1103,11 +1112,24 @@
               <button type="button" id="filter-review-btn" class="seg-btn is-active" onclick="setTxnFilter(true)">Needs Review</button>
               <button type="button" id="filter-all-btn" class="seg-btn" onclick="setTxnFilter(false)">All</button>
             </div>
+            <select id="review-year-filter" class="review-filter-select" aria-label="Filter by tax year" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+              <option value="">All Years</option>
+            </select>
+            <select id="review-account-filter" class="review-filter-select" aria-label="Filter by account" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+              <option value="">All Accounts</option>
+            </select>
           </div>
           <div class="review-toolbar-right">
             <button type="button" id="review-read-notes-btn" class="btn btn-outline btn-sm" onclick="openPortalChatWithPrompt('Read my notes', true)" aria-label="Read my review notes with Portal Assistant">Read My Notes</button>
             <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
           </div>
+        </div>
+        <div id="review-progress-wrap" class="review-progress-wrap hidden">
+          <div class="review-progress-top">
+            <span id="review-progress-label">0% sorted</span>
+            <span id="review-progress-sub" style="color:var(--muted);font-weight:500;"></span>
+          </div>
+          <div class="review-progress-track"><div id="review-progress-fill" class="review-progress-fill" style="width:0%;"></div></div>
         </div>
         <div id="vendor-groups-summary" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
         <div id="vendor-groups-container" class="vendor-cluster-list"></div>
@@ -2843,10 +2865,31 @@
     const rawCount = Number(job.raw_file_count || 0);
     document.getElementById('kpi-net').textContent = fmtMoney(summary.net_cents || 0);
     document.getElementById('kpi-txns').textContent = `${summary.total_txns || 0} transactions extracted`;
-    const varCents = Number(job.variance_cents || 0);
+    const acctList = Array.isArray(accounts) ? accounts : [];
+    const varAccts = acctList.filter(a => Number(a.variance_cents || 0) !== 0);
+    const varCents = acctList.length
+      ? acctList.reduce((acc, a) => acc + Math.abs(Number(a.variance_cents || 0)), 0)
+      : Math.abs(Number(job.variance_cents || 0));
     const varEl = document.getElementById('kpi-var');
     varEl.textContent = fmtMoney(varCents);
     varEl.style.color = varCents === 0 ? 'var(--teal)' : 'var(--amber)';
+    const varSubEl = document.getElementById('kpi-var-sub');
+    if (varSubEl) {
+      if (varCents === 0 && acctList.length > 0) {
+        varSubEl.textContent = `All ${acctList.length} account${acctList.length === 1 ? '' : 's'} tied out to $0.00`;
+      } else if (varAccts.length > 0) {
+        varSubEl.textContent = `${varAccts.length} of ${acctList.length} account${acctList.length === 1 ? '' : 's'} need tie-out check`;
+      } else {
+        varSubEl.textContent = 'Two-witness balance proof';
+      }
+    }
+    const acctSel = document.getElementById('review-account-filter');
+    if (acctSel) {
+      const prevA = acctSel.value;
+      const banks = [...new Set(acctList.map(a => a.bank_name).filter(Boolean))];
+      acctSel.innerHTML = '<option value="">All Accounts</option>' + banks.map(b => `<option value="${escHtml(b)}">${escHtml(b)}</option>`).join('');
+      if (banks.includes(prevA)) acctSel.value = prevA;
+    }
     document.getElementById('kpi-review').textContent = String(reviewCount);
     const badge = document.getElementById('nav-review-badge');
     badge.textContent = String(reviewCount);
@@ -2953,6 +2996,10 @@
     const callout = document.getElementById('plan-upgrade-callout');
     if (callout && active) {
       callout.innerHTML = `<span style="color:#1D5BFF;font-weight:600;">Your ${escHtml(tierLabel)} is active. Statements dated within your coverage window can be uploaded, reviewed, and exported.</span>`;
+    }
+    const onbSub = document.querySelector('#onboarding-card p');
+    if (onbSub && active) {
+      onbSub.innerHTML = `Your <strong>${escHtml(tierLabel)}</strong> workspace is active &mdash; drop bank or Cash App statements to begin.`;
     }
   }
 
@@ -4951,6 +4998,20 @@
       return;
     }
     const q = (document.getElementById('txn-search')?.value || '').trim().toLowerCase();
+    const yrSel = document.getElementById('review-year-filter');
+    if (yrSel) {
+      const prevY = yrSel.value;
+      const yrs = new Set();
+      currentVendorGroups.forEach(g => {
+        if (g.min_date && String(g.min_date).length >= 4) yrs.add(String(g.min_date).slice(0, 4));
+        if (g.max_date && String(g.max_date).length >= 4) yrs.add(String(g.max_date).slice(0, 4));
+      });
+      const sortedYrs = [...yrs].sort().reverse();
+      yrSel.innerHTML = '<option value="">All Years</option>' + sortedYrs.map(y => `<option value="${escHtml(y)}">${escHtml(y)}</option>`).join('');
+      if (sortedYrs.includes(prevY)) yrSel.value = prevY;
+    }
+    const yrFilter = (yrSel && yrSel.value) || '';
+    const acctFilter = ((document.getElementById('review-account-filter') && document.getElementById('review-account-filter').value) || '').toLowerCase();
     const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length) ? currentJobData.categories : DEFAULT_CATEGORIES;
     let groups = currentVendorGroups.slice();
     if (q) {
@@ -4960,21 +5021,69 @@
         (g.sample_description || '').toLowerCase().includes(q)
       );
     }
+    if (yrFilter) {
+      groups = groups.filter(g =>
+        (g.min_date && String(g.min_date).slice(0, 4) <= yrFilter) &&
+        (g.max_date && String(g.max_date).slice(0, 4) >= yrFilter)
+      );
+    }
+    if (acctFilter) {
+      groups = groups.filter(g => {
+        const bns = (g.bank_names || g.accounts || []).map(x => String(x || '').toLowerCase());
+        if (bns.length) return bns.some(b => b.includes(acctFilter));
+        return String(g.sample_description || '').toLowerCase().includes(acctFilter);
+      });
+    }
+
+    // Update progress bar
+    const progWrap = document.getElementById('review-progress-wrap');
+    if (progWrap && currentJobData && currentJobData.summary) {
+      const totT = Number(currentJobData.summary.total_txns || 0);
+      const revT = Number(currentJobData.summary.needs_review_count || 0);
+      if (totT > 0) {
+        const pct = Math.max(0, Math.min(100, Math.round(((totT - revT) / totT) * 100)));
+        progWrap.classList.remove('hidden');
+        document.getElementById('review-progress-label').textContent = `${pct}% sorted — ${groups.length} vendor${groups.length === 1 ? '' : 's'} shown`;
+        document.getElementById('review-progress-sub').textContent = `${totT - revT} of ${totT} transactions categorized (${revT} left)`;
+        document.getElementById('review-progress-fill').style.width = `${pct}%`;
+      } else {
+        progWrap.classList.add('hidden');
+      }
+    }
+
     const totalTxns = groups.reduce((s, g) => s + Number(g.txn_count || 0), 0);
     if (sumEl) {
       const openN = (window._zebNotesState && window._zebNotesState.openCount) || 0;
       const noteAction = openN > 0
         ? ` &nbsp;&middot;&nbsp; <button type="button" class="btn btn-outline btn-sm" style="padding:2px 9px;font-size:12px;" onclick="openPortalChatWithPrompt('Read my notes', true)">${openN} note${openN === 1 ? '' : 's'} queued &mdash; Read with Assistant</button>`
         : '';
-      sumEl.innerHTML = `${groups.length} vendor cluster(s) covering ${totalTxns} transaction(s) &mdash; apply a rule or leave a note for the assistant.${noteAction}`;
+      sumEl.innerHTML = `${groups.length} vendor cluster(s) covering ${totalTxns} transaction(s) &mdash; apply a rule or send a note directly to the assistant.${noteAction}`;
     }
     if (!groups.length) {
       box.innerHTML = '<div style="color:var(--muted);font-size:13.5px;padding:14px;">No vendor clusters match the current filter.</div>';
       return;
     }
 
+    const VENDOR_PAGE_SIZE = 20;
+    const totalPages = Math.max(1, Math.ceil(groups.length / VENDOR_PAGE_SIZE));
+    if (!window._vendorGroupPage || window._vendorGroupPage < 1) window._vendorGroupPage = 1;
+    if (window._vendorGroupPage > totalPages) window._vendorGroupPage = totalPages;
+    const pageStart = (window._vendorGroupPage - 1) * VENDOR_PAGE_SIZE;
+    const visibleGroups = groups.slice(pageStart, pageStart + VENDOR_PAGE_SIZE);
+
     const locOptions = currentVendorLocations.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('');
-    box.innerHTML = groups.map((g, idx) => {
+    const pagerHtml = totalPages > 1
+      ? `<div class="review-pager">
+           <span>Showing <strong>${pageStart + 1}&ndash;${Math.min(pageStart + VENDOR_PAGE_SIZE, groups.length)}</strong> of <strong>${groups.length}</strong> vendors</span>
+           <div style="display:flex;gap:8px;align-items:center;">
+             <button type="button" class="btn btn-outline btn-sm" ${window._vendorGroupPage <= 1 ? 'disabled' : ''} onclick="window._vendorGroupPage=Math.max(1,(window._vendorGroupPage||1)-1);renderVendorGroups();">&larr; Prev</button>
+             <span style="font-size:12.5px;font-weight:600;">Page ${window._vendorGroupPage} of ${totalPages}</span>
+             <button type="button" class="btn btn-outline btn-sm" ${window._vendorGroupPage >= totalPages ? 'disabled' : ''} onclick="window._vendorGroupPage=Math.min(${totalPages},(window._vendorGroupPage||1)+1);renderVendorGroups();">Next &rarr;</button>
+           </div>
+         </div>`
+      : '';
+    box.innerHTML = visibleGroups.map((g, localIdx) => {
+      const idx = pageStart + localIdx;
       const curCat = (g.categories && g.categories[0]) || 'Uncategorized';
       const catOpts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c =>
         `<option value="${escHtml(c)}" ${c === curCat ? 'selected' : ''}>${escHtml(c)}</option>`
@@ -5039,10 +5148,11 @@
         </div>
         ${typeof renderVendorCardNoteBar === 'function' ? renderVendorCardNoteBar(idx, g.vendor_norm) : ''}
       </div>`;
-    }).join('');
+    }).join('') + pagerHtml;
 
-    // Lazily load sample crop PNGs for visible vendor clusters (capped to first 25 for crisp speed)
-    groups.slice(0, 25).forEach((g, idx) => {
+    // Lazily load sample crop PNGs for the 20 visible vendor clusters on this page
+    visibleGroups.forEach((g, localIdx) => {
+      const idx = pageStart + localIdx;
       if (!g.sample_crop_available || !g.sample_txn_id) return;
       const el = document.getElementById(`vgroup-crop-${idx}`);
       if (!el) return;
@@ -5533,8 +5643,9 @@
     return '<div class="vendor-note-bar">' +
       chips +
       '<div class="vendor-note-form">' +
-        '<input type="text" id="vg-note-input-' + idx + '" class="vendor-note-input" placeholder="Leave a note for the assistant (e.g. split Sarasota vs travel, personal after June)…" aria-label="Note for ' + escHtml(vendorNorm || 'vendor') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'));}">' +
-        '<button type="button" class="btn btn-outline btn-sm" onclick="saveVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'))">Add Note</button>' +
+        '<input type="text" id="vg-note-input-' + idx + '" class="vendor-note-input" placeholder="Tell the assistant how to sort this vendor (e.g. Personal, or Business in Sarasota)…" aria-label="Note for ' + escHtml(vendorNorm || 'vendor') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'));}">' +
+        '<button type="button" class="btn btn-blue btn-sm vendor-note-send-btn" onclick="sendVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'))">Send</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" title="Queue note for later without sending immediately" onclick="saveVendorReviewNote(' + idx + ',decodeURIComponent(\'' + safeVn + '\'))">Queue</button>' +
       '</div>' +
     '</div>';
   };
@@ -5556,8 +5667,9 @@
     return '<div class="txn-note-inline">' +
       chips +
       '<div id="txn-note-form-' + escHtml(tid) + '" class="txn-note-form hidden">' +
-        '<input type="text" id="txn-note-input-' + escHtml(tid) + '" placeholder="Note for this transaction…" aria-label="Transaction note" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'));}">' +
-        '<button type="button" class="btn btn-blue btn-sm" style="padding:4px 9px;font-size:11.5px;" onclick="saveTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'))">Save</button>' +
+        '<input type="text" id="txn-note-input-' + escHtml(tid) + '" placeholder="Note for this transaction…" aria-label="Transaction note" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'));}">' +
+        '<button type="button" class="btn btn-blue btn-sm" style="padding:4px 9px;font-size:11.5px;" onclick="sendTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'))">Send</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11.5px;" onclick="saveTxnReviewNote(\'' + escHtml(tid) + '\',decodeURIComponent(\'' + safeVn + '\'))">Queue</button>' +
       '</div>' +
     '</div>';
   };
@@ -5669,6 +5781,28 @@
       if (typeof renderTransactions === 'function') renderTransactions();
     } finally {
       inp.disabled = false;
+    }
+  };
+
+  window.sendVendorReviewNote = async function (idx, vendorNorm) {
+    var inp = document.getElementById('vg-note-input-' + idx);
+    if (!inp) return;
+    var text = (inp.value || '').trim();
+    if (!text) { inp.focus(); return; }
+    await saveVendorReviewNote(idx, vendorNorm);
+    if (typeof openPortalChatWithPrompt === 'function') {
+      openPortalChatWithPrompt('Read my notes', true);
+    }
+  };
+
+  window.sendTxnReviewNote = async function (txnId, vendorNorm) {
+    var inp = document.getElementById('txn-note-input-' + txnId);
+    if (!inp) return;
+    var text = (inp.value || '').trim();
+    if (!text) { inp.focus(); return; }
+    await saveTxnReviewNote(txnId, vendorNorm);
+    if (typeof openPortalChatWithPrompt === 'function') {
+      openPortalChatWithPrompt('Read my notes', true);
     }
   };
 
