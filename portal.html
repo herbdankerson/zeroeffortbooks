@@ -1138,6 +1138,7 @@
             <thead><tr><th>Source Line / OCR</th><th>Date &amp; Description</th><th>Amount</th><th>Category / Status</th><th>Review</th></tr></thead>
             <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
           </table>
+          <div id="txns-pager"></div>
         </div>
       </div>
 
@@ -3080,13 +3081,31 @@
 
   function renderTransactions() {
     const tb = document.getElementById('txns-tbody');
-    const q = (document.getElementById('txn-search').value || '').trim().toLowerCase();
+    const pagerEl = document.getElementById('txns-pager');
+    const rWrap = document.getElementById('rows-table-wrap');
+    if (!tb) return;
+    if (rWrap && rWrap.classList.contains('hidden')) {
+      tb.innerHTML = '';
+      if (pagerEl) pagerEl.innerHTML = '';
+      return;
+    }
+    const q = (document.getElementById('txn-search')?.value || '').trim().toLowerCase();
     const cats = (currentJobData && currentJobData.categories && currentJobData.categories.length) ? currentJobData.categories : DEFAULT_CATEGORIES;
     let rows = currentTxns.slice();
     if (demoMode && onlyReview) rows = rows.filter(t => t.needs_review);
     if (q) rows = rows.filter(t => (t.description||'').toLowerCase().includes(q) || (t.vendor_norm||'').toLowerCase().includes(q));
-    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr>'; return; }
-    tb.innerHTML = rows.map(t => {
+    if (!rows.length) {
+      tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr>';
+      if (pagerEl) pagerEl.innerHTML = '';
+      return;
+    }
+    const TXN_PAGE_SIZE = 50;
+    const totalPages = Math.max(1, Math.ceil(rows.length / TXN_PAGE_SIZE));
+    if (!window._txnRowPage || window._txnRowPage < 1) window._txnRowPage = 1;
+    if (window._txnRowPage > totalPages) window._txnRowPage = totalPages;
+    const pStart = (window._txnRowPage - 1) * TXN_PAGE_SIZE;
+    const pageRows = rows.slice(pStart, pStart + TXN_PAGE_SIZE);
+    tb.innerHTML = pageRows.map(t => {
       const curCat = t.schedule_c_category || 'Uncategorized';
       const opts = (cats.includes(curCat) ? cats : [curCat, ...cats]).map(c => `<option value="${escHtml(c)}" ${c===curCat?'selected':''}>${escHtml(c)}</option>`).join('');
       const st = t.ocr_status || 'pending_review';
@@ -3121,7 +3140,19 @@
         </td>
       </tr>`;
     }).join('');
-    rows.forEach(t => { if (t.crop_path && !demoMode) loadCropImg(t.id); });
+    if (pagerEl) {
+      pagerEl.innerHTML = totalPages > 1
+        ? `<div class="review-pager">
+             <span>Showing <strong>${pStart + 1}&ndash;${Math.min(pStart + TXN_PAGE_SIZE, rows.length)}</strong> of <strong>${rows.length}</strong> transactions</span>
+             <div style="display:flex;gap:8px;align-items:center;">
+               <button type="button" class="btn btn-outline btn-sm" ${window._txnRowPage <= 1 ? 'disabled' : ''} onclick="window._txnRowPage=Math.max(1,(window._txnRowPage||1)-1);renderTransactions();">&larr; Prev</button>
+               <span style="font-size:12.5px;font-weight:600;">Page ${window._txnRowPage} of ${totalPages}</span>
+               <button type="button" class="btn btn-outline btn-sm" ${window._txnRowPage >= totalPages ? 'disabled' : ''} onclick="window._txnRowPage=Math.min(${totalPages},(window._txnRowPage||1)+1);renderTransactions();">Next &rarr;</button>
+             </div>
+           </div>`
+        : '';
+    }
+    pageRows.forEach(t => { if (t.crop_path && !demoMode) loadCropImg(t.id); });
   }
 
   async function confirmTxn(txnId) {
@@ -4955,6 +4986,12 @@
     if (gWrap) gWrap.classList.toggle('hidden', reviewViewMode !== 'grouped');
     if (gSum) gSum.classList.toggle('hidden', reviewViewMode !== 'grouped');
     if (rWrap) rWrap.classList.toggle('hidden', reviewViewMode !== 'rows');
+    if (reviewViewMode === 'grouped') {
+      const _tb = document.getElementById('txns-tbody');
+      if (_tb) _tb.innerHTML = '';
+      const _tp = document.getElementById('txns-pager');
+      if (_tp) _tp.innerHTML = '';
+    }
     renderReviewActive();
   }
 
