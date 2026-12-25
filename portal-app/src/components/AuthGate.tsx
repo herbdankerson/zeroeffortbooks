@@ -28,44 +28,36 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onSignedIn }) => {
   }
 
   return (
-    <div className="zeb-auth-screen">
-      <div className="zeb-auth-card">
-        <div style={{ marginBottom: 18 }}>
+    <div className="auth-shell">
+      <div className="auth-card">
+        <div className="auth-brand">
           <ZebLogo height={30} />
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>
+            Client Portal
+          </span>
         </div>
-        <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 700, color: '#0B1B34' }}>
-          Sign in to your portal
-        </h1>
-        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'rgba(11, 27, 52, 0.72)' }}>
-          Audit your vendor rules, review Schedule C summaries, and chat with your tax-prep assistant.
+
+        <h1 style={{ fontSize: 22, marginBottom: 6 }}>Sign in to your portal</h1>
+        <p style={{ margin: '0 0 20px', fontSize: 14, color: 'var(--muted)' }}>
+          Review vendor clusters, audit rules, export Schedule C summaries, and chat with your
+          tax-prep assistant.
         </p>
 
         <button
           type="button"
-          className="btn btn-primary"
-          style={{ width: '100%', marginBottom: 16 }}
+          className="btn btn-blue btn-full"
           onClick={startGoogleOAuth}
         >
           Continue with Google
         </button>
 
-        <div
-          style={{
-            textAlign: 'center',
-            fontSize: 12,
-            color: 'rgba(11, 27, 52, 0.54)',
-            margin: '12px 0 16px',
-          }}
-        >
-          or sign in with email
-        </div>
+        <div className="divider">or sign in with email</div>
 
         <form onSubmit={handleSubmit}>
-          <div className="zeb-auth-field">
+          <div className="field">
             <label htmlFor="zeb-email">Email</label>
             <input
               id="zeb-email"
-              className="zeb-input"
               type="email"
               required
               autoComplete="email"
@@ -74,11 +66,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onSignedIn }) => {
               placeholder="you@company.com"
             />
           </div>
-          <div className="zeb-auth-field">
+
+          <div className="field">
             <label htmlFor="zeb-password">Password</label>
             <input
               id="zeb-password"
-              className="zeb-input"
               type="password"
               required
               autoComplete="current-password"
@@ -88,15 +80,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onSignedIn }) => {
           </div>
 
           {error && (
-            <div className="zeb-notice zeb-notice-navy" style={{ marginBottom: 14, padding: '10px 12px' }}>
-              <span style={{ fontSize: 13 }}>{error}</span>
+            <div className="alert alert-err" role="alert">
+              <span>{error}</span>
             </div>
           )}
 
           <button
             type="submit"
-            className="btn btn-navy"
-            style={{ width: '100%' }}
+            className="btn btn-navy btn-full"
             disabled={submitting}
           >
             {submitting ? 'Signing in…' : 'Sign in'}

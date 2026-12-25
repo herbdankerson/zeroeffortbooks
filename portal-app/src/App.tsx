@@ -123,154 +123,164 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="zeb-shell">
-      <header className="zeb-topbar">
-        <div className="zeb-topbar-left">
-          <a href="../index.html" className="zeb-brand" aria-label="ZeroEffortBooks home">
-            <ZebLogo height={26} />
+    <div className={`app ${chatOpen ? '' : 'chat-collapsed'}`}>
+      <aside className="zeb-sidebar" aria-label="Portal navigation">
+        <div>
+          <a href="../index.html" className="brand" aria-label="ZeroEffortBooks home">
+            <ZebLogo height={26} dark />
           </a>
 
-          <nav className="zeb-nav" aria-label="Portal sections">
+          {me?.jobs && me.jobs.length > 0 && (
+            <div className="ws-box">
+              <label htmlFor="zeb-ws-select">Tax Year Workspace</label>
+              <select
+                id="zeb-ws-select"
+                className="ws-select"
+                value={selectedJob?.id || ''}
+                onChange={(e) => setSelectedJobId(e.target.value)}
+              >
+                {me.jobs.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    Tax Year {j.tax_year} ({j.status})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <nav aria-label="Portal sections">
             <button
               type="button"
-              className="zeb-nav-tab"
+              className={`nav-item ${activeTab === 'review' ? 'active' : ''}`}
               aria-current={activeTab === 'review' ? 'page' : undefined}
               onClick={() => selectTab('review')}
             >
-              <Layers size={15} />
-              Review Queue
+              <span className="nav-item-label">
+                <Layers size={16} />
+                Review Queue
+              </span>
             </button>
 
             <button
               type="button"
-              className="zeb-nav-tab"
+              className={`nav-item ${activeTab === 'summary' ? 'active' : ''}`}
               aria-current={activeTab === 'summary' ? 'page' : undefined}
               onClick={() => selectTab('summary')}
             >
-              <FileSpreadsheet size={15} />
-              Summary &amp; Export
+              <span className="nav-item-label">
+                <FileSpreadsheet size={16} />
+                Summary &amp; Export
+              </span>
             </button>
 
             <button
               type="button"
-              className="zeb-nav-tab"
+              className={`nav-item ${activeTab === 'my-rules' ? 'active' : ''}`}
               aria-current={activeTab === 'my-rules' ? 'page' : undefined}
               onClick={() => selectTab('my-rules')}
             >
-              <ListChecks size={15} />
-              My Rules
+              <span className="nav-item-label">
+                <ListChecks size={16} />
+                My Rules
+              </span>
             </button>
 
             {isOwnerAuthorized && (
               <button
                 type="button"
-                className="zeb-nav-tab"
+                className={`nav-item ${activeTab === 'global-rules' ? 'active' : ''}`}
                 aria-current={activeTab === 'global-rules' ? 'page' : undefined}
                 onClick={() => selectTab('global-rules')}
               >
-                <Shield size={15} />
-                Global Rules
+                <span className="nav-item-label">
+                  <Shield size={16} />
+                  Global Rules
+                </span>
+                <span className="badge badge-blue">Owner</span>
               </button>
             )}
           </nav>
         </div>
 
-        <div className="zeb-topbar-right">
-          {me?.jobs && me.jobs.length > 0 && (
-            <select
-              className="zeb-job-select"
-              value={selectedJob?.id || ''}
-              onChange={(e) => setSelectedJobId(e.target.value)}
-              aria-label="Select tax year job"
-            >
-              {me.jobs.map((j) => (
-                <option key={j.id} value={j.id}>
-                  Tax Year {j.tax_year} ({j.status})
-                </option>
-              ))}
-            </select>
+        <div className="user-foot">
+          {me?.client && (
+            <div className="user-meta">
+              <strong>{me.client.full_name || me.client.business_name || 'Signed in'}</strong>
+              <span>{me.client.email}</span>
+            </div>
           )}
 
           <button
             type="button"
-            className={chatOpen ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
+            className="sidebar-btn sidebar-btn-blue"
             onClick={() => setChatOpen((prev) => !prev)}
           >
-            <MessageSquare size={14} />
-            {chatOpen ? 'Hide Assistant' : 'Assistant'}
+            <MessageSquare size={15} />
+            {chatOpen ? 'Hide Assistant' : 'Open Assistant'}
           </button>
-
-          {me?.client?.email && (
-            <span className="zeb-user-pill" title={me.client.email}>
-              {me.client.email}
-            </span>
-          )}
 
           <button
             type="button"
-            className="btn btn-sm"
+            className="sidebar-btn"
             onClick={() => void handleSignOut()}
-            aria-label="Sign out"
-            title="Sign out"
           >
-            <LogOut size={14} />
+            <LogOut size={15} />
+            Sign out
           </button>
         </div>
-      </header>
+      </aside>
 
-      <div className={`zeb-body ${chatOpen ? '' : 'chat-collapsed'}`}>
-        <main className="zeb-main">
-          {authError && (
-            <div className="zeb-notice zeb-notice-navy" role="alert">
-              <span>{authError}</span>
-            </div>
-          )}
-
-          {loadingMe && !me ? (
-            <div className="zeb-empty">
-              <p>Loading your ZeroEffortBooks workspace…</p>
-            </div>
-          ) : (
-            <>
-              {activeTab === 'review' && (
-                <ClusterReviewTab
-                  token={session.access_token}
-                  job={selectedJob}
-                  onPrefillChat={handlePrefillChat}
-                />
-              )}
-
-              {activeTab === 'summary' && (
-                <SummaryExportView token={session.access_token} job={selectedJob} />
-              )}
-
-              {activeTab === 'my-rules' && (
-                <MyRulesAuditTab
-                  token={session.access_token}
-                  onOpenChatWithPrompt={handleOpenChatWithPrompt}
-                />
-              )}
-
-              {activeTab === 'global-rules' && (
-                <OwnerGlobalRulesTab token={session.access_token} />
-              )}
-            </>
-          )}
-        </main>
-
-        {chatOpen && (
-          <AssistantChatBar
-            token={session.access_token}
-            jobId={selectedJob?.id || null}
-            jobLabel={selectedJob ? `TY ${selectedJob.tax_year}` : 'All jobs'}
-            pendingPrompt={pendingPrompt}
-            onPendingPromptConsumed={() => setPendingPrompt(null)}
-            draftPrompt={draftPrompt}
-            onDraftPromptConsumed={() => setDraftPrompt(null)}
-            onClose={() => setChatOpen(false)}
-          />
+      <main className="zeb-main">
+        {authError && (
+          <div className="alert alert-err" role="alert">
+            <span>{authError}</span>
+          </div>
         )}
-      </div>
+
+        {loadingMe && !me ? (
+          <div className="zeb-empty">
+            <p>Loading your ZeroEffortBooks workspace…</p>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'review' && (
+              <ClusterReviewTab
+                token={session.access_token}
+                job={selectedJob}
+                onPrefillChat={handlePrefillChat}
+              />
+            )}
+
+            {activeTab === 'summary' && (
+              <SummaryExportView token={session.access_token} job={selectedJob} />
+            )}
+
+            {activeTab === 'my-rules' && (
+              <MyRulesAuditTab
+                token={session.access_token}
+                onOpenChatWithPrompt={handleOpenChatWithPrompt}
+              />
+            )}
+
+            {activeTab === 'global-rules' && (
+              <OwnerGlobalRulesTab token={session.access_token} />
+            )}
+          </>
+        )}
+      </main>
+
+      {chatOpen && (
+        <AssistantChatBar
+          token={session.access_token}
+          jobId={selectedJob?.id || null}
+          jobLabel={selectedJob ? `TY ${selectedJob.tax_year}` : 'All jobs'}
+          pendingPrompt={pendingPrompt}
+          onPendingPromptConsumed={() => setPendingPrompt(null)}
+          draftPrompt={draftPrompt}
+          onDraftPromptConsumed={() => setDraftPrompt(null)}
+          onClose={() => setChatOpen(false)}
+        />
+      )}
     </div>
   );
 };

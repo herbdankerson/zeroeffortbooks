@@ -20,7 +20,6 @@ interface ScheduleCLineRow {
   totalCents: number;
 }
 
-// Reference mapping to IRS Schedule C (Form 1040) Part II / Income lines
 const SCHEDULE_C_LINE_MAP: Array<[RegExp, string]> = [
   [/gross receipts|sales|income|revenue/i, 'Part I, Line 1'],
   [/returns|allowances/i, 'Part I, Line 2'],
@@ -172,25 +171,25 @@ export const SummaryExportView: React.FC<SummaryExportViewProps> = ({ token, job
     return (
       <div className="zeb-empty">
         <h3>No bookkeeping job selected</h3>
-        <p>Select a tax year from the top bar to view its Schedule C summary and exports.</p>
+        <p>Select a tax year from the sidebar to view its Schedule C summary and exports.</p>
       </div>
     );
   }
 
   return (
     <section aria-labelledby="summary-export-heading">
-      <div className="zeb-page-header">
+      <div className="topbar">
         <div>
-          <h1 id="summary-export-heading" className="zeb-page-title">
+          <h1 id="summary-export-heading">
             Tax Year {job.tax_year} — Schedule C Summary &amp; Export
           </h1>
-          <p className="zeb-page-subtitle">
+          <p>
             Read-only tax-prep rollup by IRS Schedule C line, excluding internal account transfers.
           </p>
         </div>
         <button
           type="button"
-          className="btn"
+          className="btn btn-outline btn-sm"
           onClick={() => void loadSummary()}
           disabled={loading}
         >
@@ -199,9 +198,9 @@ export const SummaryExportView: React.FC<SummaryExportViewProps> = ({ token, job
         </button>
       </div>
 
-      <div className="zeb-notice" role="note">
-        <Info size={18} style={{ flexShrink: 0, marginTop: 2, color: '#1D5BFF' }} />
-        <div style={{ fontSize: 13 }}>
+      <div className="alert alert-blue" role="note">
+        <Info size={18} style={{ flexShrink: 0, marginTop: 2, color: 'var(--blue)' }} />
+        <div>
           <strong>Tax-prep reference only:</strong> ZeroEffortBooks organizes raw statement activity
           into IRS Schedule C categories for preparation. Confirm final classifications, deductibility
           limits (such as meals or personal-use splits), and filing positions with your tax pro.
@@ -209,106 +208,110 @@ export const SummaryExportView: React.FC<SummaryExportViewProps> = ({ token, job
       </div>
 
       {exportNotice && (
-        <div className="zeb-notice zeb-notice-navy" role="status">
+        <div className="alert alert-blue" role="status">
           <span>{exportNotice}</span>
         </div>
       )}
 
       {error && (
-        <div className="zeb-notice zeb-notice-navy" role="alert">
+        <div className="alert alert-err" role="alert">
           <span>{error}</span>
         </div>
       )}
 
-      <div className="zeb-metrics">
-        <div className="zeb-metric">
-          <div className="zeb-metric-label">Total transactions</div>
-          <div className="zeb-metric-value num">
+      <div className="kpi-grid">
+        <div className="card">
+          <div className="kpi-label">Total transactions</div>
+          <div className="kpi-val num">
             {(detail?.summary?.total_txns ?? txns.length).toLocaleString()}
           </div>
-          <div className="zeb-metric-sub num">{transferCount.toLocaleString()} internal transfers excluded</div>
+          <div className="kpi-sub num">{transferCount.toLocaleString()} internal transfers excluded</div>
         </div>
-        <div className="zeb-metric">
-          <div className="zeb-metric-label">Needs review</div>
-          <div className="zeb-metric-value num">
+        <div className="card">
+          <div className="kpi-label">Needs review</div>
+          <div className="kpi-val num">
             {(detail?.summary?.needs_review_count ?? 0).toLocaleString()}
           </div>
-          <div className="zeb-metric-sub">Use the assistant to clear open items</div>
+          <div className="kpi-sub">Clear in Review Queue or Assistant</div>
         </div>
-        <div className="zeb-metric">
-          <div className="zeb-metric-label">Net non-transfer activity</div>
-          <div className="zeb-metric-value mono">
+        <div className="card">
+          <div className="kpi-label">Net non-transfer activity</div>
+          <div className="kpi-val mono">
             {formatCurrency(Number(detail?.summary?.net_cents ?? 0))}
           </div>
-          <div className="zeb-metric-sub">Raw statement sum</div>
+          <div className="kpi-sub">Raw statement sum</div>
         </div>
-        <div className="zeb-metric">
-          <div className="zeb-metric-label">Statements parsed</div>
-          <div className="zeb-metric-value num">{detail?.files?.length ?? 0}</div>
-          <div className="zeb-metric-sub">Status: {job.status}</div>
+        <div className="card">
+          <div className="kpi-label">Statements parsed</div>
+          <div className="kpi-val num">{detail?.files?.length ?? 0}</div>
+          <div className="kpi-sub">Status: {job.status}</div>
         </div>
       </div>
 
-      <h2 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 600, color: '#0B1B34' }}>
-        IRS Schedule C Category Breakdown
-      </h2>
+      <div className="section-head">
+        <h2>IRS Schedule C Category Breakdown</h2>
+      </div>
 
       {loading ? (
         <div className="zeb-empty">
           <p>Loading Schedule C summary…</p>
         </div>
       ) : scheduleCRows.length === 0 ? (
-        <div className="zeb-empty">
+        <div className="zeb-empty" style={{ marginBottom: 24 }}>
           <h3>No categorized transactions yet</h3>
           <p>Once statements are processed for this tax year, Schedule C line totals will appear here.</p>
         </div>
       ) : (
-        <div className="zeb-table-wrap" style={{ marginBottom: 28 }}>
-          <table className="zeb-table">
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>IRS Schedule C Reference</th>
-                <th className="align-right">Transactions</th>
-                <th className="align-right">Raw Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scheduleCRows.map((row) => (
-                <tr key={row.category}>
-                  <td style={{ fontWeight: 500 }}>{row.category}</td>
-                  <td>
-                    <span className="badge badge-outline">{row.lineRef}</span>
-                  </td>
-                  <td className="align-right num">{row.txnCount.toLocaleString()}</td>
-                  <td className="align-right mono">{formatCurrency(row.totalCents)}</td>
+        <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 28 }}>
+          <div className="table-wrap">
+            <table className="zeb-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>IRS Schedule C Reference</th>
+                  <th className="align-right">Transactions</th>
+                  <th className="align-right">Raw Total</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {scheduleCRows.map((row) => (
+                  <tr key={row.category}>
+                    <td style={{ fontWeight: 600, color: 'var(--navy)' }}>{row.category}</td>
+                    <td>
+                      <span className="badge badge-slate">{row.lineRef}</span>
+                    </td>
+                    <td className="align-right num">{row.txnCount.toLocaleString()}</td>
+                    <td className="align-right mono" style={{ fontWeight: 600 }}>
+                      {formatCurrency(row.totalCents)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <FileSpreadsheet size={18} color="#1D5BFF" />
-        <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0B1B34' }}>
-          Export Tax-Prep Files
-        </h2>
+      <div className="section-head" style={{ marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <FileSpreadsheet size={18} color="var(--blue)" />
+          <h2>Export Tax-Prep Files</h2>
+        </div>
       </div>
-      <p style={{ margin: '0 0 12px', fontSize: 13, color: 'rgba(11, 27, 52, 0.72)' }}>
+      <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--muted)' }}>
         Download read-only ledgers and workbooks directly from your signed-in account.
       </p>
 
-      <div className="zeb-export-grid">
+      <div className="export-grid">
         {EXPORT_FORMATS.map((item) => (
-          <div key={item.fmt} className="zeb-export-card">
+          <div key={item.fmt} className="export-card">
             <div>
               <h4>{item.title}</h4>
               <p>{item.desc}</p>
             </div>
             <button
               type="button"
-              className={item.fmt === 'xlsx' ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
+              className={item.fmt === 'xlsx' ? 'btn btn-blue btn-sm' : 'btn btn-outline btn-sm'}
               disabled={exportingFmt !== null}
               onClick={() => void handleExport(item.fmt)}
             >

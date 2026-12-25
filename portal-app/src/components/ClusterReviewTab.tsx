@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, MessageSquare, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { ApiError, createMyRule, fetchReviewClusters } from '../lib/api';
-import type { ReviewCluster, ReviewClusterCategoryOption, ReviewClusterSample, ZebJob } from '../lib/types';
+import type {
+  ReviewCluster,
+  ReviewClusterCategoryOption,
+  ReviewClusterSample,
+  ZebJob,
+} from '../lib/types';
 
 interface ClusterReviewTabProps {
   token: string;
@@ -196,9 +201,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
       });
     } catch (err) {
       setError(
-        err instanceof ApiError
-          ? err.detail
-          : `Could not save rule for ${vendorName}.`,
+        err instanceof ApiError ? err.detail : `Could not save rule for ${vendorName}.`,
       );
     } finally {
       setSavingVendor(null);
@@ -212,19 +215,19 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
 
   return (
     <section aria-labelledby="cluster-review-heading">
-      <div className="zeb-page-header">
+      <div className="topbar">
         <div>
-          <h1 id="cluster-review-heading" className="zeb-page-title">
+          <h1 id="cluster-review-heading">
             Review Queue{job ? ` — Tax Year ${job.tax_year}` : ''}
           </h1>
-          <p className="zeb-page-subtitle">
+          <p>
             Approve repeated vendors in one tap to save a reusable rule and clear matching rows
             immediately. Use Ask / Split only when a vendor needs custom conditions.
           </p>
         </div>
         <button
           type="button"
-          className="btn"
+          className="btn btn-outline btn-sm"
           onClick={() => void loadClusters()}
           disabled={loading}
         >
@@ -233,7 +236,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
         </button>
       </div>
 
-      <div className="zeb-cluster-progress" aria-label="Review queue progress">
+      <div className="card zeb-cluster-progress" aria-label="Review queue progress">
         <div className="zeb-cluster-progress-stats">
           <div>
             <span className="zeb-cluster-stat-num num">{clustersRemaining.toLocaleString()}</span>
@@ -258,15 +261,21 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
             </>
           )}
         </div>
-        <div className="zeb-progress-track" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+        <div
+          className="zeb-progress-track"
+          role="progressbar"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div className="zeb-progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
       {confirmation && (
-        <div className="zeb-notice" role="status">
-          <Check size={16} style={{ flexShrink: 0, marginTop: 2, color: '#1D5BFF' }} />
-          <div style={{ fontSize: 13 }}>
+        <div className="alert alert-blue" role="status">
+          <Check size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--blue)' }} />
+          <div>
             Saved rule for <strong>{confirmation.vendor}</strong> &rarr;{' '}
             <strong>{confirmation.category}</strong> —{' '}
             <span className="num">
@@ -279,7 +288,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
       )}
 
       {error && (
-        <div className="zeb-notice zeb-notice-navy" role="alert">
+        <div className="alert alert-err" role="alert">
           <span>{error}</span>
         </div>
       )}
@@ -296,7 +305,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
             aria-label="Filter review clusters"
           />
         </div>
-        <span className="badge badge-outline num" style={{ marginLeft: 'auto' }}>
+        <span className="badge badge-slate num" style={{ marginLeft: 'auto' }}>
           Showing {filteredClusters.length} of {clusters.length} loaded
         </span>
       </div>
@@ -316,7 +325,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
               : 'Clear your search filter to see the remaining vendor clusters.'}
           </p>
           {clusters.length > 0 && (
-            <button type="button" className="btn" onClick={() => setSearch('')}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setSearch('')}>
               Reset filter
             </button>
           )}
@@ -331,12 +340,12 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
             const confidence = cluster.decision_confidence ?? cluster.confidence;
 
             return (
-              <article key={cluster.cluster_id || vendorName} className="zeb-cluster-card">
+              <article key={cluster.cluster_id || vendorName} className="card zeb-cluster-card">
                 <div className="zeb-cluster-card-head">
                   <div style={{ minWidth: 0 }}>
                     <h2 className="zeb-cluster-vendor">{vendorName}</h2>
                     <div className="zeb-cluster-meta">
-                      <span className="badge badge-outline num">
+                      <span className="badge badge-slate num">
                         {Number(cluster.txn_count || 0).toLocaleString()}{' '}
                         {Number(cluster.txn_count) === 1 ? 'txn' : 'txns'}
                       </span>
@@ -367,11 +376,7 @@ export const ClusterReviewTab: React.FC<ClusterReviewTabProps> = ({
                           key={cat}
                           type="button"
                           disabled={Boolean(savingVendor)}
-                          className={
-                            isTop
-                              ? 'btn btn-primary btn-sm zeb-cluster-cat-btn'
-                              : 'btn btn-sm zeb-cluster-cat-btn'
-                          }
+                          className={isTop ? 'btn btn-blue btn-sm' : 'btn btn-outline btn-sm'}
                           onClick={() => void handleQuickAssign(cluster, cat)}
                           title={
                             isTop && confidence != null

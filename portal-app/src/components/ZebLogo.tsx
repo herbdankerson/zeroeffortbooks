@@ -2,9 +2,10 @@ import React from 'react';
 
 interface ZebLogoProps {
   height?: number;
+  dark?: boolean;
 }
 
-export const ZebLogo: React.FC<ZebLogoProps> = ({ height = 28 }) => {
+export const ZebLogo: React.FC<ZebLogoProps> = ({ height = 28, dark = false }) => {
   const width = Math.round((height * 112) / 32);
   return (
     <svg
@@ -23,8 +24,8 @@ export const ZebLogo: React.FC<ZebLogoProps> = ({ height = 28 }) => {
       <text
         x="41"
         y="24.5"
-        fill="#0B1B34"
-        fontFamily="Inter, 'Helvetica Neue', Arial, sans-serif"
+        fill={dark ? '#FFFFFF' : '#0B1B34'}
+        fontFamily="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
         fontSize="25"
         fontWeight="700"
         letterSpacing="-0.6"

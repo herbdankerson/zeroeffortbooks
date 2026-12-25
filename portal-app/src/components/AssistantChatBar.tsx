@@ -105,7 +105,6 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
     [token],
   );
 
-  // Reset active thread when selected job changes
   useEffect(() => {
     setActiveConvId(null);
     setMessages([]);
@@ -158,7 +157,6 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
         void refreshConversations();
       } catch (err) {
         setError(err instanceof ApiError ? err.detail : 'Unable to send message.');
-        // Roll back optimistic user bubble on hard failure so user can retry cleanly
         setMessages((prev) => prev.filter((m) => m.id !== optimisticUser.id));
       } finally {
         setIsRunning(false);
@@ -167,7 +165,6 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
     [isRunning, token, jobId, refreshConversations],
   );
 
-  // Support external auto-send prompt triggers (e.g., "Add rule in chat" from My Rules tab)
   useEffect(() => {
     if (pendingPrompt && !isRunning) {
       onPendingPromptConsumed?.();
@@ -194,7 +191,6 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
     onNew,
   });
 
-  // Pre-fill composer WITHOUT auto-sending (0 LLM tokens until user adds nuance & sends)
   useEffect(() => {
     if (draftPrompt) {
       runtime.thread.composer.setText(draftPrompt);
@@ -223,16 +219,14 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
       <div className="zeb-chat-header">
         <div className="zeb-chat-header-top">
           <div className="zeb-chat-title">
-            <MessageSquare size={15} color="#1D5BFF" />
+            <MessageSquare size={15} color="var(--blue)" />
             <span>Portal Assistant</span>
-            <span className="badge badge-blue" style={{ fontSize: 11 }}>
-              {jobLabel}
-            </span>
+            <span className="badge badge-blue">{jobLabel}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
-              className="btn btn-sm"
+              className="btn btn-outline btn-sm"
               onClick={handleNewThread}
               title="Start a new conversation"
             >
@@ -277,11 +271,7 @@ export const AssistantChatBar: React.FC<AssistantChatBarProps> = ({
       </div>
 
       {error && (
-        <div
-          className="zeb-notice zeb-notice-navy"
-          style={{ margin: '10px 14px 0', padding: '8px 10px', fontSize: 12.5 }}
-          role="alert"
-        >
+        <div className="alert alert-err" style={{ margin: '10px 14px 0' }} role="alert">
           <span>{error}</span>
         </div>
       )}

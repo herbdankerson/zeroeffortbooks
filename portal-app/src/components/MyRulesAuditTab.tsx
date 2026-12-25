@@ -136,21 +136,19 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
 
   return (
     <section aria-labelledby="my-rules-heading">
-      <div className="zeb-page-header">
+      <div className="topbar">
         <div>
-          <h1 id="my-rules-heading" className="zeb-page-title">
-            My Vendor Rules
-          </h1>
-          <p className="zeb-page-subtitle">
-            Audit your saved sorting rules and remove any that no longer apply. New rules are created
-            directly through the portal assistant or your connected AI client.
+          <h1 id="my-rules-heading">My Vendor Rules</h1>
+          <p>
+            Audit your saved sorting rules and remove any that no longer apply. New rules are
+            created via Review Queue cards, the portal assistant, or your connected AI client.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {onOpenChatWithPrompt && (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-blue btn-sm"
               onClick={() =>
                 onOpenChatWithPrompt('Help me create a new vendor categorization rule.')
               }
@@ -159,7 +157,12 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
               Add rule in chat
             </button>
           )}
-          <button type="button" className="btn" onClick={() => void loadRules()} disabled={loading}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => void loadRules()}
+            disabled={loading}
+          >
             <RefreshCw size={15} />
             Refresh
           </button>
@@ -167,20 +170,20 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
       </div>
 
       {params && (params.home_city || params.home_state || params.confidence_threshold != null) && (
-        <div className="zeb-metrics">
-          <div className="zeb-metric">
-            <div className="zeb-metric-label">Active rules</div>
-            <div className="zeb-metric-value num">{rules.length}</div>
+        <div className="kpi-grid">
+          <div className="card">
+            <div className="kpi-label">Active rules</div>
+            <div className="kpi-val num">{rules.length}</div>
           </div>
-          <div className="zeb-metric">
-            <div className="zeb-metric-label">Home location</div>
-            <div className="zeb-metric-value" style={{ fontSize: 16 }}>
+          <div className="card">
+            <div className="kpi-label">Home location</div>
+            <div className="kpi-val" style={{ fontSize: 18 }}>
               {[params.home_city, params.home_state].filter(Boolean).join(', ') || 'Not set'}
             </div>
           </div>
-          <div className="zeb-metric">
-            <div className="zeb-metric-label">Confidence threshold</div>
-            <div className="zeb-metric-value mono" style={{ fontSize: 16 }}>
+          <div className="card">
+            <div className="kpi-label">Confidence threshold</div>
+            <div className="kpi-val mono" style={{ fontSize: 18 }}>
               {params.confidence_threshold != null
                 ? `${Math.round(Number(params.confidence_threshold) * 100)}%`
                 : 'Default'}
@@ -190,13 +193,13 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
       )}
 
       {statusMessage && (
-        <div className="zeb-notice" role="status">
+        <div className="alert alert-blue" role="status">
           <span>{statusMessage}</span>
         </div>
       )}
 
       {error && (
-        <div className="zeb-notice zeb-notice-navy" role="alert">
+        <div className="alert alert-err" role="alert">
           <span>{error}</span>
         </div>
       )}
@@ -242,7 +245,7 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
           ))}
         </select>
 
-        <span className="badge badge-outline num" style={{ marginLeft: 'auto' }}>
+        <span className="badge badge-slate num" style={{ marginLeft: 'auto' }}>
           Showing {filteredRules.length} of {rules.length}
         </span>
       </div>
@@ -256,13 +259,13 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
           <h3>{rules.length === 0 ? 'No vendor rules saved yet' : 'No rules match your filter'}</h3>
           <p>
             {rules.length === 0
-              ? 'Ask the assistant to categorize a recurring vendor and save a rule across your accounts.'
+              ? 'Approve a vendor in Review Queue or ask the assistant to save a rule across your accounts.'
               : 'Clear your search or filter selections to see all saved rules.'}
           </p>
           {rules.length > 0 && (
             <button
               type="button"
-              className="btn"
+              className="btn btn-outline btn-sm"
               onClick={() => {
                 setSearch('');
                 setScopeFilter('all_scopes');
@@ -274,85 +277,89 @@ export const MyRulesAuditTab: React.FC<MyRulesAuditTabProps> = ({
           )}
         </div>
       ) : (
-        <div className="zeb-table-wrap">
-          <table className="zeb-table">
-            <thead>
-              <tr>
-                <th>Vendor match</th>
-                <th>Scope</th>
-                <th>Assigned Schedule C category</th>
-                <th>Created</th>
-                <th className="align-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRules.map((rule) => {
-                const details = formatScopeDetails(rule);
-                const isConfirming = confirmingId === rule.id;
-                const isDeleting = deletingId === rule.id;
-                return (
-                  <tr key={rule.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{rule.vendor_norm}</div>
-                      {rule.source && (
-                        <div style={{ fontSize: 12, color: 'rgba(11, 27, 52, 0.54)' }}>
-                          Source: {rule.source} · Priority {rule.priority}
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="table-wrap">
+            <table className="zeb-table">
+              <thead>
+                <tr>
+                  <th>Vendor match</th>
+                  <th>Scope</th>
+                  <th>Assigned Schedule C category</th>
+                  <th>Created</th>
+                  <th className="align-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRules.map((rule) => {
+                  const details = formatScopeDetails(rule);
+                  const isConfirming = confirmingId === rule.id;
+                  const isDeleting = deletingId === rule.id;
+                  return (
+                    <tr key={rule.id}>
+                      <td>
+                        <div style={{ fontWeight: 600, color: 'var(--navy)' }}>
+                          {rule.vendor_norm}
                         </div>
-                      )}
-                    </td>
-                    <td>
-                      <span className="badge badge-outline">
-                        {SCOPE_LABELS[rule.scope_type] || rule.scope_type}
-                      </span>
-                      {details && (
-                        <div style={{ fontSize: 12, color: 'rgba(11, 27, 52, 0.65)', marginTop: 4 }}>
-                          {details}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <span className="badge badge-blue">{rule.schedule_c_category}</span>
-                    </td>
-                    <td className="num" style={{ whiteSpace: 'nowrap', color: 'rgba(11, 27, 52, 0.72)' }}>
-                      {formatDate(rule.created_at)}
-                    </td>
-                    <td className="align-right" style={{ whiteSpace: 'nowrap' }}>
-                      {isConfirming ? (
-                        <span className="zeb-confirm-row">
-                          <button
-                            type="button"
-                            className="btn btn-navy btn-sm"
-                            disabled={isDeleting}
-                            onClick={() => void handleConfirmDelete(rule)}
-                          >
-                            {isDeleting ? 'Deleting…' : 'Confirm delete'}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            disabled={isDeleting}
-                            onClick={() => setConfirmingId(null)}
-                          >
-                            Cancel
-                          </button>
+                        {rule.source && (
+                          <div style={{ fontSize: 12, color: 'var(--light)' }}>
+                            Source: {rule.source} · Priority {rule.priority}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span className="badge badge-slate">
+                          {SCOPE_LABELS[rule.scope_type] || rule.scope_type}
                         </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => setConfirmingId(rule.id)}
-                          aria-label={`Delete rule for ${rule.vendor_norm}`}
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        {details && (
+                          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>
+                            {details}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span className="badge badge-blue">{rule.schedule_c_category}</span>
+                      </td>
+                      <td className="num" style={{ whiteSpace: 'nowrap', color: 'var(--muted)' }}>
+                        {formatDate(rule.created_at)}
+                      </td>
+                      <td className="align-right" style={{ whiteSpace: 'nowrap' }}>
+                        {isConfirming ? (
+                          <span className="zeb-confirm-row">
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              disabled={isDeleting}
+                              onClick={() => void handleConfirmDelete(rule)}
+                            >
+                              {isDeleting ? 'Deleting…' : 'Confirm delete'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              disabled={isDeleting}
+                              onClick={() => setConfirmingId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => setConfirmingId(rule.id)}
+                            aria-label={`Delete rule for ${rule.vendor_norm}`}
+                          >
+                            <Trash2 size={14} />
+                            Delete
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>
