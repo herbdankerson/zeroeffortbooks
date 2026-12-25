@@ -63,15 +63,25 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
-    .btn-navy { background: var(--navy); color: #fff; }
+    .btn { transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
+    .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.22); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: transparent; box-shadow: 0 1px 2px rgba(29, 91, 255, 0.24); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); box-shadow: 0 2px 6px rgba(29, 91, 255, 0.28); }
+    .btn-navy { background: var(--navy); color: #fff; border-color: transparent; }
     .btn-navy:hover:not(:disabled) { background: var(--navy-soft); }
-    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); }
-    .btn-outline:hover:not(:disabled) { background: var(--bg-mist); border-color: var(--navy); }
-    .btn-danger { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); box-shadow: 0 1px 2px rgba(11, 27, 52, 0.04); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-mist); border-color: #94A3B8; color: var(--navy); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-mist); color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; border-color: transparent; }
     .btn-danger:hover:not(:disabled) { background: #991B1B; }
-    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 7px; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 8px; letter-spacing: -0.005em; }
+    .seg-group { display: inline-flex; align-items: center; padding: 3px; border-radius: 9px; background: var(--bg-mist); border: 1px solid var(--border); gap: 2px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; white-space: nowrap; }
+    .seg-btn:hover { color: var(--navy); }
+    .seg-btn.is-active { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(11, 27, 52, 0.10); }
+    .review-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .review-toolbar-left, .review-toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn-full { width: 100%; }
 
     .auth-shell {
@@ -750,10 +760,20 @@
     .zeb-chat-msg { max-width: 90%; padding: 10px 13px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
     .zeb-chat-msg-user { align-self: flex-end; background: var(--blue); color: #fff; border-radius: 13px 13px 4px 13px; }
     .zeb-chat-msg-asst { align-self: flex-start; background: var(--bg-mist); color: var(--text); border: 1px solid var(--border); border-radius: 13px 13px 13px 4px; }
-    .zeb-chat-starters { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .zeb-chat-starter { width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-mist); color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
-    .zeb-chat-starter:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+    .zeb-chat-subbar { display: flex; align-items: center; gap: 8px; }
+    .zeb-chat-subbar .zeb-chat-thread-select { flex: 1; min-width: 0; }
+    .zeb-chat-icon-btn { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease; }
+    .zeb-chat-icon-btn:hover { background: var(--bg-mist); color: var(--navy); }
+    .zeb-chat-starters { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+    .zeb-chat-starter { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 10px 13px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(11, 27, 52, 0.03); transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease; }
+    .zeb-chat-starter:hover { border-color: rgba(29, 91, 255, 0.45); background: #F8FAFF; box-shadow: 0 2px 6px rgba(29, 91, 255, 0.08); }
+    .zeb-chat-starter:hover .zeb-chat-starter-chev { transform: translateX(2px); color: var(--blue); }
+    .zeb-chat-starter-featured { background: var(--blue-tint); border-color: rgba(29, 91, 255, 0.28); border-left: 3px solid var(--blue); }
+    .zeb-chat-starter-featured:hover { background: #E4EEFF; border-color: var(--blue); }
+    .zeb-chat-starter-main { min-width: 0; flex: 1; }
+    .zeb-chat-starter-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--navy); font-size: 13px; font-weight: 600; }
     .zeb-chat-starter-sub { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .zeb-chat-starter-chev { color: #94A3B8; font-size: 16px; line-height: 1; flex-shrink: 0; transition: transform 0.14s ease, color 0.14s ease; }
     .zeb-chat-composer-wrap { padding: 12px 14px; border-top: 1px solid var(--border); background: #fff; }
     .zeb-chat-composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: #fff; }
     .zeb-chat-composer:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.12); }
@@ -1069,17 +1089,25 @@
         <button type="button" id="approve-format-btn" class="btn btn-blue btn-sm" onclick="verifyDetectedFormat()">Approve &amp; Save Format</button>
       </div>
       <div class="card">
-        <div class="section-head">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2>Transaction Review &amp; Category Rules</h2>
-            <button type="button" id="view-grouped-btn" class="btn btn-navy btn-sm" onclick="setReviewViewMode('grouped')">Grouped by Vendor</button>
-            <button type="button" id="view-rows-btn" class="btn btn-outline btn-sm" onclick="setReviewViewMode('rows')">Individual Rows</button>
-            <button type="button" id="filter-review-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
-            <button type="button" id="filter-all-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(false)">All Transactions</button>
-            <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
-            <button type="button" id="review-read-notes-btn" class="btn btn-outline btn-sm" onclick="openPortalChatWithPrompt('Read my notes', true)" aria-label="Read my review notes with Portal Assistant">Read My Notes</button>
+        <div class="section-head" style="margin-bottom:4px;">
+          <h2>Transaction Review &amp; Category Rules</h2>
+          <input id="txn-search" type="search" placeholder="Filter vendor, city, or description…" oninput="renderReviewActive()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;min-width:240px;">
+        </div>
+        <div class="review-toolbar">
+          <div class="review-toolbar-left">
+            <div class="seg-group" role="group" aria-label="Review layout">
+              <button type="button" id="view-grouped-btn" class="seg-btn is-active" onclick="setReviewViewMode('grouped')">By Vendor</button>
+              <button type="button" id="view-rows-btn" class="seg-btn" onclick="setReviewViewMode('rows')">Individual Rows</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Transaction filter">
+              <button type="button" id="filter-review-btn" class="seg-btn is-active" onclick="setTxnFilter(true)">Needs Review</button>
+              <button type="button" id="filter-all-btn" class="seg-btn" onclick="setTxnFilter(false)">All</button>
+            </div>
           </div>
-          <input id="txn-search" type="search" placeholder="Filter vendor, city, or description..." oninput="renderReviewActive()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:240px;">
+          <div class="review-toolbar-right">
+            <button type="button" id="review-read-notes-btn" class="btn btn-outline btn-sm" onclick="openPortalChatWithPrompt('Read my notes', true)" aria-label="Read my review notes with Portal Assistant">Read My Notes</button>
+            <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
+          </div>
         </div>
         <div id="vendor-groups-summary" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
         <div id="vendor-groups-container" class="vendor-cluster-list"></div>
@@ -1674,15 +1702,17 @@
           <span>Portal Assistant</span>
           <span id="zeb-chat-job-badge" class="badge badge-blue">Active Job</span>
         </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-outline btn-sm" onclick="sendPortalChatText('Read my notes')" aria-label="Read my review notes one by one">Read notes</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="startNewPortalChatThread()">New</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant">Close</button>
+        <div style="display:flex;gap:2px;align-items:center;">
+          <button type="button" class="zeb-chat-icon-btn" onclick="startNewPortalChatThread()" title="Start a new thread">New</button>
+          <button type="button" class="zeb-chat-icon-btn" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant" title="Close">✕</button>
         </div>
       </div>
-      <select id="zeb-chat-thread-select" class="zeb-chat-thread-select" aria-label="Switch saved conversation thread" onchange="onSelectPortalChatThread(this.value)">
-        <option value="">New conversation…</option>
-      </select>
+      <div class="zeb-chat-subbar">
+        <select id="zeb-chat-thread-select" class="zeb-chat-thread-select" aria-label="Switch saved conversation thread" onchange="onSelectPortalChatThread(this.value)">
+          <option value="">New conversation…</option>
+        </select>
+        <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-outline btn-sm" style="white-space:nowrap;flex-shrink:0;" onclick="sendPortalChatText('Read my notes')" aria-label="Read my review notes one by one">Read notes</button>
+      </div>
     </div>
 
     <div id="zeb-chat-error" class="alert alert-err hidden" style="margin:10px 14px 0;" role="alert" aria-live="polite"></div>
@@ -2882,8 +2912,8 @@
 
   async function setTxnFilter(reviewOnly) {
     onlyReview = reviewOnly;
-    document.getElementById('filter-review-btn').className = `btn btn-sm ${onlyReview ? 'btn-navy' : 'btn-outline'}`;
-    document.getElementById('filter-all-btn').className = `btn btn-sm ${!onlyReview ? 'btn-navy' : 'btn-outline'}`;
+    document.getElementById('filter-review-btn').className = `seg-btn${onlyReview ? ' is-active' : ''}`;
+    document.getElementById('filter-all-btn').className = `seg-btn${!onlyReview ? ' is-active' : ''}`;
     if (!demoMode && currentJobId) {
       const res = await apiFetch(`/api/jobs/${currentJobId}/transactions?only_review=${onlyReview ? 'true' : 'false'}`);
       if (res.ok) currentTxns = (await res.json()).transactions || [];
@@ -4873,8 +4903,8 @@
     const gWrap = document.getElementById('vendor-groups-container');
     const gSum = document.getElementById('vendor-groups-summary');
     const rWrap = document.getElementById('rows-table-wrap');
-    if (gBtn) gBtn.className = reviewViewMode === 'grouped' ? 'btn btn-navy btn-sm' : 'btn btn-outline btn-sm';
-    if (rBtn) rBtn.className = reviewViewMode === 'rows' ? 'btn btn-navy btn-sm' : 'btn btn-outline btn-sm';
+    if (gBtn) gBtn.className = reviewViewMode === 'grouped' ? 'seg-btn is-active' : 'seg-btn';
+    if (rBtn) rBtn.className = reviewViewMode === 'rows' ? 'seg-btn is-active' : 'seg-btn';
     if (gWrap) gWrap.classList.toggle('hidden', reviewViewMode !== 'grouped');
     if (gSum) gSum.classList.toggle('hidden', reviewViewMode !== 'grouped');
     if (rWrap) rWrap.classList.toggle('hidden', reviewViewMode !== 'rows');
@@ -5946,14 +5976,23 @@
         '<div class="zeb-chat-starters">' +
           (function () {
             var nCount = (window._zebNotesState && window._zebNotesState.openCount) || 0;
-            var notesItem = nCount > 0
-              ? { label: 'Read my notes (' + nCount + ' waiting)', sub: 'Work through your queued review notes one by one', send: 'Read my notes' }
-              : { label: 'Read my notes', sub: 'Work through your review notes one by one', send: 'Read my notes' };
-            var items = [notesItem].concat(CHAT_STARTERS.map(function (p) { return { label: p, sub: '', send: p }; }));
+            var notesBadge = nCount > 0
+              ? '<span class="badge badge-blue">' + nCount + ' waiting</span>'
+              : '<span class="badge badge-slate">Queue</span>';
+            var items = [
+              { label: 'Read my notes', badge: notesBadge, sub: 'Work through your review notes one by one', send: 'Read my notes', featured: true },
+              { label: 'Summarize what needs review', sub: 'Exact review count and top vendor groups', send: 'Summarize what needs review' },
+              { label: 'Show top uncategorized vendors', sub: 'Highest-volume vendors still needing a rule', send: 'Show top uncategorized vendors' },
+              { label: 'Check my billing summary', sub: 'Current plan, usage, and billed periods', send: 'Check my billing summary' },
+              { label: 'List my active vendor rules', sub: 'Your saved Schedule C and personal rules', send: 'List my active vendor rules' }
+            ];
             return items.map(function (item) {
-              return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(item.send).replace(/'/g, '&#39;') + '\')">' +
-                escHtml(item.label) +
-                (item.sub ? '<span class="zeb-chat-starter-sub">' + escHtml(item.sub) + '</span>' : '') +
+              return '<button type="button" class="zeb-chat-starter' + (item.featured ? ' zeb-chat-starter-featured' : '') + '" onclick="sendPortalChatText(\'' + escHtml(item.send).replace(/'/g, '&#39;') + '\')">' +
+                '<span class="zeb-chat-starter-main">' +
+                  '<span class="zeb-chat-starter-title">' + escHtml(item.label) + (item.badge || '') + '</span>' +
+                  (item.sub ? '<span class="zeb-chat-starter-sub">' + escHtml(item.sub) + '</span>' : '') +
+                '</span>' +
+                '<span class="zeb-chat-starter-chev" aria-hidden="true">&#8250;</span>' +
               '</button>';
             }).join('');
           })() +
