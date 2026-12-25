@@ -753,6 +753,7 @@
     .zeb-chat-starters { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .zeb-chat-starter { width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-mist); color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
     .zeb-chat-starter:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+    .zeb-chat-starter-sub { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
     .zeb-chat-composer-wrap { padding: 12px 14px; border-top: 1px solid var(--border); background: #fff; }
     .zeb-chat-composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: #fff; }
     .zeb-chat-composer:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.12); }
@@ -1076,6 +1077,7 @@
             <button type="button" id="filter-review-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(true)">Needs Review Only</button>
             <button type="button" id="filter-all-btn" class="btn btn-outline btn-sm" onclick="setTxnFilter(false)">All Transactions</button>
             <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
+            <button type="button" id="review-read-notes-btn" class="btn btn-outline btn-sm" onclick="openPortalChatWithPrompt('Read my notes', true)" aria-label="Read my review notes with Portal Assistant">Read My Notes</button>
           </div>
           <input id="txn-search" type="search" placeholder="Filter vendor, city, or description..." oninput="renderReviewActive()" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;min-width:240px;">
         </div>
@@ -1673,7 +1675,7 @@
           <span id="zeb-chat-job-badge" class="badge badge-blue">Active Job</span>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-blue btn-sm hidden" onclick="sendPortalChatText('Read my notes')">Read notes</button>
+          <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-outline btn-sm" onclick="sendPortalChatText('Read my notes')" aria-label="Read my review notes one by one">Read notes</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="startNewPortalChatThread()">New</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant">Close</button>
         </div>
@@ -5463,6 +5465,7 @@
     var fabBadge = document.getElementById('zeb-fab-notes-badge');
     var sideBadge = document.getElementById('zeb-side-notes-badge');
     var headBtn = document.getElementById('zeb-chat-read-notes-btn');
+    var toolbarBtn = document.getElementById('review-read-notes-btn');
     if (fabBadge) {
       fabBadge.textContent = count + (count === 1 ? ' note' : ' notes');
       fabBadge.classList.toggle('hidden', count === 0);
@@ -5472,8 +5475,14 @@
       sideBadge.classList.toggle('hidden', count === 0);
     }
     if (headBtn) {
-      headBtn.textContent = 'Read notes (' + count + ')';
-      headBtn.classList.toggle('hidden', count === 0);
+      headBtn.textContent = count > 0 ? ('Read notes (' + count + ')') : 'Read notes';
+      headBtn.classList.toggle('btn-blue', count > 0);
+      headBtn.classList.toggle('btn-outline', count === 0);
+    }
+    if (toolbarBtn) {
+      toolbarBtn.textContent = count > 0 ? ('Read My Notes (' + count + ')') : 'Read My Notes';
+      toolbarBtn.classList.toggle('btn-blue', count > 0);
+      toolbarBtn.classList.toggle('btn-outline', count === 0);
     }
   }
 
@@ -5937,11 +5946,15 @@
         '<div class="zeb-chat-starters">' +
           (function () {
             var nCount = (window._zebNotesState && window._zebNotesState.openCount) || 0;
-            var items = nCount > 0
-              ? [{ label: 'Read my notes (' + nCount + ' waiting)', send: 'Read my notes' }].concat(CHAT_STARTERS.map(function (p) { return { label: p, send: p }; }))
-              : [{ label: 'Read my notes', send: 'Read my notes' }].concat(CHAT_STARTERS.map(function (p) { return { label: p, send: p }; }));
+            var notesItem = nCount > 0
+              ? { label: 'Read my notes (' + nCount + ' waiting)', sub: 'Work through your queued review notes one by one', send: 'Read my notes' }
+              : { label: 'Read my notes', sub: 'Work through your review notes one by one', send: 'Read my notes' };
+            var items = [notesItem].concat(CHAT_STARTERS.map(function (p) { return { label: p, sub: '', send: p }; }));
             return items.map(function (item) {
-              return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(item.send).replace(/'/g, '&#39;') + '\')">' + escHtml(item.label) + '</button>';
+              return '<button type="button" class="zeb-chat-starter" onclick="sendPortalChatText(\'' + escHtml(item.send).replace(/'/g, '&#39;') + '\')">' +
+                escHtml(item.label) +
+                (item.sub ? '<span class="zeb-chat-starter-sub">' + escHtml(item.sub) + '</span>' : '') +
+              '</button>';
             }).join('');
           })() +
         '</div></div>';
