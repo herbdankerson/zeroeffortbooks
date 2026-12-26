@@ -159,11 +159,26 @@
       color: var(--text);
       background: #fff;
     }
-    .field input:focus, .field select:focus {
-      outline: none;
+    .field input:focus-visible, .field select:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(29,91,255,0.12);
     }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 9999;
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
     .check-row {
       display: flex;
       align-items: flex-start;
@@ -786,7 +801,7 @@
     .zeb-chat-composer-wrap { padding: 12px 14px; border-top: 1px solid var(--border); background: #fff; }
     .zeb-chat-composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: #fff; }
     .zeb-chat-composer:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.12); }
-    .zeb-chat-textarea { flex: 1; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font-size: 13.5px; line-height: 1.45; max-height: 120px; padding: 4px 0; }
+    .zeb-chat-textarea { flex: 1; border: 0; outline: 2px solid transparent; resize: none; background: transparent; color: var(--text); font-size: 13.5px; line-height: 1.45; max-height: 120px; padding: 4px 0; }
     .zeb-chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 80; box-shadow: var(--shadow-md); }
     @media (max-width: 640px) { .zeb-cluster-grid { grid-template-columns: 1fr; } }
 
@@ -796,6 +811,7 @@
   <script src="zeb-config.js" defer></script>
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- AUTH GATE -->
 <section id="auth-view" class="auth-shell">
@@ -912,7 +928,7 @@
         </button>
         <button type="button" class="nav-item" data-tab="review" onclick="switchTab('review')">
           <span>Needs Review</span>
-          <span id="nav-review-badge" class="badge badge-amber">0</span>
+          <span id="nav-review-badge" class="badge badge-amber hidden">0</span>
         </button>
         <button type="button" class="nav-item" data-tab="vendors" onclick="switchTab('vendors')">
           <span>Vendors</span>
@@ -950,7 +966,7 @@
     </div>
   </aside>
 
-  <main>
+  <main id="main-content">
     <div id="demo-banner" class="demo-banner hidden">
       <span><strong>Sample Demo Mode:</strong> Viewing sample 2026 books. Create a free account to upload your own encrypted bank statements.</span>
       <button type="button" class="btn btn-navy btn-sm" onclick="exitDemoToAuth()">Sign Up / Sign In</button>
@@ -1059,7 +1075,7 @@
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF statements or receipt photos" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
           <h3>Drop Bank Statement PDFs &amp; Receipt Photos here</h3>
           <p>Accepts <strong>PDF</strong> bank/card/Cash App statements, <strong>CSV</strong> Cash App exports, and <strong>receipt photos (JPG, PNG, WebP, HEIC)</strong>. Photos convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and ±3 day statement matching.</p>
-          <input id="file-input" type="file" accept=".pdf,application/pdf,.csv,text/csv,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <input id="file-input" type="file" aria-label="Choose PDF statements or receipt photos" accept=".pdf,application/pdf,.csv,text/csv,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
           <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDFs or Receipt Photos</button>
         </div>
         <div id="cloud-import-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
@@ -1075,20 +1091,21 @@
 
     <!-- NEEDS REVIEW TAB -->
     <div id="panel-review" class="stack hidden">
-      </div>
-
       <div class="card" id="ux-review-report-card">
-        <div class="section-head">
+        <div class="section-head" style="margin-bottom:0;">
           <div>
             <h2>Review Report by Section</h2>
-            <div id="ux-review-report-sub" style="font-size:13px;color:var(--muted);">Loading structured review report...</div>
+            <div id="ux-review-report-sub" style="font-size:13px;color:var(--muted);">Loading structured review report…</div>
           </div>
           <div class="ux-btn-row">
+            <button type="button" id="ux-report-toggle-btn" class="btn btn-outline btn-sm" aria-expanded="false" onclick="toggleReviewReportCard()">Show Section Breakdown &#9662;</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadStructuredReviewReport()">Refresh Report</button>
           </div>
         </div>
-        <div id="ux-sec-cards" class="ux-sec-grid"></div>
-        <div id="ux-sec-detail" style="margin-top:10px;"></div>
+        <div id="ux-review-report-body" class="hidden" style="margin-top:12px;">
+          <div id="ux-sec-cards" class="ux-sec-grid"></div>
+          <div id="ux-sec-detail" style="margin-top:10px;"></div>
+        </div>
       </div>
             <div id="new-format-banner" class="hidden" style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <div style="font-size:13.5px;color:#1E3A8A;line-height:1.45;">
@@ -1100,7 +1117,7 @@
       <div class="card">
         <div class="section-head" style="margin-bottom:4px;">
           <h2>Transaction Review &amp; Category Rules</h2>
-          <input id="txn-search" type="search" placeholder="Filter vendor, city, or description…" oninput="renderReviewActive()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;min-width:240px;">
+          <input id="txn-search" type="search" aria-label="Filter transactions by vendor, city, or description" placeholder="Filter vendor, city, or description…" oninput="renderReviewActive()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;min-width:240px;">
         </div>
         <div class="review-toolbar">
           <div class="review-toolbar-left">
@@ -1274,14 +1291,14 @@
             <button type="button" id="pending-approve-btn" class="btn btn-blue btn-sm" disabled onclick="openSandboxCheckoutModal()">Approve &amp; Pay ($0.00)</button>
           </div>
         </div>
-        <div id="pending-approvals-list" style="font-size:13.5px;color:var(--muted);">Loading pending approvals...</div>
+        <div id="pending-approvals-list" style="font-size:13.5px;color:var(--muted);">Loading pending approvals…</div>
       </div>
 
       <div class="card" id="billing-plan-card">
         <div class="section-head">
           <div>
             <h2>Choose Your Plan</h2>
-            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Select Pay-As-You-Go or Annual ($59/account/year). Never auto-billed monthly.</p>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;" data-zeb-config="pricing.plan_selector_subtitle">Choose your billing mode below. Nothing is charged until you explicitly approve a job quote.</p>
           </div>
           <span id="billing-mode-badge" class="badge badge-slate">Free Preview</span>
         </div>
@@ -1290,15 +1307,15 @@
           <label id="bm-card-payg" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
             <input type="radio" name="billing_mode" id="bm-radio-payg" value="payg" onchange="onBillingModeUiChange()">
             <span>
-              <strong style="color:var(--navy);display:block;">Pay-As-You-Go</strong>
-              <span style="font-size:13px;color:var(--muted);">$10 first statement per account, then $6 repeat statement. Duplicate periods never double-charged.</span>
+              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span>
             </span>
           </label>
           <label id="bm-card-annual" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
             <input type="radio" name="billing_mode" id="bm-radio-annual" value="annual" onchange="onBillingModeUiChange()">
             <span>
-              <strong style="color:var(--navy);display:block;">Annual ($59 / account / year)</strong>
-              <span style="font-size:13px;color:var(--muted);">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span>
+              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span>
             </span>
           </label>
         </div>
@@ -1316,12 +1333,14 @@
 
         <!-- Manual Tax Year(s) selector removed: accounts and tax years are detected automatically from uploaded statements -->
         <p id="bm-years-note" style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45;">
-          Accounts and tax years are detected automatically from your uploaded statements. Unpaid years prompt you before processing.
+          <span data-zeb-config="terms.billing_terms_summary">Explicit approval required before any charge. Duplicate statement periods are never double-charged.</span>
+          <a href="/pricing.html" data-zeb-href="terms.pricing_url" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600;margin-left:6px;">Pricing Details</a> &middot;
+          <a href="/terms.html" data-zeb-href="terms.terms_url" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600;">Terms of Service</a>
         </p>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
           <div>
-            <div style="font-size:12.5px;color:var(--muted);">Estimated Charge (receipts: $15/100 first 200, then $10/100)</div>
+            <div style="font-size:12.5px;color:var(--muted);">Estimated Charge (<span data-zeb-config="pricing.receipts_summary">receipts: $15/100 first 200, then $10/100</span>)</div>
             <strong id="bm-quote-total" class="num" style="font-size:20px;color:var(--navy);">$10.00</strong>
             <span id="bm-quote-detail" style="font-size:12.5px;color:var(--muted);margin-left:8px;"></span>
           </div>
@@ -2427,6 +2446,7 @@
         switchTab(initialTab);
       }
       await loadIdentities();
+      if (typeof loadPendingApprovals === 'function') loadPendingApprovals();
       if (typeof probeOwnerGlobalRules === 'function') probeOwnerGlobalRules();
       if (typeof refreshPortalChatThreads === 'function') refreshPortalChatThreads();
       if (!targetTab) {
@@ -2865,7 +2885,8 @@
     const reviewCount = Number(summary.needs_review_count || 0);
     const rawCount = Number(job.raw_file_count || 0);
     document.getElementById('kpi-net').textContent = fmtMoney(summary.net_cents || 0);
-    document.getElementById('kpi-txns').textContent = `${summary.total_txns || 0} transactions extracted`;
+    const totalTxns = Number(summary.total_txns || 0);
+    document.getElementById('kpi-txns').textContent = `${totalTxns.toLocaleString()} transaction${totalTxns === 1 ? '' : 's'} extracted`;
     const acctList = Array.isArray(accounts) ? accounts : [];
     const varAccts = acctList.filter(a => Number(a.variance_cents || 0) !== 0);
     const varCents = acctList.length
@@ -2891,10 +2912,12 @@
       acctSel.innerHTML = '<option value="">All Accounts</option>' + banks.map(b => `<option value="${escHtml(b)}">${escHtml(b)}</option>`).join('');
       if (banks.includes(prevA)) acctSel.value = prevA;
     }
-    document.getElementById('kpi-review').textContent = String(reviewCount);
+    document.getElementById('kpi-review').textContent = reviewCount.toLocaleString();
     const badge = document.getElementById('nav-review-badge');
-    badge.textContent = String(reviewCount);
-    badge.className = `badge ${reviewCount > 0 ? 'badge-amber' : 'badge-teal'}`;
+    if (badge) {
+      badge.textContent = reviewCount.toLocaleString();
+      badge.className = `badge ${reviewCount > 0 ? 'badge-amber' : 'badge-teal hidden'}`;
+    }
     document.getElementById('kpi-vault').textContent = `${rawCount} file${rawCount === 1 ? '' : 's'}`;
     const vStatus = job.vault_status || (rawCount > 0 ? 'encrypted' : 'empty');
     document.getElementById('kpi-vault-sub').textContent = `Status: ${vStatus.charAt(0).toUpperCase() + vStatus.slice(1)}`;
@@ -2974,7 +2997,9 @@
     }
     const ent = clientEntitlement || { plan_tier: 'free', subscription_status: 'none', active: false };
     const active = !!ent.active;
-    const tierLabel = ent.plan_tier === 'free' ? 'Free Preview' : (ent.plan_tier.charAt(0).toUpperCase() + ent.plan_tier.slice(1) + ' Plan');
+    const tierLabel = (typeof window.zebTierLabel === 'function')
+      ? window.zebTierLabel(ent.plan_tier)
+      : (ent.plan_tier === 'free' ? 'Free Preview' : (ent.plan_tier.charAt(0).toUpperCase() + ent.plan_tier.slice(1) + ' Plan'));
     const badge = document.getElementById('plan-badge');
     if (badge) {
       badge.textContent = active ? `${tierLabel} (Active)` : 'Free Preview';
@@ -5043,9 +5068,20 @@
         if (g.min_date && String(g.min_date).length >= 4) yrs.add(String(g.min_date).slice(0, 4));
         if (g.max_date && String(g.max_date).length >= 4) yrs.add(String(g.max_date).slice(0, 4));
       });
-      const sortedYrs = [...yrs].sort().reverse();
-      yrSel.innerHTML = '<option value="">All Years</option>' + sortedYrs.map(y => `<option value="${escHtml(y)}">${escHtml(y)}</option>`).join('');
-      if (sortedYrs.includes(prevY)) yrSel.value = prevY;
+      const maxPlausibleYear = new Date().getFullYear() + 1;
+      const validYrs = [];
+      const outlierYrs = [];
+      [...yrs].sort().reverse().forEach(y => {
+        const n = parseInt(y, 10);
+        if (!Number.isNaN(n) && n >= 2010 && n <= maxPlausibleYear) validYrs.push(y);
+        else outlierYrs.push(y);
+      });
+      let optsHtml = '<option value="">All Years</option>' + validYrs.map(y => `<option value="${escHtml(y)}">${escHtml(y)}</option>`).join('');
+      if (outlierYrs.length) {
+        optsHtml += '<optgroup label="Flagged OCR Years (Check Date)">' + outlierYrs.map(y => `<option value="${escHtml(y)}">${escHtml(y)} (check date)</option>`).join('') + '</optgroup>';
+      }
+      yrSel.innerHTML = optsHtml;
+      if (validYrs.includes(prevY) || outlierYrs.includes(prevY)) yrSel.value = prevY;
     }
     const yrFilter = (yrSel && yrSel.value) || '';
     const acctFilter = ((document.getElementById('review-account-filter') && document.getElementById('review-account-filter').value) || '').toLowerCase();
@@ -5174,12 +5210,12 @@
             <option value="outside_city">Outside city / state</option>
           </select>
           <span id="vg-dates-${idx}" style="display:none;gap:4px;align-items:center;">
-            <input type="date" id="vg-dfrom-${idx}" value="${escHtml(g.min_date)}">
+            <input type="date" id="vg-dfrom-${idx}" aria-label="Rule start date" value="${escHtml(g.min_date)}">
             <span style="font-size:12px;color:var(--muted);">to</span>
-            <input type="date" id="vg-dto-${idx}" value="${escHtml(g.max_date)}">
+            <input type="date" id="vg-dto-${idx}" aria-label="Rule end date" value="${escHtml(g.max_date)}">
           </span>
           <span id="vg-city-${idx}" style="display:none;gap:4px;align-items:center;">
-            <select id="vg-loc-${idx}"><option value="">Pick city, state...</option>${locOptions}</select>
+            <select id="vg-loc-${idx}" aria-label="Rule city and state"><option value="">Pick city, state…</option>${locOptions}</select>
           </span>
           <button type="button" class="btn btn-blue btn-sm" onclick="applyVendorClusterRule(${idx}, '${escHtml(g.vendor_norm.replace(/'/g, "\\'"))}')">Apply &amp; Approve</button>
         </div>
@@ -5333,10 +5369,23 @@
     return '<span class="ux-pill ux-pill-red">' + Math.round(n*100) + '%</span>';
   }
 
+  window.toggleReviewReportCard = function(forceOpen) {
+    const body = document.getElementById('ux-review-report-body');
+    const btn = document.getElementById('ux-report-toggle-btn');
+    if (!body) return;
+    const isHidden = body.classList.contains('hidden');
+    const open = (typeof forceOpen === 'boolean') ? forceOpen : isHidden;
+    body.classList.toggle('hidden', !open);
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = open ? 'Hide Section Breakdown &#9652;' : 'Show Section Breakdown &#9662;';
+    }
+  };
+
   window.loadStructuredReviewReport = async function() {
     if (typeof demoMode !== 'undefined' && demoMode) return;
     const sub = document.getElementById('ux-review-report-sub');
-    if (sub) sub.textContent = 'Loading structured review report...';
+    if (sub) sub.textContent = 'Loading structured review report…';
     try {
       const q = (typeof currentJobId !== 'undefined' && currentJobId) ? `?job_id=${encodeURIComponent(currentJobId)}` : '';
       const res = await apiFetch('/api/review/report' + q);
@@ -5344,7 +5393,7 @@
       uxReportData = await res.json();
       const s = uxReportData.summary || {};
       const secs = uxReportData.sections || {};
-      if (sub) sub.textContent = `${s.total_txns || 0} txns · ${s.needs_review_count || 0} needs review · ${s.internal_transfer_count || 0} internal transfers · ${s.confirmed_count || 0} approved`;
+      if (sub) sub.textContent = `${Number(s.total_txns || 0).toLocaleString()} txns · ${Number(s.needs_review_count || 0).toLocaleString()} needs review · ${Number(s.internal_transfer_count || 0).toLocaleString()} internal transfers · ${Number(s.confirmed_count || 0).toLocaleString()} approved`;
       const cards = [
         {key:'trips', title:'Auto-Detected Trips', count:(secs.trips||{}).count||0, sub:'Out-of-state clusters'},
         {key:'p2p_transfers', title:'P2P & Transfers', count:(secs.p2p_transfers||{}).count||0, sub:'Label counterparties'},
@@ -6170,12 +6219,24 @@
         '</div></div>';
       return;
     }
+    function renderChatMarkdown(raw) {
+      var safe = escHtml(raw == null ? '' : String(raw));
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.06);padding:1px 4px;border-radius:4px;font-size:12.5px;">$1</code>');
+      safe = safe.replace(/(^|\s)_([^_\n]+)_(?=\s|[.,;:!?]|$)/g, '$1<em>$2</em>');
+      return safe;
+    }
     box.innerHTML = chatState.messages.map(function (m) {
       var cls = m.role === 'user' ? 'zeb-chat-msg zeb-chat-msg-user' : 'zeb-chat-msg zeb-chat-msg-asst';
-      return '<div class="' + cls + '">' + escHtml(m.content) + '</div>';
+      var body = m.role === 'user' ? escHtml(m.content) : renderChatMarkdown(m.content);
+      return '<div class="' + cls + '">' + body + '</div>';
     }).join('') + (chatState.sending ? '<div class="zeb-chat-msg zeb-chat-msg-asst" style="opacity:0.7;">Thinking…</div>' : '');
     box.scrollTop = box.scrollHeight;
   }
+
+  window.addEventListener('zeb:config-ready', function () {
+    if (typeof renderPlanStatus === 'function') renderPlanStatus();
+  });
 
   window.togglePortalChat = function (forceOpen) {
     var drawer = document.getElementById('zeb-chat-drawer');

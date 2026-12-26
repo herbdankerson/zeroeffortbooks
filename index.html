@@ -233,19 +233,19 @@
         <p class="sub">Pay per statement or lock one low annual rate per account. Never auto-billed monthly.</p>
         <div class="grid-3">
           <div class="card">
-            <h3>Pay-As-You-Go</h3>
-            <div class="price-big num">$10 <span class="price-unit">first statement</span></div>
-            <p style="margin-top:8px;">Then <strong>$6 per repeat statement</strong> on the same account. Duplicate date periods are never double-charged.</p>
+            <h3 data-zeb-config="pricing.payg_label">Pay-As-You-Go</h3>
+            <div class="price-big num"><span data-zeb-price="payg_first">$10</span> <span class="price-unit">first statement</span></div>
+            <p style="margin-top:8px;" data-zeb-config="pricing.payg_summary">Then <strong>$6 per repeat statement</strong> on the same account. Duplicate date periods are never double-charged.</p>
           </div>
           <div class="card" style="border-color:var(--blue);">
-            <h3>Annual Plan</h3>
-            <div class="price-big num">$59 <span class="price-unit">/ account / year</span></div>
-            <p style="margin-top:8px;">Saves <strong>$17/yr</strong> vs. 12 monthly Pay-As-You-Go statements ($76/yr). Covers only the tax years you explicitly select and pay for.</p>
+            <h3 data-zeb-tier="annual">Annual Plan</h3>
+            <div class="price-big num"><span data-zeb-price="annual_per_account">$59</span> <span class="price-unit">/ account / year</span></div>
+            <p style="margin-top:8px;" data-zeb-config="pricing.annual_summary">Saves <strong>$17/yr</strong> vs. 12 monthly Pay-As-You-Go statements ($76/yr). Covers only the tax years you explicitly select and pay for.</p>
           </div>
           <div class="card">
             <h3>Tiered Receipts</h3>
-            <div class="price-big num">$15 <span class="price-unit">/ 100 receipts</span></div>
-            <p style="margin-top:8px;">For the first 200 receipts, then <strong>$10 per 100 receipts</strong> after 200. Billed only when you add receipt processing.</p>
+            <div class="price-big num"><span data-zeb-price="receipts_tier1">$15</span> <span class="price-unit">/ 100 receipts</span></div>
+            <p style="margin-top:8px;">For the first <span data-zeb-price="receipts_tier1_limit">200</span> receipts, then <strong><span data-zeb-price="receipts_tier2">$10</span> per 100 receipts</strong> after <span data-zeb-price="receipts_tier1_limit">200</span>. Billed only when you add receipt processing.</p>
           </div>
         </div>
         <div style="margin-top:22px;">

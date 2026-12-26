@@ -24,23 +24,25 @@
     .callout { background:#EEF4FF; border:1px solid #BFDBFE; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:14.5px; color:var(--navy); }
     @media (max-width:640px) { main { margin:16px; padding:24px 20px; } }
   </style>
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
   <header>
     <div class="nav">
-      <a class="brand" href="index.html">ZeroEffortBooks</a>
+      <a class="brand" href="index.html" data-zeb-config="site.brand_name">ZeroEffortBooks</a>
       <div class="links">
-        <a href="privacy.html">Privacy Policy</a>
+        <a href="pricing.html" data-zeb-href="terms.pricing_url">Pricing</a>
+        <a href="privacy.html" data-zeb-href="terms.privacy_url">Privacy Policy</a>
         <a href="portal.html">Client Portal</a>
       </div>
     </div>
   </header>
   <main>
     <h1>Terms of Service &amp; End User License Agreement</h1>
-    <div class="meta">Effective Date: December 16, 2026 &middot; Version 2026-12-16 &middot; Sarasota, Florida</div>
+    <div class="meta">Effective Date: <span data-zeb-config="terms.effective_date">2026-12-26</span> &middot; Sarasota, Florida</div>
 
     <div class="callout">
-      <strong>Bookkeeping Cleanup Software Only (Not a CPA Firm):</strong> ZeroEffortBooks provides automated statement digitization, transaction categorization, and reconciliation exports only. We are not a Certified Public Accounting (CPA) firm, law firm, or licensed tax preparer. We do not provide tax, legal, or accounting advice and do not prepare or file federal or state tax returns.
+      <strong>Bookkeeping Cleanup Software Only (Not a CPA Firm):</strong> <span data-zeb-config="terms.tax_disclaimer">ZeroEffortBooks provides automated statement digitization, transaction categorization, and reconciliation exports only. We are not a Certified Public Accounting (CPA) firm, law firm, or licensed tax preparer. We do not provide tax, legal, or accounting advice and do not prepare or file federal or state tax returns.</span>
     </div>
 
     <h2>1. Acceptance of Terms</h2>
@@ -58,7 +60,7 @@
     <p>ZeroEffortBooks uses automated text extraction, optical character recognition (OCR), and AI-assisted categorization to draft reconciled ledgers and flag uncertain items for your review. You are solely responsible for reviewing all extracted totals, transfer matches, and Schedule C categories before relying on them or submitting them to a CPA, bookkeeper, or tax authority.</p>
 
     <h2>4. Fees, Billing &amp; Refunds</h2>
-    <p>Pricing is displayed transparently on zeroeffortbooks.com based on tax year, account count, receipt volume, and billing cadence. Payments are processed securely through Square. Full-year cleanup packages are eligible for a full refund if canceled before statement processing begins; recurring plans may be canceled at any time prior to the next billing cycle.</p>
+    <p><span data-zeb-config="terms.billing_terms_summary">Explicit approval required before any charge. Duplicate statement periods are never double-charged.</span> Current rates and the interactive cost estimator are published on our <a href="pricing.html" data-zeb-href="terms.pricing_url" style="color:#1D5BFF;font-weight:600;">Pricing page</a>. Payments are processed securely through Square.</p>
 
     <h2>5. Data Security, Vault Shredding &amp; Account Deletion</h2>
     <p>Raw uploaded PDFs are encrypted at rest in an isolated per-job vault and may be permanently shredded at any time via the Client Portal upon approval of your books. You may export all account data or permanently delete your account and all associated files from the Account &amp; Data page.</p>
@@ -76,7 +78,7 @@
     <p>These Terms are governed by the laws of the State of Florida without regard to conflict-of-law principles. Any dispute not resolved informally shall be brought exclusively in the state or federal courts located in Sarasota County, Florida.</p>
 
     <h2>10. Contact</h2>
-    <p>Questions about these Terms may be sent to <strong>hello@zeroeffortbooks.com</strong>.</p>
+    <p>Questions about these Terms may be sent to <strong><a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email" style="color:#1D5BFF;text-decoration:none;">hello@zeroeffortbooks.com</a></strong>.</p>
   </main>
 </body>
 </html>

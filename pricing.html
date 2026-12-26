@@ -180,7 +180,7 @@
     <section class="hero" style="padding-bottom:32px;">
       <div class="container">
         <h1>Simple pricing per account, with zero surprise renewals.</h1>
-        <p class="lead">Choose Pay-As-You-Go or Annual ($59/account/year). Every dollar is calculated upfront from detected statement dates — never automatic monthly charges.</p>
+        <p class="lead" data-zeb-config="pricing.plan_selector_subtitle">Choose Pay-As-You-Go or Annual ($59/account/year). Every dollar is calculated upfront from detected statement dates — never automatic monthly charges.</p>
       </div>
     </section>
 
@@ -189,9 +189,9 @@
         <div class="grid-2" style="align-items:start;">
           <div class="stack" style="display:grid;gap:18px;">
             <div class="card" id="plan-card-payg">
-              <h3>Pay-As-You-Go</h3>
-              <div class="price-big num">$10 <span class="price-unit">first statement / account</span></div>
-              <p style="margin-top:8px;"><strong>$6 per repeat statement</strong> on the same account. Duplicate statement date periods are automatically deduplicated.</p>
+              <h3 data-zeb-config="pricing.payg_label">Pay-As-You-Go</h3>
+              <div class="price-big num"><span data-zeb-price="payg_first">$10</span> <span class="price-unit">first statement / account</span></div>
+              <p style="margin-top:8px;" data-zeb-config="pricing.payg_summary"><strong>$6 per repeat statement</strong> on the same account. Duplicate statement date periods are automatically deduplicated.</p>
               <ul class="check-list">
                 <li>Best for occasional or catch-up uploads</li>
                 <li>Charged per unique detected statement period</li>
@@ -204,9 +204,9 @@
             </div>
 
             <div class="card" id="plan-card-annual" style="border-color:var(--blue);">
-              <h3>Annual Plan</h3>
-              <div class="price-big num">$59 <span class="price-unit">/ account / year</span></div>
-              <p style="margin-top:8px;">Saves <strong>$17/year</strong> compared to 12 monthly Pay-As-You-Go statements ($10 + 11 &times; $6 = $76/yr).</p>
+              <h3 data-zeb-tier="annual">Annual Plan</h3>
+              <div class="price-big num"><span data-zeb-price="annual_per_account">$59</span> <span class="price-unit">/ account / year</span></div>
+              <p style="margin-top:8px;" data-zeb-config="pricing.annual_summary">Saves <strong>$17/year</strong> compared to 12 monthly Pay-As-You-Go statements ($10 + 11 &times; $6 = $76/yr).</p>
               <ul class="check-list">
                 <li>Covers up to 12 monthly statements for one account &amp; tax year</li>
                 <li>Strict year protection: unpaid tax years are never processed silently</li>
@@ -221,9 +221,9 @@
             <div class="card card-soft">
               <h3>Tiered Receipts Add-On</h3>
               <ul class="check-list" style="margin-top:8px;">
-                <li><strong>First 200 receipts:</strong> $15 per 100 receipts</li>
-                <li><strong>After 200 receipts:</strong> $10 per 100 receipts</li>
-                <li>Example: 300 receipts = $30 (first 200) + $10 (next 100) = <strong>$40 total</strong></li>
+                <li><strong>First <span data-zeb-price="receipts_tier1_limit">200</span> receipts:</strong> <span data-zeb-price="receipts_tier1">$15</span> per 100 receipts</li>
+                <li><strong>After <span data-zeb-price="receipts_tier1_limit">200</span> receipts:</strong> <span data-zeb-price="receipts_tier2">$10</span> per 100 receipts</li>
+                <li data-zeb-config="pricing.billing_policy_note">Zero surprise charges — every job shows an itemized quote before payment.</li>
               </ul>
             </div>
           </div>
@@ -232,8 +232,8 @@
             <h2 style="font-size:22px;margin-bottom:14px;">Interactive Cost Estimator</h2>
             <div style="margin-bottom:16px;">
               <div class="pill-toggle" role="tablist" aria-label="Choose billing plan">
-                <button type="button" id="est-btn-payg" class="active" onclick="setEstMode('payg')">Pay-As-You-Go</button>
-                <button type="button" id="est-btn-annual" onclick="setEstMode('annual')">Annual ($59/acct/yr)</button>
+                <button type="button" id="est-btn-payg" class="active" onclick="setEstMode('payg')" data-zeb-config="pricing.payg_label">Pay-As-You-Go</button>
+                <button type="button" id="est-btn-annual" onclick="setEstMode('annual')" data-zeb-config="pricing.annual_label">Annual ($59/acct/yr)</button>
               </div>
             </div>
 
@@ -275,11 +275,11 @@
         <div class="grid-2">
           <div class="card">
             <h3>When you're charged</h3>
-            <p>Pay-As-You-Go charges per unique detected statement date period ($10 first statement per new account, $6 repeat). Annual is prepaid per account and tax year you explicitly pick. Unpaid tax years on Annual are blocked cleanly until you opt in.</p>
+            <p><span data-zeb-config="pricing.payg_summary">Pay-As-You-Go charges per unique detected statement date period.</span> <span data-zeb-config="terms.billing_terms_summary">Explicit approval required before any charge. Duplicate statement periods are never double-charged.</span></p>
           </div>
           <div class="card">
             <h3>No surprise auto-billing</h3>
-            <p>ZeroEffortBooks never sets up hidden monthly auto-charges (`auto_bill_monthly` defaults to off). Duplicate uploads for an already-billed statement period on the same account are never billed twice.</p>
+            <p><span data-zeb-config="pricing.billing_policy_note">Zero surprise charges — every job shows an itemized quote before payment.</span> Review our full <a href="terms.html" data-zeb-href="terms.terms_url">Terms of Service</a> before paying.</p>
           </div>
         </div>
       </div>
