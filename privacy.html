@@ -24,20 +24,22 @@
     .callout { background:#F0FDFA; border:1px solid #99F6E4; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:14.5px; color:#0F766E; }
     @media (max-width:640px) { main { margin:16px; padding:24px 20px; } }
   </style>
+  <script src="zeb-config.js" defer></script>
 </head>
 <body>
   <header>
     <div class="nav">
-      <a class="brand" href="index.html">ZeroEffortBooks</a>
+      <a class="brand" href="index.html" data-zeb-config="site.brand_name">ZeroEffortBooks</a>
       <div class="links">
-        <a href="terms.html">Terms &amp; EULA</a>
+        <a href="pricing.html" data-zeb-href="terms.pricing_url">Pricing</a>
+        <a href="terms.html" data-zeb-href="terms.terms_url">Terms &amp; EULA</a>
         <a href="portal.html">Client Portal</a>
       </div>
     </div>
   </header>
   <main>
     <h1>Privacy Policy</h1>
-    <div class="meta">Effective Date: December 16, 2026 &middot; Version 2026-12-16 &middot; Sarasota, Florida</div>
+    <div class="meta">Effective Date: <span data-zeb-config="terms.effective_date">2026-12-26</span> &middot; Sarasota, Florida</div>
 
     <div class="callout">
       <strong>Privacy-First Retention:</strong> Your raw PDF bank statements are encrypted with AES on arrival and can be cryptographically overwritten and permanently deleted the moment you approve your books or delete your account. We never sell your financial data.
@@ -78,7 +80,7 @@
     </ul>
 
     <h2>6. Contact</h2>
-    <p>Privacy questions or data requests can be sent to <strong>hello@zeroeffortbooks.com</strong>.</p>
+    <p>Privacy questions or data requests can be sent to <strong><a href="mailto:hello@zeroeffortbooks.com" data-zeb-config="site.support_email" style="color:#1D5BFF;text-decoration:none;">hello@zeroeffortbooks.com</a></strong>.</p>
   </main>
 </body>
 </html>

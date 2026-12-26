@@ -64,7 +64,7 @@
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn { transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
-    .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.22); }
+    .btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.22); }
     .btn-blue { background: var(--blue); color: #fff; border-color: transparent; box-shadow: 0 1px 2px rgba(29, 91, 255, 0.24); }
     .btn-blue:hover:not(:disabled) { background: var(--blue-hover); box-shadow: 0 2px 6px rgba(29, 91, 255, 0.28); }
     .btn-navy { background: var(--navy); color: #fff; border-color: transparent; }
@@ -1182,18 +1182,18 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="loadVendorsDirectory()">Refresh</button>
         </div>
         <div class="ux-filter-bar">
-          <input id="uv-search" type="search" placeholder="Search vendor or city..." oninput="debounceLoadVendors()" style="min-width:200px;">
-          <input id="uv-cities" type="text" placeholder="Cities (comma-separated)..." title="e.g. Portland, Venice, Norwalk" style="min-width:190px;">
-          <input id="uv-date-from" type="date" title="From date">
-          <input id="uv-date-to" type="date" title="To date">
-          <select id="uv-label" onchange="loadVendorsDirectory()">
+          <input id="uv-search" type="search" aria-label="Search vendor or city" placeholder="Search vendor or city…" oninput="debounceLoadVendors()" style="min-width:200px;">
+          <input id="uv-cities" type="text" aria-label="Filter by cities (comma-separated)" placeholder="Cities (comma-separated)…" title="e.g. Portland, Venice, Norwalk" style="min-width:190px;">
+          <input id="uv-date-from" type="date" aria-label="Filter from date" title="From date">
+          <input id="uv-date-to" type="date" aria-label="Filter to date" title="To date">
+          <select id="uv-label" aria-label="Filter by vendor label" onchange="loadVendorsDirectory()">
             <option value="">All Labels</option>
             <option value="unlabeled">Unlabeled</option>
             <option value="business">Business</option>
             <option value="personal">Personal</option>
             <option value="transfer">Transfers / P2P</option>
           </select>
-          <select id="uv-sort" onchange="loadVendorsDirectory()">
+          <select id="uv-sort" aria-label="Sort vendors" onchange="loadVendorsDirectory()">
             <option value="count">Sort: Txn Count</option>
             <option value="total">Sort: Total Spend</option>
             <option value="last_date">Sort: Most Recent</option>
@@ -1378,9 +1378,9 @@
         <div class="card">
           <div class="section-head"><h2>How &amp; When You&rsquo;re Charged</h2></div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6;">
-            <li><strong>Pay-As-You-Go:</strong> $10 for the first statement on each new account, then $6 per repeat statement. Detected date periods are deduplicated automatically.</li>
-            <li><strong>Annual ($59/account/yr):</strong> Prepaid per account and tax year you pick. Statements for unpaid years return a clear pause notice and are never processed silently.</li>
-            <li><strong>No monthly auto-billing:</strong> Automatic monthly charging is off by default and never enabled without your explicit opt-in.</li>
+            <li><strong data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>: <span data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span></li>
+            <li><strong data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>: <span data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span></li>
+            <li><strong>No monthly auto-billing:</strong> <span data-zeb-config="pricing.billing_policy_note">Zero surprise charges — every job shows an itemized quote before payment.</span></li>
           </ul>
         </div>
         <div class="card" id="billing-card-setup">
@@ -1469,7 +1469,7 @@
         <div class="stack">
           <div class="card">
             <div class="section-head"><h2>Linked Login Methods</h2></div>
-            <div id="identities-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">Loading linked providers...</p></div>
+            <div id="identities-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">Loading linked providers…</p></div>
             <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" id="link-google-btn" class="btn btn-outline btn-sm" onclick="linkGoogleAccount()">+ Link Google Account</button>
             </div>
@@ -1513,7 +1513,7 @@
 
       <div class="card">
         <div class="section-head"><h2>Legal Agreements Accepted</h2></div>
-        <div id="legal-status" style="font-size:14px;color:var(--muted);">Loading acceptance record...</div>
+        <div id="legal-status" style="font-size:14px;color:var(--muted);">Loading acceptance record…</div>
         <div style="margin-top:12px;display:flex;gap:14px;font-size:13.5px;">
           <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Terms of Service &amp; EULA</a>
           <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Privacy Policy</a>
@@ -1610,7 +1610,7 @@
           <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-regrant-folder-btn" onclick="regrantLocalSyncFolder()">Re-grant Access</button>
           <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-rescan-folder-btn" onclick="rescanLocalSyncFolder()">Rescan Folder</button>
           <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-remove-folder-btn" style="border-color:#FCA5A5;color:var(--red);" onclick="removeLocalSyncFolder()">Remove Folder</button>
-          <input type="file" id="mcp-folder-fallback-input" webkitdirectory multiple accept=".pdf,.csv,.jpg,.jpeg,.png,.webp,.heic" style="display:none;" onchange="handleFallbackFolderPicked(this.files)">
+          <input type="file" id="mcp-folder-fallback-input" aria-label="Choose local statements folder" webkitdirectory multiple accept=".pdf,.csv,.jpg,.jpeg,.png,.webp,.heic" style="display:none;" onchange="handleFallbackFolderPicked(this.files)">
         </div>
 
         <div id="mcp-folder-status" style="margin-top:12px;font-size:13.5px;color:#475569;">
@@ -1798,7 +1798,7 @@
       <h3 style="margin:0;font-size:18px;" id="ocr-page-title">Source Statement Page</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="closeOcrPageModal()">Close</button>
     </div>
-    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page...</div>
+    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page…</div>
   </div>
 </div>
 
@@ -1808,7 +1808,7 @@
     <h3 style="color:var(--red);margin-bottom:8px;">Permanently Delete Account</h3>
     <p style="font-size:14px;color:var(--muted);margin:0 0 10px;">This will shred all encrypted PDFs, erase all PostgreSQL records, and remove your login immediately. Type <strong>DELETE</strong> to confirm.</p>
     <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.45;">If you sign in with Google, clicking <strong>Continue with Google</strong> again later will create a brand-new empty account. To remove app permissions from Google too, visit <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener" style="color:var(--blue);">myaccount.google.com/permissions</a>.</p>
-    <div class="field"><input id="del-confirm-input" type="text" placeholder="Type DELETE"></div>
+    <div class="field"><input id="del-confirm-input" type="text" aria-label="Type DELETE to confirm account deletion" placeholder="Type DELETE"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
       <button type="button" class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Cancel</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteAccount()">Delete Permanently</button>
@@ -1865,7 +1865,11 @@
 <script>
   const AUTH_BASE = 'https://auth.zeroeffortbooks.com';
   const API_BASE = 'https://api.zeroeffortbooks.com';
-  const LEGAL_VERSION = '2026-12-16';
+  let LEGAL_VERSION = (window.ZEB_CONFIG && window.ZEB_CONFIG.terms && window.ZEB_CONFIG.terms.effective_date) || '2026-12-26';
+  window.addEventListener('zeb:config-ready', function (ev) {
+    const dt = ev && ev.detail && ev.detail.terms && ev.detail.terms.effective_date;
+    if (dt) LEGAL_VERSION = String(dt);
+  });
 
   const AUTH_STORAGE_KEY = 'zeb_gotrue_v1';
 
@@ -2803,7 +2807,7 @@
     }
     errEl.classList.add('hidden');
     btn.disabled = true;
-    btn.textContent = 'Saving...';
+    btn.textContent = 'Saving…';
     try {
       const res = await apiFetch('/api/me', {
         method: 'PATCH',
@@ -2963,7 +2967,7 @@
   async function verifyDetectedFormat() {
     if (demoMode || !currentJobData || !currentJobData.job || !currentJobData.job.format_id) return;
     const btn = document.getElementById('approve-format-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
     try {
       const res = await apiFetch(`/api/formats/${currentJobData.job.format_id}/verify`, { method: 'POST' });
       const d = await res.json();
@@ -3337,7 +3341,7 @@
       review: ['Needs Review', 'Confirm flagged vendors once so future statements categorize automatically.'],
       vendors: ['Vendors Directory', 'Filter vendors by city and date range, then toggle Business vs Personal rules in one click.'],
       exports: ['Exports & Vault', 'Download CPA-ready packs and shred raw PDFs upon approval.'],
-      billing: ['Billing & Payments', 'Choose Pay-As-You-Go or Annual ($59/account/yr), see what you paid for, and review charge timing.'],
+      billing: ['Billing & Payments', 'Choose your billing mode, see what you paid for, and review itemized quotes before paying.'],
       account: ['Account & Data', 'Manage your profile, Postgres preferences, linked logins, legal agreements, and data deletion.'],
       mcp: ['MCP & Connections', 'Connect AI assistants via hosted Client MCP or sync an approved local folder right in your browser.'],
       'my-rules': ['My Rules', 'Audit your saved cross-account vendor rules and remove any that no longer apply.'],
@@ -3869,7 +3873,7 @@
     const accts = Math.max(1, parseInt(document.getElementById('bm-accounts').value || '1', 10));
     const rcpts = Math.max(0, parseInt(document.getElementById('bm-receipts').value || '0', 10));
     const btn = document.getElementById('bm-save-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
     try {
       const res = await apiFetch('/api/me/billing-mode', {
         method: 'POST',
@@ -3889,7 +3893,10 @@
       const d = await res.json();
       if (d.client) clientProfile = d.client;
       if (d.entitlement) clientEntitlement = d.entitlement;
-      toast(`Saved ${mode === 'annual' ? 'Annual ($59/acct/yr)' : 'Pay-As-You-Go'} preference.`);
+      const label = (window.ZEB_CONFIG && window.ZEB_CONFIG.pricing)
+        ? (mode === 'annual' ? (window.ZEB_CONFIG.pricing.annual_label || 'Annual Plan') : (window.ZEB_CONFIG.pricing.payg_label || 'Pay-As-You-Go'))
+        : (mode === 'annual' ? 'Annual Plan' : 'Pay-As-You-Go');
+      toast(`Saved ${label} preference.`);
       await loadBillingTab();
     } catch (err) {
       toast(err.message);
@@ -5581,7 +5588,7 @@
     if (typeof demoMode !== 'undefined' && demoMode) return;
     const tb = document.getElementById('uv-tbody');
     const sub = document.getElementById('ux-vendors-sub');
-    if (tb) tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Loading vendors...</td></tr>';
+    if (tb) tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Loading vendors…</td></tr>';
     const qs = new URLSearchParams();
     const srch = (document.getElementById('uv-search')?.value || '').trim();
     const cities = (document.getElementById('uv-cities')?.value || '').trim();

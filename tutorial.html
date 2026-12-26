@@ -215,16 +215,16 @@
           <p>Compare both options anytime on the <a href="pricing.html">Pricing &amp; Estimator</a> page. Automatic monthly billing defaults to off, and unpaid tax years are never processed silently.</p>
           <div class="grid-3" style="margin-top:14px;">
             <div class="card card-soft" style="padding:16px;">
-              <h3 style="font-size:15px;">Pay-As-You-Go</h3>
-              <p><strong>$10</strong> first statement per new unique account, then <strong>$6</strong> per repeat statement on that account.</p>
+              <h3 style="font-size:15px;" data-zeb-config="pricing.payg_label">Pay-As-You-Go</h3>
+              <p data-zeb-config="pricing.payg_summary"><strong>$10</strong> first statement per new unique account, then <strong>$6</strong> per repeat statement on that account.</p>
             </div>
             <div class="card card-soft" style="padding:16px;">
-              <h3 style="font-size:15px;">Annual Plan</h3>
-              <p><strong>$59 / account / year</strong> (saves $17/yr vs. 12 monthly PAYG statements at $76/yr).</p>
+              <h3 style="font-size:15px;" data-zeb-tier="annual">Annual Plan</h3>
+              <p><strong data-zeb-config="pricing.annual_label">$59 / account / year</strong> — <span data-zeb-config="pricing.annual_summary">saves $17/yr vs. 12 monthly PAYG statements at $76/yr.</span></p>
             </div>
             <div class="card card-soft" style="padding:16px;">
               <h3 style="font-size:15px;">Tiered Receipts</h3>
-              <p><strong>$15 / 100</strong> for the first 200 receipts, then <strong>$10 / 100</strong> after 200.</p>
+              <p><strong><span data-zeb-price="receipts_tier1">$15</span> / 100</strong> for the first <span data-zeb-price="receipts_tier1_limit">200</span> receipts, then <strong><span data-zeb-price="receipts_tier2">$10</span> / 100</strong> after <span data-zeb-price="receipts_tier1_limit">200</span>.</p>
             </div>
           </div>
         </div>
