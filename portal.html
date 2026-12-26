@@ -5441,6 +5441,40 @@
     if (res && res.ok) await loadStructuredReviewReport();
   };
 
+  window.confirmHomeBase = async function() {
+    const res = await apiFetch('/api/me/home-location', {
+      method: 'PATCH',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ confirm_only: true }),
+    });
+    if (res && res.ok) await loadStructuredReviewReport();
+  };
+
+  window.toggleHomeBaseEdit = function() {
+    const f = document.getElementById('ux-home-edit-form');
+    if (f) f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+  };
+
+  window.saveHomeBaseOverride = async function() {
+    const cityEl = document.getElementById('ux-home-city-input');
+    const stEl = document.getElementById('ux-home-state-input');
+    const btn = document.getElementById('ux-home-save-btn');
+    const home_city = cityEl ? cityEl.value.trim() : '';
+    const home_state = stEl ? stEl.value.trim().toUpperCase().slice(0, 2) : '';
+    if (!/^[A-Z]{2}$/.test(home_state)) { alert('Enter a 2-letter US state code (e.g. FL).'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Re-scanning...'; }
+    try {
+      const res = await apiFetch('/api/me/home-location', {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ home_city, home_state, confirm_only: false }),
+      });
+      if (res && res.ok) await loadStructuredReviewReport();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Save & Re-Scan Trips'; }
+    }
+  };
+
   window.labelUxTrip = async function(tripKey, label) {
     const autoEl = document.getElementById('trip-auto-' + tripKey.replace(/[^a-zA-Z0-9]/g,'_'));
     const autoTag = autoEl ? autoEl.checked : true;
@@ -5478,8 +5512,35 @@
     const items = sec.items || [];
 
     if (uxActiveSection === 'trips') {
-      if (!items.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;">No out-of-state trips detected yet.</div>'; return; }
-      box.innerHTML = items.slice(0, 25).map(t => {
+      const hl = (uxReportData && uxReportData.home_location) || {};
+      const hCity = hl.home_city || '';
+      const hState = hl.home_state || '';
+      const hLabel = (hCity && hState) ? `${hCity}, ${hState}` : (hState || 'Not detected yet');
+      const hSrc = hl.home_source === 'user_override'
+        ? 'Manual override ✓'
+        : hl.home_source === 'statement_header'
+          ? `Detected from ${hl.home_detected_from || 'statement header'}`
+          : 'Inferred from transactions';
+      const hStatusPill = hl.home_confirmed
+        ? '<span class="ux-pill ux-pill-green">Confirmed</span>'
+        : '<span class="ux-pill ux-pill-amber">Please confirm</span>';
+      const homeBar = `<div id="ux-home-base-bar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">
+        <div style="font-size:13px;color:#0F172A;">
+          <strong>Home Base:</strong> ${esc(hLabel)} ${hStatusPill}
+          <span style="font-size:12px;color:#64748B;margin-left:6px;">(${esc(hSrc)} — moved without updating your bank address? Override here.)</span>
+        </div>
+        <div class="ux-btn-row">
+          ${(!hl.home_confirmed && hState) ? '<button type="button" class="btn btn-navy btn-sm" onclick="confirmHomeBase()">Confirm</button>' : ''}
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleHomeBaseEdit()">Change / Override</button>
+        </div>
+        <div id="ux-home-edit-form" style="display:none;width:100%;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #CBD5E1;">
+          <input type="text" id="ux-home-city-input" aria-label="Home city" placeholder="City (e.g. Sarasota)" value="${esc(hCity)}" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;width:180px;">
+          <input type="text" id="ux-home-state-input" aria-label="Home state 2-letter code" placeholder="State (e.g. FL)" maxlength="2" value="${esc(hState)}" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;width:72px;text-transform:uppercase;">
+          <button type="button" id="ux-home-save-btn" class="btn btn-navy btn-sm" onclick="saveHomeBaseOverride()">Save &amp; Re-Scan Trips</button>
+        </div>
+      </div>`;
+      if (!items.length) { box.innerHTML = homeBar + '<div style="color:var(--muted);font-size:13px;">No out-of-state trips detected yet.</div>'; return; }
+      box.innerHTML = homeBar + items.slice(0, 25).map(t => {
         const safeId = t.trip_key.replace(/[^a-zA-Z0-9]/g,'_');
         const lblPill = t.label === 'business' ? '<span class="ux-pill ux-pill-green">Business Trip</span>'
                       : t.label === 'personal' ? '<span class="ux-pill ux-pill-amber">Personal Trip</span>'
