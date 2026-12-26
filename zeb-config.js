@@ -102,6 +102,14 @@
     return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : undefined), obj);
   }
 
+  function isSafeHref(url) {
+    if (typeof url !== 'string') return false;
+    const u = url.trim();
+    if (!u || u.includes('ops-mcp.')) return false;
+    if (u.startsWith('/') && !u.startsWith('//')) return true;
+    return /^https:\/\//i.test(u) || /^mailto:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(u);
+  }
+
   function hydrateDom(cfg) {
     const p = window.zebPricing();
     const payg12Cents = p.firstCents + 11 * p.repeatCents;
@@ -144,8 +152,13 @@
       const text = Array.isArray(val) ? val.join(', ') : String(val);
       el.textContent = text;
       if (el.tagName === 'A') {
-        if (path === 'site.support_email') el.setAttribute('href', 'mailto:' + text);
-        if (path === 'site.public_mcp_url') el.setAttribute('href', text);
+        if (path === 'site.support_email') {
+          const mailHref = 'mailto:' + text.trim();
+          if (isSafeHref(mailHref)) el.setAttribute('href', mailHref);
+        }
+        if (path === 'site.public_mcp_url' && isSafeHref(text)) {
+          el.setAttribute('href', text.trim());
+        }
       }
     });
 
@@ -153,8 +166,8 @@
       const path = el.getAttribute('data-zeb-href');
       if (!path) return;
       const val = resolvePath(cfg, path);
-      if (typeof val === 'string' && val && !val.includes('ops-mcp.')) {
-        el.setAttribute('href', val);
+      if (isSafeHref(val)) {
+        el.setAttribute('href', val.trim());
       }
     });
   }
