@@ -1177,7 +1177,7 @@
         <div class="section-head">
           <div>
             <h2>Vendors Directory</h2>
-            <div id="ux-vendors-sub" style="font-size:13px;color:var(--muted);">Set Business vs Personal rules once and filter by city or date range. Categories show Schedule C form-line references for CPA / tax-preparer review (tax prep only).</div>
+            <div id="ux-vendors-sub" style="font-size:13px;color:var(--muted);">Set Business vs Personal rules once and filter by city or date range. <span data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</span></div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="loadVendorsDirectory()">Refresh</button>
         </div>
@@ -1224,7 +1224,7 @@
       </div>
       <div class="export-grid">
         <div class="export-card">
-          <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p></div>
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p><p style="font-size:11.5px;color:var(--muted);margin-top:6px;" data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</p></div>
           <button type="button" class="btn btn-blue btn-full" onclick="downloadExport('xlsx')">Download Excel (.xlsx)</button>
         </div>
         <div class="export-card">
@@ -1766,6 +1766,7 @@
         <textarea id="zeb-chat-input" class="zeb-chat-textarea" rows="2" placeholder="Ask about vendors, add a custom rule, or check billing…" aria-label="Message Portal Assistant" onkeydown="handlePortalChatKeydown(event)"></textarea>
         <button type="submit" id="zeb-chat-send-btn" class="btn btn-blue btn-sm">Send</button>
       </form>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35;" data-zeb-config="terms.tax_disclaimer">ZeroEffortBooks provides bookkeeping organization and IRS Schedule C form-line summaries for CPA review — not personalized tax or legal advice.</div>
       <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--light);">
         <span id="zeb-chat-usage-note">Persisted portal thread</span>
         <span>Tax-prep assistant</span>
@@ -5494,7 +5495,7 @@
               · <span class="ux-pill">Line 9</span> Fuel ${money(t.fuel_cents)}
               · Other ${money(t.other_cents)}
             </div>
-            <div style="font-size:11px;color:#64748B;margin-top:3px;">Raw spend summaries grouped by Schedule C form line — confirm business purpose &amp; limits with your tax pro (tax prep only, not tax advice).</div>
+            <div style="font-size:11px;color:#64748B;margin-top:3px;">${escHtml((window.ZEB_CONFIG && window.ZEB_CONFIG.irs_rules && window.ZEB_CONFIG.irs_rules.disclaimer) || 'Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.')}</div>
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#334155;margin-top:6px;">
               <input type="checkbox" id="trip-auto-${safeId}" checked> Auto-tag inside-trip meals, transport, lodging &amp; fuel
             </label>
