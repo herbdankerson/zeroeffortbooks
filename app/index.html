@@ -429,7 +429,7 @@
       </div>
       <div class="export-grid">
         <div class="export-card">
-          <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p><p style="font-size:11.5px;color:var(--muted);margin-top:6px;" data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</p></div>
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">Workbook Export</span><h3>Excel Bookkeeping Workbook (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p><p style="font-size:11.5px;color:var(--muted);margin-top:6px;" data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</p></div>
           <button type="button" class="btn btn-blue btn-full" onclick="downloadExport('xlsx')">Download Excel (.xlsx)</button>
         </div>
         <div class="export-card">
@@ -513,14 +513,14 @@
             <input type="radio" name="billing_mode" id="bm-radio-payg" value="payg" onchange="onBillingModeUiChange()">
             <span>
               <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>
-              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.payg_summary">Loading live Pay-As-You-Go pricing...</span>
             </span>
           </label>
           <label id="bm-card-annual" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
             <input type="radio" name="billing_mode" id="bm-radio-annual" value="annual" onchange="onBillingModeUiChange()">
             <span>
-              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>
-              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span>
+              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.annual_label">Annual Plan</strong>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.annual_summary">Loading live Annual Plan pricing...</span>
             </span>
           </label>
         </div>
@@ -583,8 +583,8 @@
         <div class="card">
           <div class="section-head"><h2>How &amp; When You&rsquo;re Charged</h2></div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6;">
-            <li><strong data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>: <span data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span></li>
-            <li><strong data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>: <span data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span></li>
+            <li><strong data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>: <span data-zeb-config="pricing.payg_summary">Loading live Pay-As-You-Go pricing...</span></li>
+            <li><strong data-zeb-config="pricing.annual_label">Annual Plan</strong>: <span data-zeb-config="pricing.annual_summary">Loading live Annual Plan pricing...</span></li>
             <li><strong>No monthly auto-billing:</strong> <span data-zeb-config="pricing.billing_policy_note">Zero surprise charges — every job shows an itemized quote before payment.</span></li>
           </ul>
         </div>
@@ -777,12 +777,8 @@
           <strong>Read-only AI access:</strong> Connected assistants can view your jobs, uploaded receipts, review queue, and billing summary, or return a direct portal upload link.
           They can <strong>never</strong> edit billing settings, trigger charges, delete your account, or revoke connections.
         </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;">
-          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">list_my_jobs</code>
-          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_receipts</code>
-          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_review_queue</code>
-          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_billing_summary</code>
-          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">create_upload_link</code>
+        <div id="mcp-tools-list" data-zeb-config-list="mcp.tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted);">
+          <span>Live tools stream from your connected MCP server.</span>
         </div>
       </div>
 

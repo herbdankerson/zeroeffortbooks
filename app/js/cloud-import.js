@@ -8,6 +8,23 @@
       if (r.ok) {
         const cfg = await r.json();
         _publicIntegrations = cfg.integrations || {};
+        // Hydrate every [data-zeb-config] element directly from Postgres public config
+        document.querySelectorAll('[data-zeb-config]').forEach((el) => {
+          const path = (el.getAttribute('data-zeb-config') || '').split('.');
+          let cur = cfg;
+          for (const part of path) {
+            cur = cur && typeof cur === 'object' ? cur[part] : undefined;
+          }
+          if (typeof cur === 'string' && cur.trim()) {
+            el.textContent = cur;
+          }
+        });
+        const mcpList = document.getElementById('mcp-tools-list');
+        if (mcpList && Array.isArray(cfg.mcp?.tools) && cfg.mcp.tools.length) {
+          mcpList.innerHTML = cfg.mcp.tools
+            .map((t) => `<code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">${String(t).replace(/[<>&"]/g, '')}</code>`)
+            .join('');
+        }
       }
     } catch (_) {
       _publicIntegrations = _publicIntegrations || {};
