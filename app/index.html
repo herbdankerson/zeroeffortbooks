@@ -13,7 +13,16 @@
   <link rel="stylesheet" href="css/review-and-chat.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
-  <script src="/zeb-config.js" defer></script>
+  <script src="/zeb-config/_state.js" defer></script>
+  <script src="/zeb-config/zebPricing.js" defer></script>
+  <script src="/zeb-config/zebTierLabel.js" defer></script>
+  <script src="/zeb-config/fmtDollars.js" defer></script>
+  <script src="/zeb-config/resolvePath.js" defer></script>
+  <script src="/zeb-config/isSafeHref.js" defer></script>
+  <script src="/zeb-config/hydrateDom.js" defer></script>
+  <script src="/zeb-config/applyConfig.js" defer></script>
+  <script src="/zeb-config/zebHydrateDom.js" defer></script>
+  <script src="/zeb-config/_init.js" defer></script>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -334,10 +343,10 @@
               <button type="button" id="filter-review-btn" class="seg-btn is-active" onclick="setTxnFilter(true)">Needs Review</button>
               <button type="button" id="filter-all-btn" class="seg-btn" onclick="setTxnFilter(false)">All</button>
             </div>
-            <select id="review-year-filter" class="review-filter-select" aria-label="Filter by tax year" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+            <select id="review-year-filter" class="review-filter-select" aria-label="Filter by tax year" onchange="onReviewFilterChange()">
               <option value="">All Years</option>
             </select>
-            <select id="review-account-filter" class="review-filter-select" aria-label="Filter by account" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+            <select id="review-account-filter" class="review-filter-select" aria-label="Filter by account" onchange="onReviewFilterChange()">
               <option value="">All Accounts</option>
             </select>
           </div>
@@ -476,7 +485,7 @@
     <div id="panel-billing" class="stack hidden">
       <div id="approval-confirm-banner" class="hidden" style="background:#ECFDF5;border:1px solid #1D5BFF;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#065F46;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div id="approval-confirm-text"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="border-color:#1D5BFF;color:#065F46;" onclick="document.getElementById('approval-confirm-banner').classList.add('hidden')">Dismiss</button>
+        <button type="button" class="btn btn-outline btn-sm" style="border-color:#1D5BFF;color:#065F46;" onclick="dismissApprovalBanner()">Dismiss</button>
       </div>
 
       <div class="card" id="pending-approvals-card">
@@ -1106,16 +1115,234 @@
   </div>
 </div>
 
-  <script src="js/core.js"></script>
-  <script src="js/tour.js"></script>
-  <script src="js/billing.js"></script>
-  <script src="js/cloud-import.js"></script>
-  <script src="js/mcp-and-sync.js"></script>
-  <script src="js/review-vendors.js"></script>
-  <script src="js/review-sections.js"></script>
-  <script src="js/notes-rules-chat.js"></script>
+  <script src="js/core/_state.js"></script>
+  <script src="js/core/_authLoadStored.js"></script>
+  <script src="js/core/_authSaveStored.js"></script>
+  <script src="js/core/_authConsumeCallbackParams.js"></script>
+  <script src="js/core/_authPopCallbackEvent.js"></script>
+  <script src="js/core/_authParseErr.js"></script>
+  <script src="js/core/_authNormalizeSession.js"></script>
+  <script src="js/core/_authPostJson.js"></script>
+  <script src="js/core/toast.js"></script>
+  <script src="js/core/showAuthAlert.js"></script>
+  <script src="js/core/clearAuthAlert.js"></script>
+  <script src="js/core/fmtMoney.js"></script>
+  <script src="js/core/escHtml.js"></script>
+  <script src="js/core/setResendVisible.js"></script>
+  <script src="js/core/switchAuthMode.js"></script>
+  <script src="js/core/openForgotMode.js"></script>
+  <script src="js/core/resendConfirmationEmail.js"></script>
+  <script src="js/core/startGoogleOAuth.js"></script>
+  <script src="js/core/handleAuthSubmit.js"></script>
+  <script src="js/core/apiFetch.js"></script>
+  <script src="js/core/bootPortal.js"></script>
+  <script src="js/core/populateAccountTab.js"></script>
+  <script src="js/core/loadIdentities.js"></script>
+  <script src="js/core/linkGoogleAccount.js"></script>
+  <script src="js/core/unlinkProvider.js"></script>
+  <script src="js/core/applyPasswordCardVisibility.js"></script>
+  <script src="js/core/updatePassword.js"></script>
+  <script src="js/core/saveProfileAndPrefs.js"></script>
+  <script src="js/core/acceptCurrentLegal.js"></script>
+  <script src="js/core/loadScriptOnce.js"></script>
+  <script src="js/core/ensureGooglePickerLibs.js"></script>
+  <script src="js/core/connectGoogleDrive.js"></script>
+  <script src="js/core/disconnectSource.js"></script>
+  <script src="js/core/exportAllData.js"></script>
+  <script src="js/core/purgeAllVaults.js"></script>
+  <script src="js/core/openDeleteModal.js"></script>
+  <script src="js/core/closeDeleteModal.js"></script>
+  <script src="js/core/acceptLegalGate.js"></script>
+  <script src="js/core/declineLegalGate.js"></script>
+  <script src="js/core/clearAllClientAuthStorage.js"></script>
+  <script src="js/core/confirmDeleteAccount.js"></script>
+  <script src="js/core/renderJobSelector.js"></script>
+  <script src="js/core/selectJob.js"></script>
+  <script src="js/core/refreshCurrentJob.js"></script>
+  <script src="js/core/renderOverview.js"></script>
+  <script src="js/core/renderFormatBanner.js"></script>
+  <script src="js/core/verifyDetectedFormat.js"></script>
+  <script src="js/core/setTxnFilter.js"></script>
+  <script src="js/core/renderPlanStatus.js"></script>
+  <script src="js/core/requireActivePlan.js"></script>
+  <script src="js/core/loadCropImg.js"></script>
+  <script src="js/core/openOcrPageModal.js"></script>
+  <script src="js/core/closeOcrPageModal.js"></script>
+  <script src="js/core/saveOcrReview.js"></script>
+  <script src="js/core/approveAllOcr.js"></script>
+  <script src="js/core/renderTransactions.js"></script>
+  <script src="js/core/confirmTxn.js"></script>
+  <script src="js/core/renderUploadProgressRow.js"></script>
+  <script src="js/core/pollJobUntilDone.js"></script>
+  <script src="js/core/handleFilesSelected.js"></script>
+  <script src="js/core/downloadExport.js"></script>
+  <script src="js/core/purgeVault.js"></script>
+  <script src="js/core/captureRouteTargetFromUrl.js"></script>
+  <script src="js/core/consumeTargetTab.js"></script>
+  <script src="js/core/consumeTargetPlan.js"></script>
+  <script src="js/core/switchTab.js"></script>
+  <script src="js/core/openNewJobModal.js"></script>
+  <script src="js/core/closeNewJobModal.js"></script>
+  <script src="js/core/createNewJob.js"></script>
+  <script src="js/core/signOut.js"></script>
+  <script src="js/core/enterDemoMode.js"></script>
+  <script src="js/core/exitDemoToAuth.js"></script>
+  <script src="js/core/loadDemoWorkspace.js"></script>
+  <script src="js/core/authClient.js"></script>
+  <script src="js/core/_init.js"></script>
+  <script src="js/tour/_state.js"></script>
+  <script src="js/tour/_tourReducedMotion.js"></script>
+  <script src="js/tour/_tourIsCompleted.js"></script>
+  <script src="js/tour/_persistTourCompleted.js"></script>
+  <script src="js/tour/_resolveTourTarget.js"></script>
+  <script src="js/tour/_positionTour.js"></script>
+  <script src="js/tour/_renderTourStep.js"></script>
+  <script src="js/tour/startOnboardingTour.js"></script>
+  <script src="js/tour/endOnboardingTour.js"></script>
+  <script src="js/tour/maybeAutoStartTour.js"></script>
+  <script src="js/tour/wireTourEvents.js"></script>
+  <script src="js/tour/_init.js"></script>
+  <script src="js/billing/_state.js"></script>
+  <script src="js/billing/_getPortalPricing.js"></script>
+  <script src="js/billing/_calcTieredReceiptsCents.js"></script>
+  <script src="js/billing/_getSelectedBillingMode.js"></script>
+  <script src="js/billing/onBillingModeUiChange.js"></script>
+  <script src="js/billing/updateBillingQuote.js"></script>
+  <script src="js/billing/loadBillingTab.js"></script>
+  <script src="js/billing/saveBillingModeChoice.js"></script>
+  <script src="js/billing/uploadSingleReceiptPhoto.js"></script>
+  <script src="js/billing/loadReceipts.js"></script>
+  <script src="js/billing/saveReceiptEdit.js"></script>
+  <script src="js/billing/deleteReceiptItem.js"></script>
+  <script src="js/billing/_updatePendingBadges.js"></script>
+  <script src="js/billing/_updatePendingSelectionUi.js"></script>
+  <script src="js/billing/togglePendingSelection.js"></script>
+  <script src="js/billing/toggleSelectAllPending.js"></script>
+  <script src="js/billing/renderPendingApprovals.js"></script>
+  <script src="js/billing/loadPendingApprovals.js"></script>
+  <script src="js/billing/openSandboxCheckoutModal.js"></script>
+  <script src="js/billing/closeSandboxCheckoutModal.js"></script>
+  <script src="js/billing/_makeSandboxToken.js"></script>
+  <script src="js/billing/submitSandboxApproval.js"></script>
+  <script src="js/billing/_init.js"></script>
+  <script src="js/billing/dismissApprovalBanner.js"></script>
+  <script src="js/cloud-import/loadCloudImportConfig.js"></script>
+  <script src="js/cloud-import/importFromGoogleDrive.js"></script>
+  <script src="js/cloud-import/_loadDropboxScript.js"></script>
+  <script src="js/cloud-import/importFromDropbox.js"></script>
+  <script src="js/cloud-import/viewReceiptImage.js"></script>
+  <script src="js/cloud-import/_init.js"></script>
+  <script src="js/mcp-and-sync/_state.js"></script>
+  <script src="js/mcp-and-sync/_formatBytes.js"></script>
+  <script src="js/mcp-and-sync/_formatMcpDate.js"></script>
+  <script src="js/mcp-and-sync/_escMcp.js"></script>
+  <script src="js/mcp-and-sync/copyMcpEndpoint.js"></script>
+  <script src="js/mcp-and-sync/loadMcpTab.js"></script>
+  <script src="js/mcp-and-sync/loadMcpConnections.js"></script>
+  <script src="js/mcp-and-sync/renderMcpConnections.js"></script>
+  <script src="js/mcp-and-sync/revokeMcpConnection.js"></script>
+  <script src="js/mcp-and-sync/_openSyncDb.js"></script>
+  <script src="js/mcp-and-sync/_saveFolderHandle.js"></script>
+  <script src="js/mcp-and-sync/_loadFolderHandle.js"></script>
+  <script src="js/mcp-and-sync/_clearFolderHandle.js"></script>
+  <script src="js/mcp-and-sync/_updateFolderButtons.js"></script>
+  <script src="js/mcp-and-sync/restoreLocalSyncFolder.js"></script>
+  <script src="js/mcp-and-sync/chooseLocalSyncFolder.js"></script>
+  <script src="js/mcp-and-sync/regrantLocalSyncFolder.js"></script>
+  <script src="js/mcp-and-sync/rescanLocalSyncFolder.js"></script>
+  <script src="js/mcp-and-sync/handleFallbackFolderPicked.js"></script>
+  <script src="js/mcp-and-sync/_renderLocalSyncFiles.js"></script>
+  <script src="js/mcp-and-sync/toggleAllLocalFolderFiles.js"></script>
+  <script src="js/mcp-and-sync/uploadSelectedLocalFolderFiles.js"></script>
+  <script src="js/mcp-and-sync/removeLocalSyncFolder.js"></script>
+  <script src="js/review-vendors/_state.js"></script>
+  <script src="js/review-vendors/_fmtCents.js"></script>
+  <script src="js/review-vendors/showCropHover.js"></script>
+  <script src="js/review-vendors/moveCropHover.js"></script>
+  <script src="js/review-vendors/hideCropHover.js"></script>
+  <script src="js/review-vendors/openOcrZoomModal.js"></script>
+  <script src="js/review-vendors/closeOcrZoomModal.js"></script>
+  <script src="js/review-vendors/openFullPageFromZoom.js"></script>
+  <script src="js/review-vendors/setReviewViewMode.js"></script>
+  <script src="js/review-vendors/renderReviewActive.js"></script>
+  <script src="js/review-vendors/loadVendorGroups.js"></script>
+  <script src="js/review-vendors/_onScopeChange.js"></script>
+  <script src="js/review-vendors/renderVendorGroups.js"></script>
+  <script src="js/review-vendors/applyVendorClusterRule.js"></script>
+  <script src="js/review-vendors/wrapSetTxnFilter.js"></script>
+  <script src="js/review-vendors/wrapRefreshCurrentJob.js"></script>
+  <script src="js/review-vendors/_init.js"></script>
+  <script src="js/review-vendors/onReviewFilterChange.js"></script>
+  <script src="js/review-sections/_state.js"></script>
+  <script src="js/review-sections/esc.js"></script>
+  <script src="js/review-sections/money.js"></script>
+  <script src="js/review-sections/smoney.js"></script>
+  <script src="js/review-sections/pillForCatBy.js"></script>
+  <script src="js/review-sections/pillForConf.js"></script>
+  <script src="js/review-sections/toggleReviewReportCard.js"></script>
+  <script src="js/review-sections/loadStructuredReviewReport.js"></script>
+  <script src="js/review-sections/selectUxSection.js"></script>
+  <script src="js/review-sections/approveUxSection.js"></script>
+  <script src="js/review-sections/confirmHomeBase.js"></script>
+  <script src="js/review-sections/toggleHomeBaseEdit.js"></script>
+  <script src="js/review-sections/saveHomeBaseOverride.js"></script>
+  <script src="js/review-sections/labelUxTrip.js"></script>
+  <script src="js/review-sections/labelUxP2P.js"></script>
+  <script src="js/review-sections/labelUxTxn.js"></script>
+  <script src="js/review-sections/renderUxSectionDetail.js"></script>
+  <script src="js/review-sections/debounceLoadVendors.js"></script>
+  <script src="js/review-sections/loadVendorsDirectory.js"></script>
+  <script src="js/review-sections/labelUxVendor.js"></script>
+  <script src="js/notes-rules-chat/_state.js"></script>
+  <script src="js/notes-rules-chat/fmtDate.js"></script>
+  <script src="js/notes-rules-chat/updateNotesBadges.js"></script>
+  <script src="js/notes-rules-chat/renderVendorCardNoteBar.js"></script>
+  <script src="js/notes-rules-chat/renderTxnRowNoteBlock.js"></script>
+  <script src="js/notes-rules-chat/toggleTxnNoteInput.js"></script>
+  <script src="js/notes-rules-chat/loadMyReviewNotes.js"></script>
+  <script src="js/notes-rules-chat/saveVendorReviewNote.js"></script>
+  <script src="js/notes-rules-chat/saveTxnReviewNote.js"></script>
+  <script src="js/notes-rules-chat/sendVendorReviewNote.js"></script>
+  <script src="js/notes-rules-chat/sendTxnReviewNote.js"></script>
+  <script src="js/notes-rules-chat/deleteReviewNote.js"></script>
+  <script src="js/notes-rules-chat/loadMyRulesAudit.js"></script>
+  <script src="js/notes-rules-chat/renderMyRulesAudit.js"></script>
+  <script src="js/notes-rules-chat/askDeleteMyRule.js"></script>
+  <script src="js/notes-rules-chat/cancelDeleteMyRule.js"></script>
+  <script src="js/notes-rules-chat/confirmDeleteMyRule.js"></script>
+  <script src="js/notes-rules-chat/probeOwnerGlobalRules.js"></script>
+  <script src="js/notes-rules-chat/loadOwnerGlobalRules.js"></script>
+  <script src="js/notes-rules-chat/setGlobalRulesSubTab.js"></script>
+  <script src="js/notes-rules-chat/setGlobalAliasBand.js"></script>
+  <script src="js/notes-rules-chat/toggleGlobalFormatJson.js"></script>
+  <script src="js/notes-rules-chat/renderOwnerGlobalRules.js"></script>
+  <script src="js/notes-rules-chat/renderPortalChatMessages.js"></script>
+  <script src="js/notes-rules-chat/togglePortalChat.js"></script>
+  <script src="js/notes-rules-chat/openPortalChatWithPrompt.js"></script>
+  <script src="js/notes-rules-chat/refreshPortalChatThreads.js"></script>
+  <script src="js/notes-rules-chat/startNewPortalChatThread.js"></script>
+  <script src="js/notes-rules-chat/onSelectPortalChatThread.js"></script>
+  <script src="js/notes-rules-chat/sendPortalChatText.js"></script>
+  <script src="js/notes-rules-chat/submitPortalChatForm.js"></script>
+  <script src="js/notes-rules-chat/handlePortalChatKeydown.js"></script>
+  <script src="js/notes-rules-chat/_init.js"></script>
   <script src="js/boot.js"></script>
-  <script src="/zeb-webmcp.js" defer></script>
+  <script src="/zeb-webmcp/_state.js" defer></script>
+  <script src="/zeb-webmcp/textResult.js" defer></script>
+  <script src="/zeb-webmcp/safeRead.js" defer></script>
+  <script src="/zeb-webmcp/isSignedIn.js" defer></script>
+  <script src="/zeb-webmcp/isDemoMode.js" defer></script>
+  <script src="/zeb-webmcp/isPortalVisible.js" defer></script>
+  <script src="/zeb-webmcp/getActiveTab.js" defer></script>
+  <script src="/zeb-webmcp/getJobsArray.js" defer></script>
+  <script src="/zeb-webmcp/getCurrentJobId.js" defer></script>
+  <script src="/zeb-webmcp/resolveJobId.js" defer></script>
+  <script src="/zeb-webmcp/sanitizeJob.js" defer></script>
+  <script src="/zeb-webmcp/sanitizeReceipt.js" defer></script>
+  <script src="/zeb-webmcp/sanitizeTxn.js" defer></script>
+  <script src="/zeb-webmcp/hasModelContext.js" defer></script>
+  <script src="/zeb-webmcp/registerTools.js" defer></script>
+  <script src="/zeb-webmcp/_init.js" defer></script>
   <script src="https://vault.toroidal.life/studio/vault-bridge.js" defer></script>
 </body>
 </html>
