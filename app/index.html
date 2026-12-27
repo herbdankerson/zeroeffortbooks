@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Portal | ZeroEffortBooks</title>
+  <link rel="canonical" href="https://zeroeffortbooks.com/app/">
+  <meta name="theme-color" content="#F4F7FB">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/review-and-chat.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/zeb-config.js" defer></script>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- AUTH GATE -->
+<section id="auth-view" class="auth-shell">
+  <div class="auth-card">
+    <a href="/" class="auth-brand" aria-label="ZeroEffortBooks">
+      <img src="/zeb-logo.svg" alt="zeb" height="28" style="height:28px;width:auto;display:block;">
+      <span style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:-0.01em;">ZeroEffortBooks</span>
+    </a>
+
+    <div class="auth-tabs" id="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
+      <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">Create Account</button>
+    </div>
+
+    <div id="auth-mode-heading" class="hidden" style="margin-bottom:14px;">
+      <h2 id="auth-heading-title" style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 4px;"></h2>
+      <p id="auth-heading-sub" style="font-size:13.5px;color:var(--muted);margin:0;"></p>
+    </div>
+
+    <div id="auth-alert" class="alert hidden" role="alert"></div>
+    <div id="auth-resend-wrap" class="hidden" style="margin:-4px 0 14px;">
+      <button type="button" id="resend-confirm-btn" class="btn btn-outline btn-full" onclick="resendConfirmationEmail()" style="font-size:13px;padding:8px 12px;">Resend confirmation email</button>
+    </div>
+
+    <!-- Dedicated Check Your Inbox state after signup -->
+    <div id="check-inbox-panel" class="hidden" style="text-align:center;padding:8px 0 4px;">
+      <div style="width:48px;height:48px;border-radius:12px;background:#EBF3FF;color:var(--blue);display:grid;place-items:center;margin:0 auto 14px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 6px;">Check your inbox</h2>
+      <p style="font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.5;">
+        We sent a confirmation link to <strong id="pending-email-label" style="color:var(--navy);"></strong>. Click it to activate your account and walk straight into your portal.
+      </p>
+      <button type="button" id="inbox-resend-btn" class="btn btn-outline btn-full" onclick="resendConfirmationEmail()" style="margin-bottom:10px;">Resend confirmation email</button>
+      <button type="button" class="btn btn-blue btn-full" onclick="switchAuthMode('signin', { preserveEmail: true })">Back to Sign In</button>
+    </div>
+
+    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+      <div id="signup-extra" class="hidden">
+        <div class="field">
+          <label for="a-name">Full Name</label>
+          <input id="a-name" type="text" placeholder="Jane Doe" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="a-biz">Business Name (Optional)</label>
+          <input id="a-biz" type="text" placeholder="Acme Services LLC" autocomplete="organization">
+        </div>
+      </div>
+
+      <div class="field" id="email-field-wrap">
+        <label for="a-email">Email Address</label>
+        <input id="a-email" type="email" required placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field" id="pass-field-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label for="a-pass" id="a-pass-label" style="margin:0;">Password</label>
+          <a href="#" id="forgot-link" onclick="openForgotMode(event)" style="font-size:12.5px;color:var(--blue);font-weight:600;">Forgot password?</a>
+        </div>
+        <input id="a-pass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
+      </div>
+      <div class="field hidden" id="pass-confirm-wrap">
+        <label for="a-pass-confirm">Confirm New Password</label>
+        <input id="a-pass-confirm" type="password" minlength="6" placeholder="Re-enter your new password" autocomplete="new-password">
+      </div>
+
+      <label id="legal-check-wrap" class="check-row hidden">
+        <input id="a-legal" type="checkbox">
+        <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms of Service &amp; EULA</a> and <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+      </label>
+
+      <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">Sign In to Portal</button>
+      <button type="button" id="auth-back-signin" class="btn btn-outline btn-full hidden" style="margin-top:8px;" onclick="switchAuthMode('signin', { preserveEmail: true })">Back to Sign In</button>
+    </form>
+
+    <div id="oauth-section">
+      <div class="divider">or</div>
+      <button type="button" id="google-oauth-btn" class="btn btn-outline btn-full" onclick="startGoogleOAuth()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
+        Continue with Google
+      </button>
+      <div style="margin-top:8px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.4;">
+        First time with Google? You&rsquo;ll confirm our Terms &amp; Privacy before entering the portal.
+      </div>
+    </div>
+
+    <div style="margin-top:18px;text-align:center;font-size:13px;color:var(--muted);">
+      Just browsing? <a href="#" onclick="enterDemoMode(event)" style="color:var(--blue);font-weight:600;">Explore Sample Workspace &rarr;</a>
+    </div>
+    <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--light);">
+      <a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; EULA</a> &middot; <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> &middot; AES-encrypted PDF vault
+    </div>
+    <div style="margin-top:12px;text-align:center;font-size:12.5px;">
+      <a href="/" style="color:var(--muted);font-weight:500;">&larr; Back to home</a>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PORTAL SHELL -->
+<div id="app-view" class="app hidden">
+  <aside>
+    <div>
+      <a href="/" class="brand" aria-label="ZeroEffortBooks">
+        <img src="/zeb-logo-dark.svg" alt="zeb" height="26" style="height:26px;width:auto;display:block;">
+      </a>
+
+      <!-- Active Tax Year selector removed: statement dates are auto-detected from uploaded PDFs -->
+
+      <nav>
+        <button type="button" class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+          <span>Overview &amp; Documents</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="uploads" onclick="switchTab('uploads')">
+          <span>Upload Statements</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="review" onclick="switchTab('review')">
+          <span>Needs Review</span>
+          <span id="nav-review-badge" class="badge badge-amber hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="vendors" onclick="switchTab('vendors')">
+          <span>Vendors</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="exports" onclick="switchTab('exports')">
+          <span>Exports &amp; Vault</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="billing" onclick="switchTab('billing')">
+          <span>Billing &amp; Payments</span>
+          <span id="nav-billing-pending-badge" class="badge badge-amber hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="account" onclick="switchTab('account')">
+          <span>Account &amp; Data</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="mcp" onclick="switchTab('mcp')">
+          <span>MCP &amp; Connections</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="my-rules" onclick="switchTab('my-rules')">
+          <span>My Rules</span>
+        </button>
+        <button type="button" id="nav-global-rules" class="nav-item hidden" data-tab="global-rules" onclick="switchTab('global-rules')">
+          <span>Global Rules</span>
+          <span class="badge badge-blue">Owner</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="user-foot">
+      <div class="user-meta">
+        <strong id="sidebar-name">Client</strong>
+        <span id="sidebar-email">client@example.com</span>
+      </div>
+      <button type="button" id="zeb-side-chat-btn" class="btn btn-blue btn-sm btn-full" style="margin-bottom:8px;" onclick="togglePortalChat()">Portal Assistant <span id="zeb-side-notes-badge" class="zeb-notes-pill hidden">0</span></button>
+      <button type="button" class="btn btn-outline btn-sm btn-full" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);" onclick="signOut()">Sign Out</button>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <div id="demo-banner" class="demo-banner hidden">
+      <span><strong>Sample Demo Mode:</strong> Viewing sample 2026 books. Create a free account to upload your own encrypted bank statements.</span>
+      <button type="button" class="btn btn-navy btn-sm" onclick="exitDemoToAuth()">Sign Up / Sign In</button>
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Overview &amp; Documents</h1>
+        <p id="page-subtitle">Encrypted bookkeeping workspace with penny-exact balance verification.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div role="group" aria-label="Tour and tutorial" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="take-tour-btn" class="btn btn-outline btn-sm" onclick="startOnboardingTour(true)">Take Tour</button>
+          <a href="/tutorial.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Full Tutorial &rarr;</a>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="refreshCurrentJob()">Refresh</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">+ Upload PDFs</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div id="panel-overview" class="stack">
+      <div id="onboarding-card" class="card hidden" style="background:#EFF6FF;border:1px solid #BFDBFE;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h2 style="color:#0B1B34;margin:0 0 2px;">Welcome! Getting Started in 4 Steps</h2>
+            <p style="font-size:13px;color:#475569;margin:0;">You are in a <strong>Free Preview</strong> workspace until a paid plan covers your statement dates.</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:13px;color:#1E3A8A;">
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>1. Plan &amp; Profile</strong><br>
+            <span style="color:#475569;">Set business details in <a href="#" onclick="switchTab('account');return false;" style="color:var(--blue);font-weight:600;">Account &amp; Data</a>.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>2. Upload Statements</strong><br>
+            <span style="color:#475569;">Drop PDFs in <a href="#" onclick="switchTab('uploads');return false;" style="color:var(--blue);font-weight:600;">Uploads</a> or link Google Drive.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>3. Review &amp; Approve</strong><br>
+            <span style="color:#475569;">Confirm categories in <a href="#" onclick="switchTab('review');return false;" style="color:var(--blue);font-weight:600;">Needs Review</a>.</span>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #DBEAFE;border-radius:8px;padding:10px 12px;">
+            <strong>4. Export &amp; Shred</strong><br>
+            <span style="color:#475569;">Download Excel/QBO/CSV in <a href="#" onclick="switchTab('exports');return false;" style="color:var(--blue);font-weight:600;">Exports</a>.</span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Net Activity (Excl. Transfers)</div>
+          <div class="kpi-val num" id="kpi-net">$0.00</div>
+          <div class="kpi-sub" id="kpi-txns">0 transactions extracted</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Balance Tie-Out Variance</div>
+          <div class="kpi-val num" id="kpi-var">$0.00</div>
+          <div class="kpi-sub" id="kpi-var-sub">Two-witness balance proof</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Items Needing Review</div>
+          <div class="kpi-val num" id="kpi-review">0</div>
+          <div class="kpi-sub"><a href="#" onclick="switchTab('review');return false;" style="color:var(--blue);font-weight:600;">Open review queue &rarr;</a></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Encrypted PDF Vault</div>
+          <div class="kpi-val num" id="kpi-vault">0 files</div>
+          <div class="kpi-sub" id="kpi-vault-sub">Status: Empty</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Uploaded Documents</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('uploads')">Upload More Statements</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Document Filename</th><th>Transactions Extracted</th><th>Uploaded</th><th>Vault Status</th></tr></thead>
+            <tbody id="files-tbody"><tr><td colspan="4" style="color:var(--muted);">No statements uploaded yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>Detected Accounts &amp; Extraction Lanes</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bank / Institution</th><th>Account</th><th>Extraction Lane</th><th>Variance</th></tr></thead>
+            <tbody id="accounts-tbody"><tr><td colspan="4" style="color:var(--muted);">Upload your first PDF statement to detect accounts automatically.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOADS TAB -->
+    <div id="panel-uploads" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>Upload Bank &amp; Credit Card Statements (PDF)</h2>
+          <span class="badge badge-teal">AES-Encrypted on Arrival</span>
+        </div>
+        <div id="uploads-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
+          <strong>Free Preview Account:</strong> Live statement processing requires an active paid plan covering the statement dates. Explore the sample workspace or check <strong>Account &amp; Data &rarr; Plan &amp; Package</strong> to view your coverage.
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload PDF statements or receipt photos" onclick="if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!requireActivePlan('upload')) return;document.getElementById('file-input').click();}">
+          <h3>Drop Bank Statement PDFs &amp; Receipt Photos here</h3>
+          <p>Accepts <strong>PDF</strong> bank/card/Cash App statements, <strong>CSV</strong> Cash App exports, and <strong>receipt photos (JPG, PNG, WebP, HEIC)</strong>. Photos convert to small encrypted PNGs for local Tesseract OCR, duplicate flagging, and ±3 day statement matching.</p>
+          <input id="file-input" type="file" aria-label="Choose PDF statements or receipt photos" accept=".pdf,application/pdf,.csv,text/csv,.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <button type="button" class="btn btn-blue" id="upload-choose-btn" onclick="event.stopPropagation(); if(!requireActivePlan('upload')) return; document.getElementById('file-input').click()">Choose PDFs or Receipt Photos</button>
+        </div>
+        <div id="cloud-import-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;color:var(--muted);">Or import directly from cloud storage (server-to-server, encrypted on arrival):</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="upload-drive-btn" onclick="importFromGoogleDrive()">Import from Google Drive</button>
+            <button type="button" class="btn btn-outline btn-sm" id="upload-dropbox-btn" onclick="importFromDropbox()">Import from Dropbox</button>
+          </div>
+        </div>
+        <div id="upload-log" class="upload-log"></div>
+      </div>
+    </div>
+
+    <!-- NEEDS REVIEW TAB -->
+    <div id="panel-review" class="stack hidden">
+      <div class="card" id="ux-review-report-card">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2>Review Report by Section</h2>
+            <div id="ux-review-report-sub" style="font-size:13px;color:var(--muted);">Loading structured review report…</div>
+          </div>
+          <div class="ux-btn-row">
+            <button type="button" id="ux-report-toggle-btn" class="btn btn-outline btn-sm" aria-expanded="false" onclick="toggleReviewReportCard()">Show Section Breakdown &#9662;</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadStructuredReviewReport()">Refresh Report</button>
+          </div>
+        </div>
+        <div id="ux-review-report-body" class="hidden" style="margin-top:12px;">
+          <div id="ux-sec-cards" class="ux-sec-grid"></div>
+          <div id="ux-sec-detail" style="margin-top:10px;"></div>
+        </div>
+      </div>
+            <div id="new-format-banner" class="hidden" style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:13.5px;color:#1E3A8A;line-height:1.45;">
+          <strong>New Format Detected — Review Cropped Lines &amp; Confirm</strong>
+          <div id="new-format-banner-detail" style="font-size:12.5px;color:#1D4ED8;margin-top:2px;">Compare the cropped lines below against your PDF, then confirm to save this layout for zero-AI future runs.</div>
+        </div>
+        <button type="button" id="approve-format-btn" class="btn btn-blue btn-sm" onclick="verifyDetectedFormat()">Approve &amp; Save Format</button>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin-bottom:4px;">
+          <h2>Transaction Review &amp; Category Rules</h2>
+          <input id="txn-search" type="search" aria-label="Filter transactions by vendor, city, or description" placeholder="Filter vendor, city, or description…" oninput="renderReviewActive()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;min-width:240px;">
+        </div>
+        <div class="review-toolbar">
+          <div class="review-toolbar-left">
+            <div class="seg-group" role="group" aria-label="Review layout">
+              <button type="button" id="view-grouped-btn" class="seg-btn is-active" onclick="setReviewViewMode('grouped')">By Vendor</button>
+              <button type="button" id="view-rows-btn" class="seg-btn" onclick="setReviewViewMode('rows')">Individual Rows</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Transaction filter">
+              <button type="button" id="filter-review-btn" class="seg-btn is-active" onclick="setTxnFilter(true)">Needs Review</button>
+              <button type="button" id="filter-all-btn" class="seg-btn" onclick="setTxnFilter(false)">All</button>
+            </div>
+            <select id="review-year-filter" class="review-filter-select" aria-label="Filter by tax year" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+              <option value="">All Years</option>
+            </select>
+            <select id="review-account-filter" class="review-filter-select" aria-label="Filter by account" onchange="window._vendorGroupPage=1;renderVendorGroups();">
+              <option value="">All Accounts</option>
+            </select>
+          </div>
+          <div class="review-toolbar-right">
+            <button type="button" id="review-read-notes-btn" class="btn btn-outline btn-sm" onclick="openPortalChatWithPrompt('Read my notes', true)" aria-label="Read my review notes with Portal Assistant">Read My Notes</button>
+            <button type="button" id="approve-all-ocr-btn" class="btn btn-blue btn-sm" onclick="approveAllOcr()">Approve All OCR</button>
+          </div>
+        </div>
+        <div id="review-progress-wrap" class="review-progress-wrap hidden">
+          <div class="review-progress-top">
+            <span id="review-progress-label">0% sorted</span>
+            <span id="review-progress-sub" style="color:var(--muted);font-weight:500;"></span>
+          </div>
+          <div class="review-progress-track"><div id="review-progress-fill" class="review-progress-fill" style="width:0%;"></div></div>
+        </div>
+        <div id="vendor-groups-summary" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+        <div id="vendor-groups-container" class="vendor-cluster-list"></div>
+        <div id="rows-table-wrap" class="table-wrap hidden">
+          <table>
+            <thead><tr><th>Source Line / OCR</th><th>Date &amp; Description</th><th>Amount</th><th>Category / Status</th><th>Review</th></tr></thead>
+            <tbody id="txns-tbody"><tr><td colspan="5" style="color:var(--muted);">No transactions to display.</td></tr></tbody>
+          </table>
+          <div id="txns-pager"></div>
+        </div>
+      </div>
+
+      <div class="card" id="receipts-review-card">
+        <div class="section-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Receipt Photos &amp; Duplicate Flags</h2>
+            <span id="receipts-count-badge" class="badge badge-slate">0 receipts</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadReceipts()">Refresh Receipts</button>
+        </div>
+        <div id="receipts-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">No receipt photos uploaded yet. Drop JPG, PNG, WebP, or HEIC receipt photos in the Uploads tab.</p></div>
+      </div>
+    </div>
+
+    <!-- EXPORTS & VAULT TAB -->
+    <div id="panel-vendors" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Vendors Directory</h2>
+            <div id="ux-vendors-sub" style="font-size:13px;color:var(--muted);">Set Business vs Personal rules once and filter by city or date range. <span data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</span></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadVendorsDirectory()">Refresh</button>
+        </div>
+        <div class="ux-filter-bar">
+          <input id="uv-search" type="search" aria-label="Search vendor or city" placeholder="Search vendor or city…" oninput="debounceLoadVendors()" style="min-width:200px;">
+          <input id="uv-cities" type="text" aria-label="Filter by cities (comma-separated)" placeholder="Cities (comma-separated)…" title="e.g. Portland, Venice, Norwalk" style="min-width:190px;">
+          <input id="uv-date-from" type="date" aria-label="Filter from date" title="From date">
+          <input id="uv-date-to" type="date" aria-label="Filter to date" title="To date">
+          <select id="uv-label" aria-label="Filter by vendor label" onchange="loadVendorsDirectory()">
+            <option value="">All Labels</option>
+            <option value="unlabeled">Unlabeled</option>
+            <option value="business">Business</option>
+            <option value="personal">Personal</option>
+            <option value="transfer">Transfers / P2P</option>
+          </select>
+          <select id="uv-sort" aria-label="Sort vendors" onchange="loadVendorsDirectory()">
+            <option value="count">Sort: Txn Count</option>
+            <option value="total">Sort: Total Spend</option>
+            <option value="last_date">Sort: Most Recent</option>
+            <option value="vendor">Sort: Name (A-Z)</option>
+          </select>
+          <button type="button" class="btn btn-navy btn-sm" onclick="loadVendorsDirectory()">Apply</button>
+        </div>
+        <div class="table-wrap">
+          <table class="ux-table">
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Location</th>
+                <th>Count</th>
+                <th>Total</th>
+                <th>Category / Label</th>
+                <th>1-Click Rule</th>
+              </tr>
+            </thead>
+            <tbody id="uv-tbody"><tr><td colspan="6" style="color:var(--muted);">Open Vendors tab to load directory.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="panel-exports" class="stack hidden">
+      <div id="exports-paywall-banner" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;color:#92400E;">
+        <strong>Free Preview Account:</strong> Excel, QuickBooks, CSV, TSV, and JSON exports require an active paid plan. You can preview sample exports in the Demo Workspace.
+      </div>
+      <div class="export-grid">
+        <div class="export-card">
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">CPA Ready</span><h3>Excel Tax-Ready Pack (.xlsx)</h3><p>Full categorized ledger, Schedule C summary totals, and transfer audit trail.</p><p style="font-size:11.5px;color:var(--muted);margin-top:6px;" data-zeb-config="irs_rules.disclaimer">Raw spend summaries grouped by IRS Schedule C form line for review with your tax preparer or CPA. Not tax advice or filing.</p></div>
+          <button type="button" class="btn btn-blue btn-full" onclick="downloadExport('xlsx')">Download Excel (.xlsx)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-teal" style="margin-bottom:10px;">QuickBooks</span><h3>QuickBooks Web Connect (.qbo)</h3><p>Standard OFX/QBO bank import file ready for QuickBooks Online or Desktop.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('qbo')">Download QuickBooks (.qbo)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-slate" style="margin-bottom:10px;">Universal</span><h3>Clean CSV Ledger (.csv)</h3><p>Flat UTF-8 CSV with dates, normalized vendors, amounts, and categories.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('csv')">Download CSV (.csv)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-slate" style="margin-bottom:10px;">Tab-Delimited</span><h3>Clean TSV Ledger (.tsv)</h3><p>Tab-separated UTF-8 ledger ideal for Google Sheets, pandas, or Excel paste.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('tsv')">Download TSV (.tsv)</button>
+        </div>
+        <div class="export-card">
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">API / Automation</span><h3>Structured JSON (.json)</h3><p>Typed JSON ledger with exact integer cents, confidence, and review status.</p></div>
+          <button type="button" class="btn btn-outline btn-full" onclick="downloadExport('json')">Download JSON (.json)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2>Full Account Data Export (.json)</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Download a complete machine-readable copy of your profile, preferences, vendor rules, jobs, and transactions.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAllData()">Download Full Data Export</button>
+        </div>
+      </div>
+
+      <div class="danger-card">
+        <div class="danger-row">
+          <div>
+            <h3>Approve Tax Year &amp; Shred Raw PDFs</h3>
+            <p>Cryptographically overwrite and permanently delete all encrypted raw PDFs stored for the currently selected tax year.</p>
+          </div>
+          <button type="button" id="purge-btn" class="btn btn-danger" onclick="purgeVault()">Approve &amp; Shred PDFs</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- BILLING & PAYMENTS TAB -->
+    <div id="panel-billing" class="stack hidden">
+      <div id="approval-confirm-banner" class="hidden" style="background:#ECFDF5;border:1px solid #1D5BFF;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#065F46;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div id="approval-confirm-text"></div>
+        <button type="button" class="btn btn-outline btn-sm" style="border-color:#1D5BFF;color:#065F46;" onclick="document.getElementById('approval-confirm-banner').classList.add('hidden')">Dismiss</button>
+      </div>
+
+      <div class="card" id="pending-approvals-card">
+        <div class="section-head" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="display:flex;align-items:center;gap:8px;">
+              Pending Approvals
+              <span id="pending-approvals-badge" class="badge badge-slate">0 pending</span>
+            </h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Review each uploaded job&rsquo;s exact itemized quote. Nothing is charged until you explicitly approve.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--navy);cursor:pointer;">
+              <input type="checkbox" id="pending-select-all" onchange="toggleSelectAllPending(this.checked)">
+              Select All
+            </label>
+            <button type="button" id="pending-approve-btn" class="btn btn-blue btn-sm" disabled onclick="openSandboxCheckoutModal()">Approve &amp; Pay ($0.00)</button>
+          </div>
+        </div>
+        <div id="pending-approvals-list" style="font-size:13.5px;color:var(--muted);">Loading pending approvals…</div>
+      </div>
+
+      <div class="card" id="billing-plan-card">
+        <div class="section-head">
+          <div>
+            <h2>Choose Your Plan</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;" data-zeb-config="pricing.plan_selector_subtitle">Choose your billing mode below. Nothing is charged until you explicitly approve a job quote.</p>
+          </div>
+          <span id="billing-mode-badge" class="badge badge-slate">Free Preview</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px;" role="radiogroup" aria-label="Billing mode">
+          <label id="bm-card-payg" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
+            <input type="radio" name="billing_mode" id="bm-radio-payg" value="payg" onchange="onBillingModeUiChange()">
+            <span>
+              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span>
+            </span>
+          </label>
+          <label id="bm-card-annual" style="display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;background:#fff;">
+            <input type="radio" name="billing_mode" id="bm-radio-annual" value="annual" onchange="onBillingModeUiChange()">
+            <span>
+              <strong style="color:var(--navy);display:block;" data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>
+              <span style="font-size:13px;color:var(--muted);" data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span>
+            </span>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px;">
+          <div class="field" style="margin:0;">
+            <label for="bm-accounts">Accounts to cover</label>
+            <input id="bm-accounts" type="number" min="1" max="50" value="1" oninput="updateBillingQuote()">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="bm-receipts">Receipts (optional)</label>
+            <input id="bm-receipts" type="number" min="0" max="10000" step="50" value="0" oninput="updateBillingQuote()">
+          </div>
+        </div>
+
+        <!-- Manual Tax Year(s) selector removed: accounts and tax years are detected automatically from uploaded statements -->
+        <p id="bm-years-note" style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45;">
+          <span data-zeb-config="terms.billing_terms_summary">Explicit approval required before any charge. Duplicate statement periods are never double-charged.</span>
+          <a href="/pricing.html" data-zeb-href="terms.pricing_url" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600;margin-left:6px;">Pricing Details</a> &middot;
+          <a href="/terms.html" data-zeb-href="terms.terms_url" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600;">Terms of Service</a>
+        </p>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
+          <div>
+            <div style="font-size:12.5px;color:var(--muted);">Estimated Charge (<span data-zeb-config="pricing.receipts_summary">receipts: $15/100 first 200, then $10/100</span>)</div>
+            <strong id="bm-quote-total" class="num" style="font-size:20px;color:var(--navy);">$10.00</strong>
+            <span id="bm-quote-detail" style="font-size:12.5px;color:var(--muted);margin-left:8px;"></span>
+          </div>
+          <button type="button" id="bm-save-btn" class="btn btn-blue btn-sm" onclick="saveBillingModeChoice()">Save Plan Choice</button>
+        </div>
+      </div>
+
+      <div class="card" id="billing-paid-card">
+        <div class="section-head">
+          <h2>What You&rsquo;ve Paid For</h2>
+          <span id="billing-autobill-badge" class="badge badge-teal">Auto-bill monthly: Off</span>
+        </div>
+        <div id="billing-summary-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;">
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Paid Tax Years</div>
+            <strong id="bp-paid-years" style="font-size:16px;color:var(--navy);">None yet</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Billed Accounts</div>
+            <strong id="bp-accts-count" class="num" style="font-size:16px;color:var(--navy);">0</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Billed Statements</div>
+            <strong id="bp-stmts-count" class="num" style="font-size:16px;color:var(--navy);">0</strong>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;color:var(--muted);">Receipts Used / Left</div>
+            <strong id="bp-receipts" class="num" style="font-size:16px;color:var(--navy);">0 / 0</strong>
+          </div>
+        </div>
+        <div id="billing-history-list" style="font-size:13.5px;color:var(--muted);">No charges or billed statement periods recorded yet.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><h2>How &amp; When You&rsquo;re Charged</h2></div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6;">
+            <li><strong data-zeb-config="pricing.payg_label">Pay-As-You-Go</strong>: <span data-zeb-config="pricing.payg_summary">$10 first statement per account, then $6 repeat statement. Duplicate periods are never double-charged.</span></li>
+            <li><strong data-zeb-config="pricing.annual_label">Annual ($59 / account / year)</strong>: <span data-zeb-config="pricing.annual_summary">Saves $17/yr vs. 12 monthly PAYG statements ($76/yr). Covers each detected tax year you approve.</span></li>
+            <li><strong>No monthly auto-billing:</strong> <span data-zeb-config="pricing.billing_policy_note">Zero surprise charges — every job shows an itemized quote before payment.</span></li>
+          </ul>
+        </div>
+        <div class="card" id="billing-card-setup">
+          <div class="section-head">
+            <h2>Payment Method / Card Setup</h2>
+            <span id="billing-paymode-badge" class="badge badge-amber">Sandbox</span>
+          </div>
+          <p id="billing-paymode-note" style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;">
+            Square Checkout is currently running in <strong>sandbox mode</strong>. No real card is stored or charged here. When live Square Checkout is enabled, this section connects directly to Square to complete payments and manage your payment method.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT & DATA TAB -->
+    <div id="panel-account" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2>Plan &amp; Package</h2>
+          <span id="plan-badge" class="badge badge-slate">Free Preview</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px;">
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Current Tier</div>
+            <div id="plan-tier-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">Free Preview</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Subscription Status</div>
+            <div id="plan-status-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">none</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Covered Statement Dates</div>
+            <div id="plan-window-val" style="font-size:14.5px;font-weight:600;color:var(--navy);margin-top:4px;">None (Preview only)</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Statements Used</div>
+            <div id="plan-usage-val" style="font-size:16px;font-weight:700;color:var(--navy);margin-top:4px;">0 / 0</div>
+          </div>
+        </div>
+        <div id="plan-upgrade-callout" style="font-size:13.5px;color:var(--muted);background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span>Live PDF uploads, OCR line review, and QuickBooks/Excel exports require an active paid plan covering your statement dates. <strong>Square Checkout coming soon.</strong></span>
+          <a href="index.html#pricing" class="btn btn-blue btn-sm">View Plans</a>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><h2>Profile &amp; Portal Preferences</h2><span class="badge badge-blue">Account Synced</span></div>
+          <form onsubmit="saveProfileAndPrefs(event)">
+            <div class="field"><label for="p-name">Full Name</label><input id="p-name" type="text"></div>
+            <div class="field"><label for="p-biz">Business Name</label><input id="p-biz" type="text"></div>
+            <div class="field">
+              <label for="p-notify">Preferred Communication Channel</label>
+              <select id="p-notify">
+                <option value="email">Email-First (Reply to review questions by email)</option>
+                <option value="portal">Portal-First (Handle everything inside Client Portal)</option>
+              </select>
+              <div style="font-size:12px;color:var(--light);margin-top:4px;">Auth emails (confirmation &amp; password reset) send from hello@zeroeffortbooks.com. Automated review alerts &amp; in-app notifications are coming soon.</div>
+            </div>
+            <div class="field">
+              <label for="p-tab">Default Landing Tab</label>
+              <select id="p-tab">
+                <option value="overview">Overview &amp; Documents</option>
+                <option value="uploads">Upload Statements</option>
+                <option value="review">Needs Review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-export">Default Export Format</label>
+              <select id="p-export">
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="qbo">QuickBooks (.qbo)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="tsv">TSV (.tsv)</option>
+                <option value="json">JSON (.json)</option>
+              </select>
+            </div>
+            <label class="check-row">
+              <input id="p-autopurge" type="checkbox">
+              <span>Automatically remind/shred raw PDFs as soon as books are approved</span>
+            </label>
+            <button type="submit" class="btn btn-blue">Save Profile &amp; Preferences</button>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="section-head"><h2>Linked Login Methods</h2></div>
+            <div id="identities-list"><p style="color:var(--muted);font-size:13.5px;margin:0;">Loading linked providers…</p></div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="link-google-btn" class="btn btn-outline btn-sm" onclick="linkGoogleAccount()">+ Link Google Account</button>
+            </div>
+          </div>
+
+          <div id="google-managed-note" class="card hidden" style="background:#F8FAFC;border:1px solid var(--border);padding:16px 18px;">
+            <p style="margin:0;color:var(--muted);font-size:13.5px;"><strong>Password:</strong> Managed via Google Sign-In.</p>
+          </div>
+
+          <div id="password-card" class="card hidden">
+            <div class="section-head"><h2>Update Password</h2></div>
+            <form id="password-form" onsubmit="updatePassword(event)">
+              <div class="field">
+                <label for="p-curpass">Current Password</label>
+                <input id="p-curpass" type="password" required placeholder="Enter current password" autocomplete="current-password">
+              </div>
+              <div class="field">
+                <label for="p-newpass">New Password (min 6 chars)</label>
+                <input id="p-newpass" type="password" minlength="6" required placeholder="Enter new password" autocomplete="new-password">
+              </div>
+              <div id="pw-error" class="alert alert-err hidden" role="alert" style="margin-bottom:12px;"></div>
+              <button type="submit" id="pw-submit-btn" class="btn btn-outline btn-sm">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Connected Bank Feeds &amp; Cloud Folders</h2>
+            <span class="badge badge-teal">Drive Picker (drive.file)</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="connect-drive-btn" class="btn btn-outline btn-sm" onclick="connectGoogleDrive()">+ Connect Google Drive</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('mcp')">Manage All Connections &rarr;</button>
+          </div>
+        </div>
+        <div id="sources-list"><p style="color:var(--muted);font-size:14px;margin:0;">No Google Drive files or folders connected yet. Pick only the statements or folders you want to share using Google Drive Picker (<code>drive.file</code> scope — no full-Drive access). Plaid/Teller bank feeds are coming soon.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2>Legal Agreements Accepted</h2></div>
+        <div id="legal-status" style="font-size:14px;color:var(--muted);">Loading acceptance record…</div>
+        <div style="margin-top:12px;display:flex;gap:14px;font-size:13.5px;">
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Terms of Service &amp; EULA</a>
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;text-decoration:underline;">View Privacy Policy</a>
+        </div>
+      </div>
+
+      <div class="danger-card" id="account-data-actions">
+        <div class="section-head"><h2 style="color:var(--red);">Danger Zone</h2></div>
+        <div class="danger-row">
+          <div>
+            <strong>Shred All Raw PDFs Across All Tax Years</strong>
+            <p>Cryptographically overwrite and permanently delete every raw PDF file across every workspace in your account.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="border-color:#FCA5A5;color:var(--red);" onclick="purgeAllVaults()">Shred All PDFs</button>
+        </div>
+        <div class="danger-row">
+          <div>
+            <strong>Delete Account Permanently</strong>
+            <p>Shreds all raw PDFs on disk, deletes your profile, rules, jobs, and transactions from PostgreSQL, and removes your GoTrue login identity.</p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal()">Delete My Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCP & CONNECTIONS TAB -->
+    <div id="panel-mcp" class="stack hidden">
+      <div class="card" id="mcp-cloud-storage-card">
+        <div class="section-head">
+          <div>
+            <h2>Cloud Storage Connections</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Import PDF statements and receipt photos directly from Google Drive or Dropbox &mdash; scoped strictly to the files you pick and encrypted on arrival.</p>
+          </div>
+          <span id="mcp-cloud-status-badge" class="badge badge-teal">Scoped Access</span>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="mcp-connect-drive-btn" class="btn btn-outline btn-sm" onclick="importFromGoogleDrive()">Import from Google Drive (drive.file)</button>
+          <button type="button" id="mcp-connect-dropbox-btn" class="btn btn-outline btn-sm" onclick="importFromDropbox()">Import from Dropbox</button>
+          <button type="button" class="btn btn-blue btn-sm" onclick="switchTab('uploads')">Go to Uploads &rarr;</button>
+        </div>
+      </div>
+      <!-- 1. Hosted Client MCP Endpoint -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Hosted Client MCP Endpoint</h3>
+            <p class="sub" style="margin:2px 0 0;font-size:13px;color:var(--muted);">Zero-install OAuth 2.1 + PKCE connector scoped strictly to your ZeroEffortBooks account.</p>
+          </div>
+          <span class="badge badge-green">Account-Scoped</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:8px;">
+          <code id="mcp-endpoint-url" style="font-size:13.5px;font-weight:600;color:var(--navy);word-break:break-all;">https://mcp.zeroeffortbooks.com/mcp</code>
+          <button type="button" class="btn btn-blue btn-sm" style="margin-left:auto;" onclick="copyMcpEndpoint()">Copy Endpoint</button>
+        </div>
+        <p style="margin:12px 0 0;font-size:13px;color:#475569;">
+          <strong>Read-only AI access:</strong> Connected assistants can view your jobs, uploaded receipts, review queue, and billing summary, or return a direct portal upload link.
+          They can <strong>never</strong> edit billing settings, trigger charges, delete your account, or revoke connections.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;">
+          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">list_my_jobs</code>
+          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_receipts</code>
+          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_review_queue</code>
+          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">get_my_billing_summary</code>
+          <code style="background:#EFF6FF;color:#1D5BFF;padding:3px 8px;border-radius:6px;">create_upload_link</code>
+        </div>
+      </div>
+
+      <!-- 2. Connected AI Clients -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Connected AI Clients</h3>
+            <p class="sub" style="margin:2px 0 0;font-size:13px;color:var(--muted);">Manage assistants authorized to read your ZeroEffortBooks workspace.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadMcpConnections()">Refresh</button>
+        </div>
+        <div id="mcp-connections-list" style="margin-top:8px;">
+          <p style="font-size:13.5px;color:var(--muted);">Loading connected clients&hellip;</p>
+        </div>
+      </div>
+
+      <!-- 3. Approved Local Folder (Browser Sync) -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Approved Local Folder (Browser Sync)</h3>
+            <p class="sub" style="margin:2px 0 0;font-size:13px;color:var(--muted);">ZeroEffortBooks only reads this folder while this tab is open &mdash; no Docker, VPN, or app install required.</p>
+          </div>
+          <span id="mcp-folder-support-badge" class="badge badge-blue">Browser Native</span>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button type="button" class="btn btn-blue btn-sm" id="mcp-choose-folder-btn" onclick="chooseLocalSyncFolder()">Choose &amp; Approve Folder</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-regrant-folder-btn" onclick="regrantLocalSyncFolder()">Re-grant Access</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-rescan-folder-btn" onclick="rescanLocalSyncFolder()">Rescan Folder</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="mcp-remove-folder-btn" style="border-color:#FCA5A5;color:var(--red);" onclick="removeLocalSyncFolder()">Remove Folder</button>
+          <input type="file" id="mcp-folder-fallback-input" aria-label="Choose local statements folder" webkitdirectory multiple accept=".pdf,.csv,.jpg,.jpeg,.png,.webp,.heic" style="display:none;" onchange="handleFallbackFolderPicked(this.files)">
+        </div>
+
+        <div id="mcp-folder-status" style="margin-top:12px;font-size:13.5px;color:#475569;">
+          No local folder approved yet. Choose a folder containing PDF statements, CSVs, or receipt photos to review and upload files straight into your active job.
+        </div>
+
+        <div id="mcp-folder-files-wrap" class="hidden" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="font-size:13px;font-weight:600;color:var(--navy);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="mcp-folder-select-all" checked onchange="toggleAllLocalFolderFiles(this.checked)">
+              Select all detected files (<span id="mcp-folder-file-count">0</span>)
+            </label>
+            <button type="button" class="btn btn-blue btn-sm" id="mcp-upload-selected-btn" onclick="uploadSelectedLocalFolderFiles()">Upload Selected / Sync Folder</button>
+          </div>
+          <div id="mcp-folder-files-list" style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:10px;divide-y:1px solid var(--border);"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MY RULES AUDIT TAB -->
+    <div id="panel-my-rules" class="stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Saved Vendor Rules</h2>
+            <div style="font-size:13px;color:var(--muted);">Audit your cross-account sorting rules and remove any that no longer apply. Create new rules via Quick Cluster Review, the Portal Assistant, or your connected AI client.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue btn-sm" onclick="openPortalChatWithPrompt('Help me create a new vendor categorization rule.', true)">Add Rule in Chat</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadMyRulesAudit()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="mr-params-grid" class="kpi-grid hidden" style="margin-bottom:16px;"></div>
+        <div id="mr-status-banner" class="alert alert-blue hidden" role="status" aria-live="polite"></div>
+        <div id="mr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
+
+        <div class="zeb-audit-toolbar">
+          <input id="mr-search" type="search" class="zeb-audit-input" placeholder="Search vendor, category, city, or tag…" aria-label="Search my vendor rules" autocomplete="off" oninput="renderMyRulesAudit()">
+          <select id="mr-scope-filter" class="zeb-audit-select" aria-label="Filter by rule scope" onchange="renderMyRulesAudit()">
+            <option value="">All scopes</option>
+          </select>
+          <select id="mr-cat-filter" class="zeb-audit-select" aria-label="Filter by Schedule C category" onchange="renderMyRulesAudit()">
+            <option value="">All categories</option>
+          </select>
+          <span id="mr-count-pill" class="badge badge-slate num" style="margin-left:auto;">0 rules</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor Match</th>
+                <th>Scope</th>
+                <th>Assigned Schedule C Category</th>
+                <th>Created</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="mr-tbody">
+              <tr><td colspan="5" style="color:var(--muted);">Loading your vendor rules…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- OWNER-ONLY BACKEND GLOBAL RULES AUDIT TAB -->
+    <div id="panel-global-rules" class="stack hidden">
+      <div id="gr-forbidden-card" class="card hidden" role="alert">
+        <h2 style="margin-bottom:6px;color:var(--red);">403 — Owner Access Required</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Global backend recognizers are restricted to the ZeroEffortBooks owner account. Your signed-in account does not have permission to view this tab.</p>
+      </div>
+
+      <div id="gr-content-card" class="card">
+        <div class="section-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2>Backend Global Rules Audit</h2>
+              <span class="badge badge-navy" style="background:var(--navy);color:#fff;">Owner Only</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">Read-only audit across shared rail patterns, global vendor aliases, and learned statement format parsers.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadOwnerGlobalRules()">Refresh</button>
+        </div>
+
+        <div id="gr-error-banner" class="alert alert-err hidden" role="alert" aria-live="polite"></div>
+
+        <div class="zeb-subtabs" role="tablist" aria-label="Global recognizer tables">
+          <button type="button" role="tab" id="gr-subtab-rails" class="zeb-subtab" onclick="setGlobalRulesSubTab('rails')">global_rail_patterns <span id="gr-cnt-rails" class="cnt">0</span></button>
+          <button type="button" role="tab" id="gr-subtab-aliases" class="zeb-subtab active" onclick="setGlobalRulesSubTab('aliases')">global_vendor_aliases <span id="gr-cnt-aliases" class="cnt">0</span></button>
+          <button type="button" role="tab" id="gr-subtab-formats" class="zeb-subtab" onclick="setGlobalRulesSubTab('formats')">learned_formats <span id="gr-cnt-formats" class="cnt">0</span></button>
+        </div>
+
+        <div class="zeb-audit-toolbar">
+          <input id="gr-search" type="search" class="zeb-audit-input" placeholder="Search global recognizers…" aria-label="Search global recognizers" autocomplete="off" oninput="renderOwnerGlobalRules()">
+          <select id="gr-fmt-verified" class="zeb-audit-select hidden" aria-label="Filter learned formats by verification" onchange="renderOwnerGlobalRules()">
+            <option value="all">All formats</option>
+            <option value="verified">Verified only</option>
+            <option value="unverified">Unverified only</option>
+          </select>
+          <span id="gr-shown-pill" class="badge badge-slate num" style="margin-left:auto;">0 rows</span>
+        </div>
+
+        <div id="gr-band-pills" class="zeb-pill-group" role="group" aria-label="Filter aliases by confidence band">
+          <button type="button" class="zeb-band-pill active" data-band="all" onclick="setGlobalAliasBand('all')">All bands <span id="gr-band-all" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="high" onclick="setGlobalAliasBand('high')">&gt;= 0.85 <span id="gr-band-high" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="mid" onclick="setGlobalAliasBand('mid')">0.72 – 0.84 <span id="gr-band-mid" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="low" onclick="setGlobalAliasBand('low')">0.50 – 0.71 <span id="gr-band-low" class="num">(0)</span></button>
+          <button type="button" class="zeb-band-pill" data-band="under50" onclick="setGlobalAliasBand('under50')">&lt; 0.50 / null <span id="gr-band-under50" class="num">(0)</span></button>
+        </div>
+
+        <div class="table-wrap" id="gr-table-container">
+          <div style="font-size:13.5px;color:var(--muted);">Loading backend global rules…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING ASSISTANT LAUNCHER & COLLAPSIBLE PORTAL ASSISTANT CHAT DRAWER -->
+  <button type="button" id="zeb-chat-fab" class="btn btn-blue zeb-chat-fab" onclick="togglePortalChat(true)" aria-label="Open Portal Assistant">
+    <span>Portal Assistant</span>
+    <span id="zeb-fab-notes-badge" class="zeb-notes-pill hidden">0 notes</span>
+  </button>
+
+  <section id="zeb-chat-drawer" class="zeb-chat-drawer closed" aria-label="ZeroEffortBooks Portal Assistant" aria-hidden="true">
+    <div class="zeb-chat-head">
+      <div class="zeb-chat-head-row">
+        <div class="zeb-chat-title">
+          <span>Portal Assistant</span>
+          <span id="zeb-chat-job-badge" class="badge badge-blue">Active Job</span>
+        </div>
+        <div style="display:flex;gap:2px;align-items:center;">
+          <button type="button" class="zeb-chat-icon-btn" onclick="startNewPortalChatThread()" title="Start a new thread">New</button>
+          <button type="button" class="zeb-chat-icon-btn" onclick="togglePortalChat(false)" aria-label="Close Portal Assistant" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="zeb-chat-subbar">
+        <select id="zeb-chat-thread-select" class="zeb-chat-thread-select" aria-label="Switch saved conversation thread" onchange="onSelectPortalChatThread(this.value)">
+          <option value="">New conversation…</option>
+        </select>
+        <button type="button" id="zeb-chat-read-notes-btn" class="btn btn-outline btn-sm" style="white-space:nowrap;flex-shrink:0;" onclick="sendPortalChatText('Read my notes')" aria-label="Read my review notes one by one">Read notes</button>
+      </div>
+    </div>
+
+    <div id="zeb-chat-error" class="alert alert-err hidden" style="margin:10px 14px 0;" role="alert" aria-live="polite"></div>
+
+    <div id="zeb-chat-messages" class="zeb-chat-messages" aria-live="polite"></div>
+
+    <div class="zeb-chat-composer-wrap">
+      <form class="zeb-chat-composer" onsubmit="submitPortalChatForm(event)">
+        <textarea id="zeb-chat-input" class="zeb-chat-textarea" rows="2" placeholder="Ask about vendors, add a custom rule, or check billing…" aria-label="Message Portal Assistant" onkeydown="handlePortalChatKeydown(event)"></textarea>
+        <button type="submit" id="zeb-chat-send-btn" class="btn btn-blue btn-sm">Send</button>
+      </form>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35;" data-zeb-config="terms.tax_disclaimer">ZeroEffortBooks provides bookkeeping organization and IRS Schedule C form-line summaries for CPA review — not personalized tax or legal advice.</div>
+      <div style="margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--light);">
+        <span id="zeb-chat-usage-note">Persisted portal thread</span>
+        <span>Tax-prep assistant</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MANDATORY TERMS & PRIVACY GATE (for Google OAuth / legacy accounts without recorded legal_acceptance) -->
+<div class="modal-backdrop" id="legal-gate-modal" style="z-index:200;">
+  <div class="modal-box" style="max-width:460px;">
+    <h3 style="margin-bottom:8px;">Before You Continue</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 16px;">Please review and accept our current Terms of Service and Privacy Policy to activate your ZeroEffortBooks workspace.</p>
+    <label class="check-row" style="margin:0 0 16px;">
+      <input id="gate-legal-check" type="checkbox">
+      <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Terms of Service &amp; EULA</a> and <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:600;">Privacy Policy</a> (bookkeeping software only, not CPA/tax advice).</span>
+    </label>
+    <div id="gate-legal-err" class="hidden" style="color:var(--red);font-size:13px;margin:0 0 12px;font-weight:500;"></div>
+    <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="declineLegalGate()">Sign Out</button>
+      <button type="button" id="gate-agree-btn" class="btn btn-blue btn-sm" onclick="acceptLegalGate()">I Agree &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL SOURCE PAGE PREVIEW MODAL -->
+<div class="modal-backdrop" id="ocr-page-modal" style="z-index:190;" onclick="if(event.target===this) closeOcrPageModal()">
+  <div class="modal-box" style="max-width:860px;width:95vw;max-height:92vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;" id="ocr-page-title">Source Statement Page</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeOcrPageModal()">Close</button>
+    </div>
+    <div id="ocr-page-body" style="text-align:center;min-height:200px;background:#F8FAFC;border-radius:10px;padding:12px;">Loading page…</div>
+  </div>
+</div>
+
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-backdrop" id="delete-modal" onclick="if(event.target===this) closeDeleteModal()">
+  <div class="modal-box">
+    <h3 style="color:var(--red);margin-bottom:8px;">Permanently Delete Account</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 10px;">This will shred all encrypted PDFs, erase all PostgreSQL records, and remove your login immediately. Type <strong>DELETE</strong> to confirm.</p>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.45;">If you sign in with Google, clicking <strong>Continue with Google</strong> again later will create a brand-new empty account. To remove app permissions from Google too, visit <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener" style="color:var(--blue);">myaccount.google.com/permissions</a>.</p>
+    <div class="field"><input id="del-confirm-input" type="text" aria-label="Type DELETE to confirm account deletion" placeholder="Type DELETE"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Cancel</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteAccount()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<!-- SANDBOX TEST MODE CHECKOUT MODAL (human-only approval; never stores raw PAN/CVV/expiry) -->
+<div class="modal-backdrop" id="sandbox-checkout-modal" style="z-index:210;" onclick="if(event.target===this) closeSandboxCheckoutModal()">
+  <div class="modal-box" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--navy);">Approve &amp; Pay</h3>
+      <span id="sbx-modal-badge" class="badge badge-amber">Sandbox Test Mode</span>
+    </div>
+    <div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#92400E;margin-bottom:14px;line-height:1.45;">
+      <strong>Sandbox Test Mode &mdash; Do not enter a real card.</strong> Any test card number auto-approves in sandbox. Card inputs are validated strictly in your browser and never sent to or stored by the server (only the last 4 digits and a synthetic <code>sandbox_tok_...</code> marker are sent).
+    </div>
+
+    <div id="sbx-order-summary" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <button type="button" id="sbx-gpay-btn" class="btn btn-outline btn-sm" style="background:#111827;color:#fff;border-color:#111827;font-weight:600;" onclick="submitSandboxApproval('sandbox_google_pay')">Google Pay (Sandbox)</button>
+      <button type="button" id="sbx-apay-btn" class="btn btn-outline btn-sm" style="background:#000;color:#fff;border-color:#000;font-weight:600;" onclick="submitSandboxApproval('sandbox_apple_pay')">&#63743; Pay (Sandbox)</button>
+    </div>
+
+    <div style="text-align:center;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0;">or test card</div>
+
+    <form id="sbx-card-form" onsubmit="event.preventDefault(); submitSandboxApproval('sandbox_card');" autocomplete="off">
+      <div class="field" style="margin-bottom:10px;">
+        <label for="sbx-card-num">Test Card Number (browser-only)</label>
+        <input id="sbx-card-num" type="text" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242" autocomplete="off" data-lpignore="true">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="field" style="margin:0;">
+          <label for="sbx-card-exp">Expiry (MM/YY)</label>
+          <input id="sbx-card-exp" type="text" maxlength="5" placeholder="12/30" value="12/30" autocomplete="off" data-lpignore="true">
+        </div>
+        <div class="field" style="margin:0;">
+          <label for="sbx-card-cvc">CVC</label>
+          <input id="sbx-card-cvc" type="text" inputmode="numeric" maxlength="4" placeholder="123" value="123" autocomplete="off" data-lpignore="true">
+        </div>
+      </div>
+      <div id="sbx-modal-error" class="hidden" style="color:var(--red);font-size:12.5px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSandboxCheckoutModal()">Cancel</button>
+        <button type="submit" id="sbx-card-submit" class="btn btn-blue btn-sm">Approve &amp; Auto-Pay (Sandbox)</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- INTERACTIVE SPOTLIGHT WALKTHROUGH -->
+<div id="zeb-tour-layer" class="zeb-tour-layer" hidden>
+  <div id="zeb-tour-catcher" class="zeb-tour-catcher" aria-hidden="true"></div>
+  <div id="zeb-tour-spotlight" class="zeb-tour-spotlight" aria-hidden="true"></div>
+  <div id="zeb-tour-tooltip" class="zeb-tour-tooltip" role="dialog" aria-modal="false" aria-labelledby="zeb-tour-title" aria-describedby="zeb-tour-body" tabindex="-1">
+    <div class="zeb-tour-meta">
+      <span id="zeb-tour-step" class="zeb-tour-step">Step 1 of 8</span>
+      <button type="button" id="zeb-tour-close" class="zeb-tour-skip-x" aria-label="Skip tour">&times;</button>
+    </div>
+    <h3 id="zeb-tour-title" class="zeb-tour-title"></h3>
+    <p id="zeb-tour-body" class="zeb-tour-body"></p>
+    <div id="zeb-tour-dots" class="zeb-tour-dots" aria-hidden="true"></div>
+    <div class="zeb-tour-actions">
+      <button type="button" id="zeb-tour-skip" class="zeb-tour-link">Skip tour</button>
+      <div class="zeb-tour-nav">
+        <button type="button" id="zeb-tour-back" class="btn btn-outline btn-sm">Back</button>
+        <button type="button" id="zeb-tour-next" class="btn btn-blue btn-sm">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- OCR HOVER ZOOM PREVIEW -->
+<div id="ocr-hover-preview" aria-hidden="true"><img id="ocr-hover-img" alt="Zoomed OCR line crop preview"></div>
+
+<!-- OCR CLICK-TO-ENLARGE LIGHTBOX -->
+<div class="modal-backdrop" id="ocr-zoom-modal" style="z-index:260;" onclick="if(event.target===this) closeOcrZoomModal()">
+  <div class="modal-box" style="max-width:min(960px,95vw);width:920px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+      <h3 id="ocr-zoom-title" style="margin:0;font-size:16px;">Source OCR Line Crop</h3>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="ocr-zoom-fullpage-btn" class="btn btn-outline btn-sm" onclick="openFullPageFromZoom()">Full Page</button>
+        <button type="button" class="btn btn-navy btn-sm" onclick="closeOcrZoomModal()">Close (Esc)</button>
+      </div>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:12px;overflow:auto;text-align:center;">
+      <img id="ocr-zoom-img" alt="Enlarged OCR line crop" style="max-width:100%;width:860px;height:auto;image-rendering:-webkit-optimize-contrast;border-radius:4px;background:#fff;">
+    </div>
+  </div>
+</div>
+
+  <script src="js/core.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/cloud-import.js"></script>
+  <script src="js/mcp-and-sync.js"></script>
+  <script src="js/review-vendors.js"></script>
+  <script src="js/review-sections.js"></script>
+  <script src="js/notes-rules-chat.js"></script>
+  <script src="js/boot.js"></script>
+  <script src="/zeb-webmcp.js" defer></script>
+</body>
+</html>

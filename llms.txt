@@ -17,7 +17,7 @@
 - [FAQ](https://zeroeffortbooks.com/faq.html): Pricing, privacy, PDF encryption/shredding, OCR handling, and billing rules.
 - [How It Works & Tutorial](https://zeroeffortbooks.com/tutorial.html): Step-by-step client guide.
 - [BYO Chatbot & MCP Setup](https://zeroeffortbooks.com/byo-chatbot.html): Zero-install Hosted OAuth 2.1 Client MCP setup, browser-native Approved Local Folder sync (plus Google Drive Picker / Dropbox Chooser), and in-browser WebMCP.
-- [Client Portal](https://zeroeffortbooks.com/portal.html): Authenticated upload, review, export, billing, MCP & Connections, and vault shredding portal.
+- [Client Portal](https://zeroeffortbooks.com/app/): Authenticated upload, review, export, billing, MCP & Connections, and vault shredding portal.
 - [Terms of Service](https://zeroeffortbooks.com/terms.html)
 - [Privacy Policy](https://zeroeffortbooks.com/privacy.html)
 
@@ -35,7 +35,7 @@
 - Available tools: `list_my_jobs`, `get_my_receipts`, `get_my_review_queue`, `get_my_billing_summary`, `create_upload_link`.
 
 ## In-Browser WebMCP (Client Portal)
-- Supported on `https://zeroeffortbooks.com/portal.html` via progressive enhancement (`navigator.modelContext`, loaded from `zeb-webmcp.js`).
+- Supported on `https://zeroeffortbooks.com/app/` via progressive enhancement (`navigator.modelContext`, loaded from `zeb-webmcp.js`).
 - Zero setup required for browser-based AI agents; browsers without WebMCP run identically with zero console errors.
 - Available tools: `zeb_get_portal_status`, `zeb_list_jobs`, `zeb_get_receipts`, `zeb_get_review_queue`, `zeb_get_billing_summary` (read-only), and `zeb_open_uploads` (safe UI tab focus helper).
 - Safety boundary: billing setting changes, plan switches, checkout/payment actions, account deletion, and password/OAuth/credential controls are strictly excluded.

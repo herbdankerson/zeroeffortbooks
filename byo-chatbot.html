@@ -207,7 +207,7 @@
         <a href="pricing.html">Pricing</a>
         <a href="tutorial.html">How It Works</a>
         <a href="faq.html">FAQ</a>
-        <a href="portal.html" class="btn btn-blue btn-sm">Client Portal</a>
+        <a href="/app/" class="btn btn-blue btn-sm">Client Portal</a>
       </nav>
     </div>
   </header>
@@ -221,7 +221,7 @@
           <a href="#option-1" class="btn btn-blue">Option 1: Hosted MCP (Recommended)</a>
           <a href="#option-2" class="btn btn-outline">Option 2: Approved Local Folder</a>
           <a href="#option-3" class="btn btn-outline">Option 3: In-Browser WebMCP</a>
-          <a href="portal.html?tab=uploads#uploads" class="btn btn-outline">Open Upload Portal</a>
+          <a href="/app/?tab=uploads#uploads" class="btn btn-outline">Open Upload Portal</a>
         </div>
       </div>
     </section>
@@ -251,12 +251,12 @@
           </div>
           <div class="card">
             <h3>3. Upload without leaking bytes</h3>
-            <p>Use the <a href="portal.html?tab=uploads#uploads">Client Portal</a> drag-and-drop uploader or server-to-server Google Drive Picker — zero raw PDF bytes pass through the LLM context window.</p>
+            <p>Use the <a href="/app/?tab=uploads#uploads">Client Portal</a> drag-and-drop uploader or server-to-server Google Drive Picker — zero raw PDF bytes pass through the LLM context window.</p>
           </div>
         </div>
 
         <div class="callout">
-          <strong>Two ways to connect your AI:</strong> Use the <strong>hosted Client MCP</strong> (<code>https://mcp.zeroeffortbooks.com/mcp</code>) for anywhere, non-browser chatbots like Gemini, ChatGPT, and Claude &mdash; or use the built-in <strong>in-browser WebMCP</strong> layer on <a href="portal.html"><code>portal.html</code></a> (<code>navigator.modelContext</code>) for browser-based agents. WebMCP exposes strictly read-only status, job, receipt, review-queue, and billing-summary checks plus a safe upload-tab focus helper; billing setting changes, plan switches, checkout/payment actions, and account/credential controls are excluded for safety.
+          <strong>Two ways to connect your AI:</strong> Use the <strong>hosted Client MCP</strong> (<code>https://mcp.zeroeffortbooks.com/mcp</code>) for anywhere, non-browser chatbots like Gemini, ChatGPT, and Claude &mdash; or use the built-in <strong>in-browser WebMCP</strong> layer on <a href="/app/"><code>/app/</code></a> (<code>navigator.modelContext</code>) for browser-based agents. WebMCP exposes strictly read-only status, job, receipt, review-queue, and billing-summary checks plus a safe upload-tab focus helper; billing setting changes, plan switches, checkout/payment actions, and account/credential controls are excluded for safety.
         </div>
 
         <div class="callout-teal">
@@ -298,7 +298,7 @@
               <tr>
                 <td><code>create_upload_link</code></td>
                 <td>Generate a direct authenticated portal upload URL</td>
-                <td>Link to <code>portal.html?tab=uploads#uploads</code> (or job-scoped URL) &mdash; zero secrets or raw PDF bytes</td>
+                <td>Link to <code>/app/?tab=uploads#uploads</code> (or job-scoped URL) &mdash; zero secrets or raw PDF bytes</td>
               </tr>
             </tbody>
           </table>
@@ -332,8 +332,8 @@
         </div>
 
         <div class="cta-row" style="margin-top:18px;">
-          <a href="portal.html?tab=mcp#mcp" class="btn btn-blue">Open MCP &amp; Connections</a>
-          <a href="portal.html?tab=uploads#uploads" class="btn btn-outline">Open Drive &amp; Dropbox Pickers</a>
+          <a href="/app/?tab=mcp#mcp" class="btn btn-blue">Open MCP &amp; Connections</a>
+          <a href="/app/?tab=uploads#uploads" class="btn btn-outline">Open Drive &amp; Dropbox Pickers</a>
         </div>
       </div>
     </section>
@@ -342,7 +342,7 @@
       <div class="container">
         <span class="badge badge-optional">Zero Setup &middot; Progressive Enhancement</span>
         <h2>Option 3 &mdash; In-Browser WebMCP</h2>
-        <p class="sub">When you open the Client Portal in a WebMCP-capable browser, <code>portal.html</code> automatically registers safe, account-scoped tools via <code>navigator.modelContext</code> so browser agents can help answer questions without copying data out of your tab.</p>
+        <p class="sub">When you open the Client Portal in a WebMCP-capable browser, <code>/app/</code> automatically registers safe, account-scoped tools via <code>navigator.modelContext</code> so browser agents can help answer questions without copying data out of your tab.</p>
 
         <div class="grid-2">
           <div class="card">
@@ -358,7 +358,7 @@
           </div>
           <div class="card">
             <h3>Human-Click-Only Safety Boundary</h3>
-            <p>Billing edits, plan switches, checkouts, payments, account deletion, and disconnecting/revoking AI clients are <strong>strictly excluded</strong> from both Hosted MCP and In-Browser WebMCP. Manage or revoke connected assistants anytime in <a href="portal.html?tab=mcp#mcp">Portal &rarr; MCP &amp; Connections</a>.</p>
+            <p>Billing edits, plan switches, checkouts, payments, account deletion, and disconnecting/revoking AI clients are <strong>strictly excluded</strong> from both Hosted MCP and In-Browser WebMCP. Manage or revoke connected assistants anytime in <a href="/app/?tab=mcp#mcp">Portal &rarr; MCP &amp; Connections</a>.</p>
           </div>
         </div>
 
@@ -366,7 +366,7 @@
           <a href="tutorial.html" class="btn btn-outline">Read Full Tutorial</a>
           <a href="faq.html" class="btn btn-outline">Browse FAQ</a>
           <a href="pricing.html" class="btn btn-outline">View Pricing</a>
-          <a href="portal.html?tab=mcp#mcp" class="btn btn-blue">Open Portal &rarr; MCP &amp; Connections</a>
+          <a href="/app/?tab=mcp#mcp" class="btn btn-blue">Open Portal &rarr; MCP &amp; Connections</a>
         </div>
       </div>
     </section>
@@ -392,7 +392,7 @@
           <a href="pricing.html">Pricing &amp; Estimator</a>
           <a href="tutorial.html">How It Works &amp; Tutorial</a>
           <a href="faq.html">FAQ</a>
-          <a href="portal.html">Client Portal</a>
+          <a href="/app/">Client Portal</a>
         </div>
         <div class="footer-col">
           <h4>Policies</h4>
