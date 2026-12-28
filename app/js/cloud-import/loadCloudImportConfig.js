@@ -68,7 +68,7 @@ async function loadCloudImportConfig() {
     }
     if (mcpCloudBadge) {
       if (driveReady && dropboxReady) {
-        mcpCloudBadge.className = 'badge badge-green';
+        mcpCloudBadge.className = 'badge badge-blue';
         mcpCloudBadge.textContent = 'Drive & Dropbox Ready';
       } else if (driveReady || dropboxReady) {
         mcpCloudBadge.className = 'badge badge-teal';

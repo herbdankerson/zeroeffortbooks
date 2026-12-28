@@ -55,16 +55,24 @@ window.renderOwnerGlobalRules = function () {
       return [f.bank_name, f.fingerprint, f.sample_file, f.verified_by].filter(Boolean).join(' ').toLowerCase().indexOf(q) !== -1;
     });
     if (pill) pill.textContent = fmts.length + ' / ' + (grState.data.counts?.learned_formats ?? fmts.length) + ' rows';
-    box.innerHTML = '<table><thead><tr><th>Bank / Format</th><th>Fingerprint</th><th>Verification</th><th style="text-align:right;">Samples</th><th>Updated</th><th>Parser Spec</th></tr></thead><tbody>' +
+    box.innerHTML = '<table><thead><tr><th>Bank / Format</th><th>Fingerprint</th><th>Completeness</th><th>Scope &amp; Verification</th><th style="text-align:right;">Samples</th><th>Updated</th><th>Parser Spec</th></tr></thead><tbody>' +
       fmts.map(function (f) {
         var key = String(f.id);
         var open = Boolean(grState.expandedFormats[key]);
+        var comp = f.completeness || {};
+        var score = (comp.score != null) ? Number(comp.score) : 0;
+        var total = (comp.total != null) ? Number(comp.total) : 6;
+        var missing = Array.isArray(comp.missing) ? comp.missing : [];
+        var compBadge = '<span class="badge ' + (score >= total ? 'badge-blue' : 'badge-amber') + '">' + score + ' / ' + total + '</span>' +
+          (missing.length ? '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Missing: ' + escHtml(missing.join(', ')) + '</div>' : '');
+        var scopeBadge = '<span class="badge ' + (f.is_global ? 'badge-blue' : 'badge-slate') + '" style="margin-right:4px;">' + (f.is_global ? 'Global' : 'User Draft') + '</span>';
         return '<tr><td><strong>' + escHtml(f.bank_name || 'Unnamed Format') + '</strong>' + (f.sample_file ? '<div style="font-size:12px;color:var(--light);">' + escHtml(f.sample_file) + '</div>' : '') + '</td>' +
           '<td><code>' + escHtml(f.fingerprint) + '</code></td>' +
-          '<td><span class="badge ' + (f.verified ? 'badge-blue' : 'badge-amber') + '">' + (f.verified ? 'Verified' : 'Pending') + '</span></td>' +
+          '<td>' + compBadge + '</td>' +
+          '<td>' + scopeBadge + '<span class="badge ' + (f.verified ? 'badge-blue' : 'badge-amber') + '">' + (f.verified ? 'Verified' : 'Pending') + '</span></td>' +
           '<td class="num" style="text-align:right;">' + Number(f.sample_count || 0) + '</td>' +
           '<td class="num" style="white-space:nowrap;color:var(--muted);">' + escHtml(fmtDate(f.updated_at)) + '</td>' +
           '<td><button type="button" class="btn btn-outline btn-sm" onclick="toggleGlobalFormatJson(\'' + escHtml(key) + '\')">' + (open ? 'Hide JSON' : 'Inspect JSON') + '</button></td></tr>' +
-          (open ? '<tr><td colspan="6" style="background:var(--bg-mist);"><pre class="zeb-json-pre">' + escHtml(JSON.stringify(f.parser_spec || {}, null, 2)) + '</pre></td></tr>' : '');
+          (open ? '<tr><td colspan="7" style="background:var(--bg-mist);"><pre class="zeb-json-pre">' + escHtml(JSON.stringify(f.parser_spec || {}, null, 2)) + '</pre></td></tr>' : '');
       }).join('') + '</tbody></table>';
   };

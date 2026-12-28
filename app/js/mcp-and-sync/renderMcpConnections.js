@@ -7,7 +7,7 @@ function renderMcpConnections(rows) {
     }
     el.innerHTML = rows.map(r => {
       const isActive = r.status === 'active';
-      const badgeClass = isActive ? 'badge-green' : 'badge-amber';
+      const badgeClass = isActive ? 'badge-blue' : 'badge-amber';
       const badgeLabel = isActive ? 'Active' : 'Revoked';
       const scopes = (r.scopes || []).map(s => `<code style="background:#F1F5F9;color:#334155;padding:2px 6px;border-radius:5px;font-size:11.5px;">${_escMcp(s)}</code>`).join(' ');
       const actionBtn = isActive

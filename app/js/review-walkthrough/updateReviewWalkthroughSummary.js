@@ -1,18 +1,36 @@
 function updateReviewWalkthroughSummary() {
   var el = document.getElementById('wt-step1-stats');
   if (!el) return;
-  var total = (typeof currentTxns !== 'undefined' && Array.isArray(currentTxns)) ? currentTxns.length : 0;
-  var needRev = 0;
-  var acctCount = (typeof currentJobData !== 'undefined' && currentJobData && Array.isArray(currentJobData.accounts)) ? currentJobData.accounts.length : 0;
-  if (typeof currentTxns !== 'undefined' && Array.isArray(currentTxns)) {
-    for (var i = 0; i < currentTxns.length; i++) {
-      if (currentTxns[i] && currentTxns[i].needs_review) needRev++;
+  var jd = (typeof currentJobData !== 'undefined' && currentJobData) ? currentJobData : {};
+  var accts = Array.isArray(jd.accounts) ? jd.accounts : [];
+  var txList = (typeof currentTxns !== 'undefined' && Array.isArray(currentTxns)) ? currentTxns : [];
+  var total = Number(jd.total_transactions || jd.txn_count || txList.length || 0);
+  var needRev = (jd.needs_review_count != null) ? Number(jd.needs_review_count) : 0;
+  if (jd.needs_review_count == null) {
+    for (var i = 0; i < txList.length; i++) {
+      if (txList[i] && txList[i].needs_review) needRev++;
     }
   }
+  var cleanAccts = 0;
+  var acctRows = accts.map(function (a) {
+    var vc = Number(a.variance_cents || 0);
+    if (vc === 0) cleanAccts++;
+    var vBadge = (vc === 0)
+      ? '<span class="badge badge-blue">$0.00 Tie-Out</span>'
+      : '<span class="badge badge-amber">Variance $' + (Math.abs(vc) / 100).toFixed(2) + '</span>';
+    return '<tr><td><strong>' + escHtml(a.bank_name || 'Bank Account') + '</strong> <span style="color:#526277;font-size:12px;">' + escHtml(a.account_mask || '') + '</span></td>' +
+      '<td class="num">' + Number(a.statements_count || 1) + '</td>' +
+      '<td>' + vBadge + '</td></tr>';
+  }).join('');
+
+  var acctTable = accts.length
+    ? '<div style="margin-top:14px;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#F5F8FC;"><th style="text-align:left;padding:8px 12px;color:#0B1B34;">Account &amp; Bank</th><th style="text-align:right;padding:8px 12px;color:#0B1B34;">Files</th><th style="text-align:left;padding:8px 12px;color:#0B1B34;">Balance Check</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>'
+    : '<div style="margin-top:12px;font-size:13px;color:#526277;">Upload statements in the Uploads tab to see detected accounts and balance checks here.</div>';
+
   el.innerHTML =
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px;">' +
-    '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Detected Accounts</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + acctCount + '</div></div>' +
-    '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Loaded Transactions</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + total.toLocaleString() + '</div></div>' +
+    '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Detected Accounts</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + accts.length + ' <span style="font-size:12px;font-weight:500;color:#1D5BFF;">(' + cleanAccts + ' tied out)</span></div></div>' +
+    '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Total Transactions</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + total.toLocaleString() + '</div></div>' +
     '<div style="background:#EEF4FF;border:1px solid #BFDBFE;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#1D5BFF;font-weight:600;text-transform:uppercase;">Needs Review</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + needRev.toLocaleString() + '</div></div>' +
-    '</div>';
+    '</div>' + acctTable;
 }

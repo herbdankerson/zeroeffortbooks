@@ -3,7 +3,7 @@ async function loadMcpTab() {
     if (badge) {
       if (typeof window.showDirectoryPicker === 'function') {
         badge.textContent = 'Persistent Folder Access';
-        badge.className = 'badge badge-green';
+        badge.className = 'badge badge-blue';
       } else {
         badge.textContent = 'Session Folder Picker';
         badge.className = 'badge badge-amber';
