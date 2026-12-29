@@ -32,5 +32,29 @@ function updateReviewWalkthroughSummary() {
     '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Detected Accounts</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + accts.length + ' <span style="font-size:12px;font-weight:500;color:#1D5BFF;">(' + cleanAccts + ' tied out)</span></div></div>' +
     '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#526277;font-weight:600;text-transform:uppercase;">Total Transactions</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + total.toLocaleString() + '</div></div>' +
     '<div style="background:#EEF4FF;border:1px solid #BFDBFE;border-radius:10px;padding:12px;"><div style="font-size:11.5px;color:#1D5BFF;font-weight:600;text-transform:uppercase;">Needs Review</div><div style="font-size:20px;font-weight:700;color:#0B1B34;margin-top:2px;">' + needRev.toLocaleString() + '</div></div>' +
-    '</div>' + acctTable;
+    '</div>' + acctTable +
+    '<div id="wt-step1-statements" style="margin-top:14px;"></div>';
+
+  if (typeof apiFetch === 'function') {
+    apiFetch('/api/jobs/all/statements').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var box = document.getElementById('wt-step1-statements');
+      if (!box || !d || !Array.isArray(d.statements) || !d.statements.length) return;
+      var fmtM = function (c) {
+        if (c == null) return '—';
+        var n = Number(c) / 100;
+        return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      box.innerHTML =
+        '<div style="border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="background:#F5F8FC;"><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Extracted Statement</th><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Period &amp; Type</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Opening → Closing</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rows</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rebuild</th></tr></thead><tbody>' +
+        d.statements.map(function (s) {
+          return '<tr>' +
+            '<td style="padding:8px 10px;border-top:1px solid #E2E8F0;"><strong>' + escHtml(s.bank_name || '') + '</strong> ' + escHtml(s.account_mask || '') + '<div style="font-size:11px;color:#526277;">' + escHtml(s.source_file || '') + (s.account_holder_name ? ' · ' + escHtml(s.account_holder_name) : '') + '</div></td>' +
+            '<td style="padding:8px 10px;border-top:1px solid #E2E8F0;">' + escHtml((s.statement_start || '?') + ' → ' + (s.statement_end || '?')) + '<div style="font-size:11px;color:#526277;">' + escHtml(s.account_type || '') + ' · ' + escHtml(s.extraction_source || '') + '</div></td>' +
+            '<td class="num" style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;white-space:nowrap;">' + fmtM(s.opening_balance_cents) + ' → ' + fmtM(s.closing_balance_cents) + '</td>' +
+            '<td class="num" style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;">' + Number(s.row_count || 0) + '</td>' +
+            '<td style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;"><button type="button" class="btn btn-outline btn-sm" onclick="openRebuiltStatement(\'' + escHtml(s.id) + '\')">Rebuild Statement</button></td>' +
+            '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }).catch(function () {});
+  }
 }
