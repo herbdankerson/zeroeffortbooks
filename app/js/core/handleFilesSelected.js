@@ -12,9 +12,18 @@ async function handleFilesSelected(fileList) {
       renderUploadProgressRow(row, file.name, 5, 'Encrypting & queueing', 'Uploading to encrypted vault...', 'badge-blue', 'Queueing');
       log.prepend(row);
       try {
-        const fd = new FormData(); fd.append('file', file);
-        const res = await apiFetch(`/api/jobs/${currentJobId}/upload-async`, { method: 'POST', body: fd });
-        const d = await res.json();
+        let res, d;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const fd = new FormData(); fd.append('file', file);
+          res = await apiFetch(`/api/jobs/${currentJobId}/upload-async`, { method: 'POST', body: fd });
+          d = await res.json();
+          if (res.status === 429 && attempt < 2) {
+            renderUploadProgressRow(row, file.name, 5, 'Pacing upload queue', 'Waiting briefly before retrying...', 'badge-blue', 'Retrying');
+            await new Promise(r => setTimeout(r, 3000));
+            continue;
+          }
+          break;
+        }
         if (!res.ok) throw new Error(d.detail || 'Upload failed');
         renderUploadProgressRow(row, d.filename || file.name, d.progress || 5, 'Queued', 'Waiting for background worker...', 'badge-blue', 'Queued');
         await pollJobUntilDone(row, d.filename || file.name);
