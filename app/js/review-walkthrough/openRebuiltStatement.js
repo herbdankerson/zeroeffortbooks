@@ -26,13 +26,24 @@ async function openRebuiltStatement(statementId) {
       return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
+    var fmtType = function (t) {
+      var map = { business_checking: 'Business Checking', checking: 'Checking', savings: 'Savings', credit_card: 'Credit Card', p2p_wallet: 'P2P Wallet', deposit_account: 'Deposit Account' };
+      return map[String(t || '').toLowerCase()] || (t || 'Account');
+    };
+    var fmtSrc = function (src) {
+      var s = String(src || '').toLowerCase();
+      if (s.indexOf('csv') >= 0) return 'CSV Import';
+      if (s.indexOf('tesseract') >= 0 || s.indexOf('ocr') >= 0 || s.indexOf('scan') >= 0) return 'OCR Scan';
+      return 'Digital PDF';
+    };
+
     var hdr = modal.querySelector('strong');
     if (hdr) hdr.textContent = (st.bank_name || 'Statement') + ' ' + (st.account_mask || '') + ' — ' + (st.source_file || '');
 
     var metaHtml =
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px;">' +
       '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:8px;padding:10px;"><div style="font-size:11px;color:#526277;text-transform:uppercase;">Account Holder / DBA</div><div style="font-weight:700;color:#0B1B34;margin-top:2px;">' + escHtml(st.account_holder_name || '—') + (st.dba_name ? '<div style="font-size:11.5px;color:#1D5BFF;">DBA ' + escHtml(st.dba_name) + '</div>' : '') + '</div></div>' +
-      '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:8px;padding:10px;"><div style="font-size:11px;color:#526277;text-transform:uppercase;">Statement Period</div><div style="font-weight:700;color:#0B1B34;margin-top:2px;">' + escHtml((st.statement_start || '?') + ' → ' + (st.statement_end || '?')) + '<div style="font-size:11px;color:#526277;">' + escHtml(st.account_type || '') + ' · ' + escHtml(st.extraction_source || '') + '</div></div></div>' +
+      '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:8px;padding:10px;"><div style="font-size:11px;color:#526277;text-transform:uppercase;">Statement Period</div><div style="font-weight:700;color:#0B1B34;margin-top:2px;">' + escHtml((st.statement_start || '?') + ' → ' + (st.statement_end || '?')) + '<div style="font-size:11px;color:#526277;">' + escHtml(fmtType(st.account_type)) + ' · ' + escHtml(fmtSrc(st.extraction_source)) + '</div></div></div>' +
       '<div style="background:#F5F8FC;border:1px solid #E2E8F0;border-radius:8px;padding:10px;"><div style="font-size:11px;color:#526277;text-transform:uppercase;">Opening → Closing</div><div style="font-weight:700;color:#0B1B34;margin-top:2px;">' + fmtMoney(tie.opening_balance_cents) + ' → ' + fmtMoney(tie.closing_balance_cents) + '</div></div>' +
       '<div style="background:#EEF4FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px;"><div style="font-size:11px;color:#1D5BFF;text-transform:uppercase;">Tie-Out Variance</div><div style="font-weight:700;color:#0B1B34;margin-top:2px;">' + fmtMoney(tie.variance_cents) + ' <span style="font-size:11.5px;color:#526277;">(' + Number(data.row_count || 0) + ' rows)</span></div></div>' +
       '</div>';

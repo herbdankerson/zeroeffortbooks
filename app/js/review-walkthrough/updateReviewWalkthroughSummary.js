@@ -44,17 +44,27 @@ function updateReviewWalkthroughSummary() {
         var n = Number(c) / 100;
         return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       };
+      var fmtType = function (t) {
+        var map = { business_checking: 'Business Checking', checking: 'Checking', savings: 'Savings', credit_card: 'Credit Card', p2p_wallet: 'P2P Wallet', deposit_account: 'Deposit Account' };
+        return map[String(t || '').toLowerCase()] || (t || 'Account');
+      };
+      var fmtSrc = function (src) {
+        var s = String(src || '').toLowerCase();
+        if (s.indexOf('csv') >= 0) return 'CSV Import';
+        if (s.indexOf('tesseract') >= 0 || s.indexOf('ocr') >= 0 || s.indexOf('scan') >= 0) return 'OCR Scan';
+        return 'Digital PDF';
+      };
       box.innerHTML =
-        '<div style="border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="background:#F5F8FC;"><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Extracted Statement</th><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Period &amp; Type</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Opening → Closing</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rows</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rebuild</th></tr></thead><tbody>' +
+        '<div style="border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;"><div style="max-height:420px;overflow-y:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead style="position:sticky;top:0;z-index:1;"><tr style="background:#F5F8FC;"><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Extracted Statement (' + d.statements.length + ')</th><th style="text-align:left;padding:8px 10px;color:#0B1B34;">Period &amp; Source</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Opening → Closing</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rows</th><th style="text-align:right;padding:8px 10px;color:#0B1B34;">Rebuild</th></tr></thead><tbody>' +
         d.statements.map(function (s) {
           return '<tr>' +
             '<td style="padding:8px 10px;border-top:1px solid #E2E8F0;"><strong>' + escHtml(s.bank_name || '') + '</strong> ' + escHtml(s.account_mask || '') + '<div style="font-size:11px;color:#526277;">' + escHtml(s.source_file || '') + (s.account_holder_name ? ' · ' + escHtml(s.account_holder_name) : '') + '</div></td>' +
-            '<td style="padding:8px 10px;border-top:1px solid #E2E8F0;">' + escHtml((s.statement_start || '?') + ' → ' + (s.statement_end || '?')) + '<div style="font-size:11px;color:#526277;">' + escHtml(s.account_type || '') + ' · ' + escHtml(s.extraction_source || '') + '</div></td>' +
+            '<td style="padding:8px 10px;border-top:1px solid #E2E8F0;">' + escHtml((s.statement_start || '?') + ' → ' + (s.statement_end || '?')) + '<div style="font-size:11px;color:#526277;">' + escHtml(fmtType(s.account_type)) + ' · ' + escHtml(fmtSrc(s.extraction_source)) + '</div></td>' +
             '<td class="num" style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;white-space:nowrap;">' + fmtM(s.opening_balance_cents) + ' → ' + fmtM(s.closing_balance_cents) + '</td>' +
             '<td class="num" style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;">' + Number(s.row_count || 0) + '</td>' +
             '<td style="text-align:right;padding:8px 10px;border-top:1px solid #E2E8F0;"><button type="button" class="btn btn-outline btn-sm" onclick="openRebuiltStatement(\'' + escHtml(s.id) + '\')">Rebuild Statement</button></td>' +
             '</tr>';
-        }).join('') + '</tbody></table></div>';
+        }).join('') + '</tbody></table></div></div>';
     }).catch(function () {});
   }
 }
