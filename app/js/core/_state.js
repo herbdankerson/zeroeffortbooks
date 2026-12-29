@@ -87,3 +87,15 @@ const VALID_BILLING_PLANS = ['payg','annual'];
 const ZEB_TARGET_TAB_KEY = 'zeb_target_tab';
 
 const ZEB_TARGET_PLAN_KEY = 'zeb_target_plan';
+
+let _jobEventSource = null;
+
+let _jobStreamId = null;
+
+let _jobStreamErrors = 0;
+
+let _jobStreamRefreshTimer = null;
+
+let _jobFallbackTimer = null;
+
+const _uploadRowsByFile = {};

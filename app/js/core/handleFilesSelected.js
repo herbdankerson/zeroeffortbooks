@@ -2,7 +2,12 @@ async function handleFilesSelected(fileList) {
     if (demoMode) { toast('Sign up to upload real encrypted PDFs.'); return; }
     if (!requireActivePlan('upload')) return;
     const log = document.getElementById('upload-log');
-    for (const file of Array.from(fileList || [])) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    await openJobEventStream(currentJobId);
+
+    for (const file of files) {
       if (_RECEIPT_EXT_RE.test(file.name || '') || (file.type && file.type.startsWith('image/'))) {
         await uploadSingleReceiptPhoto(file, log);
         continue;
@@ -11,6 +16,7 @@ async function handleFilesSelected(fileList) {
       row.className = 'upload-row';
       renderUploadProgressRow(row, file.name, 5, 'Encrypting & queueing', 'Uploading to encrypted vault...', 'badge-blue', 'Queueing');
       log.prepend(row);
+      _uploadRowsByFile[file.name] = { row, filename: file.name, settled: false };
       try {
         let res, d;
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -25,12 +31,13 @@ async function handleFilesSelected(fileList) {
           break;
         }
         if (!res.ok) throw new Error(d.detail || 'Upload failed');
-        renderUploadProgressRow(row, d.filename || file.name, d.progress || 5, 'Queued', 'Waiting for background worker...', 'badge-blue', 'Queued');
-        await pollJobUntilDone(row, d.filename || file.name);
+        const fname = d.filename || file.name;
+        _uploadRowsByFile[fname] = { row, filename: fname, settled: false };
+        renderUploadProgressRow(row, fname, d.progress || 5, 'Queued', 'Streaming live progress...', 'badge-blue', 'Queued');
       } catch (err) {
+        _uploadRowsByFile[file.name] = { row, filename: file.name, settled: true };
         renderUploadProgressRow(row, file.name, 100, 'Upload rejected', err.message, 'badge-red', 'Error');
       }
     }
     document.getElementById('file-input').value = '';
-    await refreshCurrentJob();
   }
